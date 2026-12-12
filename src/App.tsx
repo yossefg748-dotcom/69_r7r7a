@@ -887,7 +887,10 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             const piecesLayer = cached<HTMLElement>(scene, 'pieces', () => scene.querySelector<HTMLElement>('.gl-pieces'));
             if (piecesLayer) piecesLayer.style.transform = `translateZ(${c}px)`;
             framesRef.current.forEach((el, i) => {
-                const gone = DEPTHS[i] - c < 24;
+                const rel = DEPTHS[i] - c;
+                const gone = rel < 24;
+                const near = rel > 40 && rel < 1500 ? '1' : '0';
+                if (el.dataset.near !== near) el.dataset.near = near;
                 if ((el.dataset.gone === '1') !== gone) {
                     el.dataset.gone = gone ? '1' : '0';
                     el.style.visibility = gone ? 'hidden' : 'visible';
@@ -1417,7 +1420,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     <div className="gl-pieces" style={{ transform: `translateZ(${cam}px)` }}>
                     {PIECES.map((p, i) => (
                         <button key={p.n} type="button" data-i={i} className={`gl-frame gl-${p.side}${PED.has(p.n) ? " gl-hasped" : ""}`} style={frameStyleFor(p, i, 0)} onClick={() => { if (!suppressClick.current) { openPiece(p, i); try { easeRef.current(0.22, 64); } catch { /* loop finishes it */ } } }} onPointerEnter={() => hoverPiece(i)} onPointerLeave={() => hoverPiece(null)} aria-label={`${p.name} — open the piece`}>
-                            <span className="gl-art"><span className="gl-mat"><img src={p.img} alt={p.alt} draggable={false} decoding="async" className={`gl-front${p.sold ? " gl-soldimg" : ""}`} /></span></span>
+                            <span className="gl-art"><span className="gl-mat"><img src={p.img} alt="" aria-hidden="true" draggable={false} decoding="async" className="gl-shadow" /><img src={p.img} alt={p.alt} draggable={false} decoding="async" className={`gl-front${p.sold ? " gl-soldimg" : ""}`} /></span></span>
                             <span className="gl-plaque"><b>{p.num} · {p.name}{p.sold ? ' · SOLD OUT' : ''}</b><br />{p.meta}</span>
                         </button>
                     ))}

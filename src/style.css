@@ -82,7 +82,7 @@ body { background: var(--ds-page); }
 .gl-piece { position: relative; display: grid; gap: 0; }
 @media (min-width: 640px) { .gl-piece { grid-template-columns: 1.05fr 1fr; } }
 .gl-piece-img { background: repeating-linear-gradient(90deg, rgba(22,19,17,.1) 0 1px, transparent 1px 60px), repeating-linear-gradient(0deg, rgba(22,19,17,.1) 0 1px, transparent 1px 60px), var(--lk-w1, #fff); padding: 26px 18px 0; display: flex; flex-direction: column; justify-content: flex-end; }
-.gl-piece-img img { display: block; width: 88%; margin: 0 auto; border: 1.5px solid #16130f; background: #fff; padding: 6px; }
+.gl-piece-img img { display: block; width: 88%; margin: 0 auto; border: 1.5px solid #16130f; background: #fff; padding: 6px; box-shadow: 0 14px 26px rgba(22,19,15,.22), 0 3px 8px rgba(22,19,15,.12); }
 .gl-pedestal { width: 56%; height: 42px; margin: -1px auto 0; border: 1.5px solid #16130f; background: repeating-linear-gradient(0deg, rgba(22,19,17,.14) 0 1px, transparent 1px 10px), #fff; }
 .gl-piece-text { padding: 20px 20px 22px; }
 .gl-piece-text h3 { margin: 2px 0 2px; font-size: 21px; letter-spacing: .05em; text-transform: uppercase; }
@@ -301,9 +301,12 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 
 .gl-art, .gl-mat { transform-style: preserve-3d; }
 .gl-mat { position: relative; }
-.gl-mat img.gl-slice, .gl-mat img.gl-shadow { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; filter: brightness(.38) contrast(1.1); }
-.gl-mat img.gl-shadow { filter: brightness(0) blur(7px); opacity: .32; transform: translate3d(-14px, 12px, -22px) scale(1.02); }
-.gl-left .gl-mat img.gl-shadow { transform: translate3d(14px, 12px, -22px) scale(1.02); }
+.gl-mat img.gl-slice { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; filter: brightness(.38) contrast(1.1); }
+/* the product's shadow is a second copy of the cutout, parked behind it in 3D.
+   Because it sits at a different depth, walking the corridor slides it against
+   the product instead of moving with it — that is what reads as depth. */
+.gl-mat img.gl-shadow { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+  filter: brightness(0) blur(10px); opacity: .22; transform: translate3d(7px, 13px, -48px) scale(1.015); }
 .gl-mat img.gl-front { position: relative; }
 
 .gl-art { transform-origin: 50% 0%; animation: glSway var(--sd, 6s) ease-in-out var(--dl, 0s) infinite alternate; will-change: transform; backface-visibility: hidden; }
@@ -316,14 +319,11 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 
 .gl-mat img.gl-slice { filter: none; }
 
-.gl-mat img.gl-shadow { opacity: .22; filter: brightness(0) blur(12px); }
 
 /* performance: far pieces are flat, still and filter-free */
 .gl-frame:not([data-near="1"]) .gl-art { animation: none; }
 .gl-frame:not([data-near="1"]) img.gl-slice, .gl-frame:not([data-near="1"]) img.gl-shadow { display: none; }
 .gl-frame[data-near="1"] .gl-art { will-change: transform; }
-.gl-mat img.gl-shadow { filter: brightness(0); opacity: .16; }
-.gl-mat img.gl-shadow { display: none !important; }
 /* edge glow hugging each cutout's silhouette (warm light, visible on the white wall) */
 .gl-mat img.gl-front { filter: drop-shadow(0 0 3px rgba(255,205,110,.95)) drop-shadow(0 0 13px rgba(255,195,90,.6)); }
 .gl-frame:not([data-near="1"]) .gl-mat img.gl-front { filter: drop-shadow(0 0 4px rgba(255,205,110,.8)); }
@@ -461,8 +461,7 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-frame[data-near="1"] .gl-mat img.gl-front,
 .gl-frame:not([data-near="1"]) .gl-mat img.gl-front { filter: brightness(calc(1 - var(--dim, 0) * 0.42)); }
 /* no drop shadow under any product, anywhere; only the walk-up lighting (--dim) stays */
-.gl-mat img.gl-shadow, .gl-frame[data-near="1"] .gl-mat img.gl-shadow { display: none !important; }
-.gl-corner, .gl-btn, .gl-sound, .gl-hint, .gl-controls, .gl-mute { text-shadow: none !important; }
+.gl-mat img.gl-shadow, .gl-frame[data-near="1"] .gl-corner, .gl-btn, .gl-sound, .gl-hint, .gl-controls, .gl-mute { text-shadow: none !important; }
 .gl-app:not(:has(.gl-pv)) .gl-all-btn { text-shadow: none !important; }
 @keyframes glRim { 0% { filter: drop-shadow(0 0 4px rgba(255,255,255,.22)); } 100% { filter: drop-shadow(0 0 8px rgba(255,255,255,.14)); } }
 .gl-stage img { filter: none; }
@@ -485,13 +484,11 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-pv-back { position: absolute; top: 8px; left: 8px; z-index: 80; appearance: none; border: none; background: none; color: #16130f; font: inherit; font-size: 15px; font-weight: 600; letter-spacing: .03em; padding: 12px 14px; min-height: 44px; cursor: pointer; }
 .gl-piece-img img.gl-piece-logo { left: 18px !important; margin-left: 0 !important; transform: none !important; }
 .gl-piece-img img.gl-piece-logo { pointer-events: auto !important; cursor: pointer; width: 52px !important; height: 52px !important; padding: 3px !important; box-sizing: border-box; }
-.gl-mat img.gl-slice, .gl-frame .gl-slice, .gl-mat img.gl-shadow { display: none !important; }
-
+.gl-mat img.gl-slice, .gl-frame .gl-slice, 
 /* corridor only: a soft shadow centered under/behind each near piece (no sideways offset, so no grey side strip) */
 .gl-mat img.gl-slice { display: none !important; }
 .gl-frame[data-near="1"] .gl-mat img.gl-shadow, .gl-left .gl-mat img.gl-shadow, .gl-right .gl-mat img.gl-shadow { display: block !important; transform: translate3d(0, 12px, -18px) scale(0.96, 0.98) !important; filter: brightness(0) blur(15px) !important; opacity: calc(0.26 * (1 - var(--dim, 0) * 0.5)) !important; }
-.gl-frame:not([data-near="1"]) .gl-mat img.gl-shadow { display: none !important; }
-.gl-hero-logo { pointer-events: auto !important; cursor: pointer; }
+.gl-frame:not([data-near="1"]) .gl-hero-logo { pointer-events: auto !important; cursor: pointer; }
 .gl-pv .gl-piece-img img:not(.gl-piece-logo) { width: 102% !important; max-width: none; margin-left: -1% !important; margin-right: -1% !important; }
 
 /* marble pedestals for the 3D pieces (bags, cap, cases): corridor only, plain CSS, no filters */
@@ -569,8 +566,7 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-frame[data-near="1"]::before { top: -18%; bottom: -22%; left: -30%; right: -30%; background: radial-gradient(ellipse at 50% 50%, rgba(255,243,208,.6) 0%, rgba(255,243,208,.25) 40%, rgba(255,243,208,0) 68%); }
 .gl-ed-addcat{margin-top:8px;padding:8px 12px;border:1px dashed #999;background:#fff;border-radius:8px;font:inherit;cursor:pointer}
 /* realistic shadow: tight contact shadow + soft ambient falloff, warm-tinted, silhouette-shaped; no blob */
-.gl-frame[data-near="1"] .gl-mat img.gl-shadow, .gl-left .gl-mat img.gl-shadow, .gl-right .gl-mat img.gl-shadow { display: none !important; }
-.gl-frame[data-near="1"] .gl-mat img.gl-front { filter: brightness(calc(1 - var(--dim, 0) * .6)) saturate(calc(1 - var(--dim, 0) * .3)) drop-shadow(0 3px 3px rgba(48,36,24,.26)) drop-shadow(0 12px 14px rgba(48,36,24,.14)); }
+.gl-frame[data-near="1"] .gl-mat img.gl-shadow, .gl-left .gl-mat img.gl-shadow, .gl-right .gl-frame[data-near="1"] .gl-mat img.gl-front { filter: brightness(calc(1 - var(--dim, 0) * .6)) saturate(calc(1 - var(--dim, 0) * .3)) drop-shadow(0 3px 3px rgba(48,36,24,.26)) drop-shadow(0 12px 14px rgba(48,36,24,.14)); }
 /* vanishing point = darkest point: layered falloff, stays dark even when walking */
 .gl-scene::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; background:
   radial-gradient(ellipse 7% 6% at 50% 44.5%, rgba(8,6,4,calc(.95 - var(--lit) * .2)) 0%, rgba(8,6,4,0) 100%),
@@ -1247,3 +1243,18 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-tally { position: absolute; left: 10px; bottom: 8px; display: flex; align-items: center; gap: 4px; font-family: inherit; font-size: 9px; font-weight: 500; line-height: 1; letter-spacing: .04em; color: var(--lk-ink, #2a2622); opacity: 0; transition: opacity .6s ease; pointer-events: none; }
 .gl-birds.gl-caught-on .gl-tally { opacity: .34; }
 @media (prefers-reduced-motion: reduce) { .gl-bd { display: none !important; } }
+
+/* A light shadow behind each product, on the nearest pieces only. It is a second
+   copy of the cutout, blurred and parked behind the product in 3D, so walking the
+   corridor slides it against the product instead of dragging it along: that shift
+   is what gives the room depth. Far pieces stay flat, which keeps the walk cheap. */
+.gl-frame[data-near="1"] .gl-mat img.gl-shadow {
+  display: block !important;
+  filter: blur(10px) brightness(0) !important;
+  opacity: calc(.30 * (1 - var(--dim, 0) * .45)) !important;
+  transform: translate3d(2px, 28px, -70px) scale(1.08) !important;
+}
+.gl-left.gl-frame[data-near="1"] .gl-mat img.gl-shadow { transform: translate3d(20px, 28px, -70px) scale(1.08) !important; }
+.gl-right.gl-frame[data-near="1"] .gl-mat img.gl-shadow { transform: translate3d(-20px, 28px, -70px) scale(1.08) !important; }
+/* the warm halo that used to sit behind near pieces stays off; the shadow is the depth cue */
+.gl-frame[data-near="1"]::before { content: none !important; }
