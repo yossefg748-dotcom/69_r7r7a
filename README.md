@@ -55,6 +55,14 @@ Everything works with the stand-in except one button in the look settings that
 sends a look back to the owner through Instinct; locally it says so instead of
 sending. Settings you change are saved in your browser's local storage.
 
+## The flock
+
+`src/Birds.tsx` and `src/sparrowSound.ts` are the flock of sparrows that used to fly
+the corridor, with the tap-to-flush and tap-to-catch game and the chirp ambience.
+They are no longer imported by the site: the corridor is quiet now. The files are
+kept so the flock can be brought back by importing `<Flock />` again where the
+corridor renders.
+
 ## The site's own behaviour
 
 - `?settings=1` on the URL shows the settings gear (type, colours, layout).

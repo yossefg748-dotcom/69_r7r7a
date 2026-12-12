@@ -1,11 +1,9 @@
 import { HEEL_STEPS } from './heelSteps';
 import { DOOR_CREAK } from './doorCreak';
-import { SPARROW_SOUND } from './sparrowSound';
 import skyArt from './photos/sky.webp';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Caption, Closing, Facts, FileCard, Paragraph, TextLink } from '@instinct/files';
 import { LookPanel, SETTINGS_MODE, appClasses, lookVars, useLookState } from './Look';
-import Flock from './Birds';
 import heroVideo from './photos/logo-chrome.mp4';
 import heroPoster from './photos/logo-chrome-poster.jpg';
 import logoTag from './photos/logo-tag.jpg';
@@ -730,47 +728,6 @@ const unlockMedia = () => {
         void silentEl.play().catch(() => {});
     } catch { /* optional */ }
 };
-// ---- sparrows: soft real chirps, a short random slice every few seconds, only while sound is on ----
-let sparrowBuf: AudioBuffer | null = null; let sparrowLoading = false; let sparrowTimer = 0;
-const sparrowTick = () => {
-    sparrowTimer = 0;
-    const rig = audioRig;
-    if (!rig || rig.ctx.state !== 'running') return;
-    const next = () => { if (!sparrowTimer) sparrowTimer = window.setTimeout(sparrowTick, 4500 + Math.random() * 7500); };
-    if (audioMuted || document.hidden) { next(); return; }
-    if (!sparrowBuf) {
-        if (!sparrowLoading) {
-            sparrowLoading = true;
-            try {
-                const bin = atob(SPARROW_SOUND.split(',')[1]); const ab = new Uint8Array(bin.length);
-                for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
-                rig.ctx.decodeAudioData(ab.buffer, (b) => { sparrowBuf = b; sparrowLoading = false; }, () => { sparrowLoading = false; });
-            } catch { sparrowLoading = false; }
-        }
-        sparrowTimer = window.setTimeout(sparrowTick, 1200); return;
-    }
-    try {
-        const ctx = rig.ctx, t = ctx.currentTime, len = 1.6 + Math.random() * 1.8;
-        const off = Math.random() * Math.max(0, sparrowBuf.duration - len - 0.1);
-        const src = ctx.createBufferSource(); src.buffer = sparrowBuf; src.playbackRate.value = 0.97 + Math.random() * 0.08;
-        const g = ctx.createGain(); const lvl = 0.07 + Math.random() * 0.05;
-        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(lvl, t + 0.3); g.gain.setValueAtTime(lvl, t + len - 0.5); g.gain.linearRampToValueAtTime(0.0001, t + len);
-        src.connect(g); g.connect(ctx.destination); src.start(t, off, len + 0.1);
-    } catch { /* sound is a bonus */ }
-    next();
-};
-const sparrowChirp = () => {
-    const rig = audioRig;
-    if (!rig || rig.ctx.state !== 'running' || audioMuted || !sparrowBuf) return;
-    try {
-        const ctx = rig.ctx, t = ctx.currentTime, len = 0.45 + Math.random() * 0.35;
-        const off = Math.random() * Math.max(0, sparrowBuf.duration - len - 0.1);
-        const src = ctx.createBufferSource(); src.buffer = sparrowBuf; src.playbackRate.value = 1.05 + Math.random() * 0.15;
-        const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.16, t + 0.05); g.gain.linearRampToValueAtTime(0.0001, t + len);
-        src.connect(g); g.connect(ctx.destination); src.start(t, off, len + 0.1);
-    } catch { /* sound is a bonus */ }
-};
-const startSparrows = () => { if (!sparrowTimer) sparrowTimer = window.setTimeout(sparrowTick, 1800); };
 const ensureAudio = (): AudioRig | null => {
     try {
         unlockMedia();
@@ -779,7 +736,7 @@ const ensureAudio = (): AudioRig | null => {
             if (audioRig) audioRig.ctx.onstatechange = () => { soundUI?.(!!audioRig && audioRig.ctx.state === 'running' && !audioMuted); };
         }
         const fadeIn = () => {
-            soundUI?.(true); startSparrows();
+            soundUI?.(true);
             // the space sound comes up on its own with the first gesture — a
             // slow fade so it arrives like the room, not a switch
             if (audioRig && !audioMuted) {
@@ -1453,7 +1410,6 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         </>);
                     })()}
                 </svg>
-                <div className="gl-flockfront"><Flock active={!archive && room === null && !open} onFlush={sparrowChirp} /></div>
                 <div className="gl-world" ref={worldRef}>
                     <div className="gl-wallsurf gl-wall-l" style={{ width: 1000, transform: `translate(-50%, -50%) translate3d(calc(-1 * (min(56vw, 540px) + 90px)), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
                     <div className="gl-wallsurf gl-wall-r" style={{ width: 1000, transform: `translate(-50%, -50%) translate3d(calc(min(56vw, 540px) + 90px), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(-90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
@@ -1634,9 +1590,7 @@ function Sky({ active = true, front = false }: { active?: boolean; front?: boole
     const run = active && visible && tab;
     return <>
         <div ref={ref} className={`gl-sky${run ? ' gl-sky-running' : ''}`} aria-hidden="true">
-            <div className="gl-flockback"><Flock active={run} far /></div>
         </div>
-        {front && <div className="gl-flockfront"><Flock active={run} onFlush={sparrowChirp} /></div>}
     </>;
 }
 
