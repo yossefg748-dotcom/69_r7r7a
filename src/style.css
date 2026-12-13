@@ -2081,3 +2081,19 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
     .gl-pv .gl-stage { flex: 0 1 auto; max-height: 100%; min-height: 0; }
     .gl-pv .gl-piece-text { flex: 0 0 auto; }
 }
+
+/* Very short phones (568-720 tall): the same words, set tighter, so the photo keeps a
+   height that still reads as a photograph of the piece. No type size changes - only the
+   padding, the gaps and the margins around the words give ground. */
+@media (max-width: 767px) and (max-height: 720px) {
+    .gl-pv { padding-top: 44px; }
+    .gl-app .gl-piece-img { padding: 24px 0 0 !important; }
+    .gl-pv .gl-piece-text { padding: 4px 20px 6px; }
+    .gl-pv .gl-piece-main { row-gap: 0 !important; }
+    .gl-pv .gl-piece-main h3 { margin: 0 !important; }
+    .gl-pv .gl-piece-sub { margin: 0 !important; }
+    .gl-pv .gl-piece-desc, .gl-pv .gl-piece-desc-ar { margin: 0 !important; }
+    .gl-pv .gl-piece-tag { margin-top: 6px !important; }
+    .gl-pv .gl-buy { margin: 6px 0 0; }
+    .gl-pv .gl-buy-l .gl-order-wrap { margin-top: 8px; }
+}
