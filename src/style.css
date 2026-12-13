@@ -2167,3 +2167,13 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
   .gl-chev { display: none !important; }
   .gl-corner { padding-left: 6px !important; padding-right: 6px !important; }
 }
+
+/* the name was being squeezed to a third of its own block: two equal halves of a column that is
+   only 1.15fr of the page gave the English name ~130 px on a 1440 window, so "Long Sleeve Black
+   Mahroussa" stacked into three short lines with 96 px of air beside it. The name now takes the
+   room it needs, the Arabic still sits flush to the right edge of the block where it was, and the
+   gap between them comes down to something a pair of labels actually wants. */
+@media (min-width: 640px) {
+  .gl-pv .gl-piece-main { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) !important;
+      column-gap: clamp(20px, 3.2vw, 44px) !important; }
+}
