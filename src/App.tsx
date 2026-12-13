@@ -1340,7 +1340,11 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     // controls and the corridor keeps going behind them
                     // the near end of the drawing sits just past the bottom corners, so the
                     // floor and ceiling edges always run off the frame instead of stopping short
-                    const nearRel = -(persp * (wallX / (iw / 2) - 1) + 140);
+                    // A near point that falls behind the eye projects through it and mirrors to the
+                    // opposite side of the frame, which drew the corridor's corner lines straight
+                    // across the screen - the big X the corridor closed on at the far end. Keep the
+                    // near end in front of the eye: past that it only has to leave the frame.
+                    const nearRel = Math.max(-(persp * (wallX / (iw / 2) - 1) + 140), -persp * 0.9);
                     const cp = cached(svg, 'corner', () => svg.querySelector('path.gl-corner'));
                     cp?.setAttribute('d', [-1,1].map(sd => [false,true].map(fl => `M ${at(sd,fl,nearRel)} L ${at(sd,fl,relE)}`).join(' ')).join(' '));
                     cached(svg, 'fill', () => svg.querySelector('path.gl-floorfill'))?.setAttribute('d', `M ${at(-1,true,nearRel)} L ${at(1,true,nearRel)} L ${at(1,true,relE)} L ${at(-1,true,relE)} Z`);
