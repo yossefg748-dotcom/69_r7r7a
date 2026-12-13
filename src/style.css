@@ -2062,3 +2062,22 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
    label goes with it, instead of being sliced mid-word by the screen edge */
 .rm .rm-item b, .rm .rm-item em { transition: opacity .3s ease; }
 .rm .rm-item[data-cut="1"] b, .rm .rm-item[data-cut="1"] em { opacity: 0 !important; }
+
+/* ================================================================
+   PHONES — the piece page fits the screen it is on.
+   The overlay was height: --vh with the 56px top and 16px bottom padding added on top of
+   that (content-box), so it stood 72px taller than the window on every phone, and the
+   words were laid into that phantom room. On anything shorter than about 800px the price
+   and the order control ended up below the window, unreachable: the overlay clips and
+   nothing in it scrolls. Fix the box first, then let the photo take whatever height the
+   words leave instead of holding a fixed 4:5 at full width. On a tall phone nothing moves;
+   on a short one the photo gives ground until the whole piece fits without scrolling.
+   ================================================================ */
+@media (max-width: 767px) {
+    .gl-pv { box-sizing: border-box; height: var(--vh, 100dvh); max-height: 100dvh; }
+    .gl-pv .gl-pv-layer, .gl-pv .gl-dialog { height: 100%; }
+    .gl-pv .gl-piece { height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: stretch; }
+    .gl-pv .gl-piece-img { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+    .gl-pv .gl-stage { flex: 0 1 auto; max-height: 100%; min-height: 0; }
+    .gl-pv .gl-piece-text { flex: 0 0 auto; }
+}
