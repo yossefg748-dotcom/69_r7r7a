@@ -944,12 +944,15 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
    words in a tidy three-block strip beneath. The photo takes whatever height is left, so it stays
    big on a short laptop window instead of shrinking to a stamp. */
 @media (min-width: 900px) {
-    .gl-pv { padding: 12px 0 14px; align-items: stretch; }
+    /* the window is the height of the page: the padding is inside it, not added to it, so the
+       strip of words at the bottom is never pushed off the screen */
+    .gl-pv { padding: 12px 0 14px; align-items: stretch; box-sizing: border-box; }
     .gl-pv-layer { width: min(1120px, 94vw); height: 100%; }
     .gl-pv .gl-dialog { width: 100%; height: 100%; }
     .gl-pv .gl-piece { height: 100%; display: flex; flex-direction: column; align-items: center; }
-    .gl-pv .gl-piece-img { flex: 1 1 auto; min-height: 0; width: 100%; padding: 46px 0 0; justify-content: flex-start; }
-    .gl-pv .gl-stage { flex: 1 1 auto; min-height: 150px; max-height: 560px; width: auto; height: auto; aspect-ratio: 4 / 5; margin: 0 auto; }
+    .gl-pv .gl-piece-img { flex: 1 1 auto; min-height: 0; width: 100%; padding: 46px 0 0; justify-content: center; }
+    /* the photo takes all the height the words leave, so it is as large as the window allows */
+    .gl-pv .gl-stage { flex: 1 1 auto; min-height: 150px; max-height: 100%; width: auto; height: auto; aspect-ratio: 4 / 5; margin: 0 auto; }
     .gl-piece-img img.gl-piece-logo { left: 50% !important; margin-left: -26px !important; top: -4px !important; }
     .gl-pv .gl-count { flex: 0 0 auto; margin-top: 6px; }
     .gl-pv .gl-piece-text { flex: 0 0 auto; width: min(1000px, 94%); padding: 10px 18px 12px; display: grid;

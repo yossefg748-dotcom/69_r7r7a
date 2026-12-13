@@ -2469,10 +2469,18 @@ function ProductView({ piece, onClose }: { piece: Piece; onClose: () => void }) 
         Array.from(tr.children).forEach((c, i) => {
             const el = c as HTMLElement;
             const d = Math.abs(i - pos);
+            const off = d >= 0.999;
             const tf = smooth ? 'transform .4s cubic-bezier(.22,.8,.25,1)' : 'none';
-            if (smooth) el.style.transition = d >= 0.999 ? `${tf}, opacity 0s linear .4s` : `${tf}, opacity 0s`;
+            // the slide that is not the one being looked at is taken out of the paint entirely, not
+            // only faded: the CSS fade-in on the photos outranks an inline opacity, so on a wide
+            // screen the next photo used to sit there beside the open one, cut by the page edge.
+            // Visibility is not animated by that fade, so it holds the neighbour back, and it waits
+            // for the slide to finish so the one leaving still travels out under the eye.
+            const wait = off ? '.4s' : '0s';
+            if (smooth) el.style.transition = `${tf}, opacity 0s linear ${wait}, visibility 0s linear ${wait}`;
             else el.style.transition = 'none';
-            el.style.opacity = d >= 0.999 ? '0' : '1';
+            el.style.opacity = off ? '0' : '1';
+            el.style.visibility = off ? 'hidden' : 'visible';
             el.style.transform = `translate3d(${(i - pos) * 104}%,0,0)`;
         });
     }, []);
@@ -2619,7 +2627,7 @@ function ProductView({ piece, onClose }: { piece: Piece; onClose: () => void }) 
                                 <div className="gl-backglow" aria-hidden="true" />
                                 <div ref={trackRef} className="gl-track">
                                     {photos.map((src, i) => (
-                                        <img key={i} src={src} alt={i === idx ? piece.alt : ''} draggable={false} decoding="async" loading="lazy" style={{ transform: `translate3d(${(i - idx) * 104}%,0,0)`, opacity: i === idx ? 1 : 0 }} />
+                                        <img key={i} src={src} alt={i === idx ? piece.alt : ''} draggable={false} decoding="async" loading="lazy" style={{ transform: `translate3d(${(i - idx) * 104}%,0,0)`, opacity: i === idx ? 1 : 0, visibility: i === idx ? 'visible' : 'hidden' }} />
                                     ))}
                                 </div>
                             </div>
