@@ -2344,7 +2344,7 @@ function About({ onBack }: { onBack: () => void }) {
                 <ul className="gl-about-press">{ABOUT_PRESS.map((p) => (<li key={p}>{p}</li>))}</ul>
 
                 <div className="gl-about-sec">Find us · الحضور</div>
-                <p className="gl-about-p">إنستجرام وتيك توك: @69_r7r7a<br />رحرحة · الله المستعان · 1 of 69 For Immortality · Handmade Stuff · Cairo —&gt; Worldwide</p>
+                <p className="gl-about-p">إنستجرام وتيك توك: <bdi dir="ltr">@69_r7r7a</bdi><br />رحرحة · الله المستعان · 1 of 69 For Immortality · Handmade Stuff · Cairo —&gt; Worldwide</p>
             </div>
         </div>
     );
