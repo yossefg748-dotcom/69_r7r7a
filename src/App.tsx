@@ -2066,7 +2066,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                                 over the drawing and paints nothing but the paper and the stile lines that
                                 were behind them, so his line is untouched and a gate never swings open
                                 with its padlock still hanging on it */}
-                            <img src={doorCover} alt="" aria-hidden="true" className="gl-door-cover" draggable={false} decoding="async" /><i className="gl-lockhint" aria-hidden="true" />
+                            <img src={doorCover} alt="" aria-hidden="true" className="gl-door-cover" draggable={false} decoding="async" />
                         </button>
                     </div>
                 </div>
