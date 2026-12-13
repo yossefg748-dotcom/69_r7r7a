@@ -2887,7 +2887,10 @@ function ProductView({ piece, onClose }: { piece: Piece; onClose: () => void }) 
                             <div className="gl-piece-main">
                             <div className="gl-piece-no">Piece {piece.num || piece.n}</div>
                             <h3>{piece.name.replace(/-/g, '\u2011')}</h3>
-                            <div className="gl-piece-sub">{piece.sub}</div>
+                            {/* A piece whose name is already the Arabic phrase repeated it as its own
+                                Arabic sub-line, so the same words stood twice, side by side. Show the
+                                sub-line only when it says something the name does not. */}
+                            {piece.sub && piece.sub !== piece.name && <div className="gl-piece-sub">{piece.sub}</div>}
                             <p className="gl-piece-desc">Handmade in Cairo. One of one.</p>
                             <p className="gl-piece-desc-ar" lang="ar" dir="rtl">معمول في القاهرة. قطعة واحدة بس.</p>
                             <div className="gl-piece-tag">1 / 1 ♻</div>
