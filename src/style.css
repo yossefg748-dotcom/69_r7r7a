@@ -2143,3 +2143,11 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
    the camera is still, so the stagger is a CSS animation on each print, 170 ms apart,
    left, right, left. The ink of each print is written by the walk itself. */
 .gl-stepsvg g.gl-print { opacity: 0; transition: opacity .22s ease; }
+
+/* Jo: the two doorway openings carry the ornament of the last door - his own hand, the
+   same art, scaled into the opening. No paper, no panel: the white of the drawing falls
+   into the wall with multiply, and the leaf swings inward as he arrives, so what he sees
+   is a wall opening rather than a card fading in. */
+.gl-archdemo .gl-archrecess { position: absolute; inset: 0; background: linear-gradient(180deg, #f2efe9 0%, #e2ddd4 62%, #d5cfc4 100%); opacity: calc(.35 + var(--open, 0) * .5); }
+.gl-archdemo .gl-archleaf { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 44%; mix-blend-mode: multiply; transform-origin: 0% 50%; transform: rotateY(calc(var(--open, 0) * -64deg)); backface-visibility: visible; }
+.gl-archdemo[data-s="-1"] .gl-archleaf { transform-origin: 100% 50%; transform: rotateY(calc(var(--open, 0) * 64deg)); }
