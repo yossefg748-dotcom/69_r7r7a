@@ -1634,6 +1634,12 @@ svg.gl-bend { opacity: .62 !important; }
 /* ORDER NOW is the strongest thing on the page: heaviest weight, blackest block, room around it */
 .gl-pv .gl-order-wrap a, .gl-pv .gl-order-wrap button { font-weight: 800 !important; font-size: 12px !important;
     letter-spacing: .2em !important; padding: 18px 30px !important; }
+/* A sold piece says so where the button was. The All grid card and the room plaque already read
+   "sold out"; the piece page is the one view that used to invite an order for a piece that is gone.
+   Same box metrics, so the price row does not move; no fill, no border: it is a state, not a button. */
+.gl-pv .gl-order-wrap .gl-sold-out { display: inline-block !important; padding: 18px 30px !important;
+    font-size: 12px !important; font-weight: 700 !important; letter-spacing: .2em !important;
+    text-transform: uppercase !important; color: rgba(22, 19, 15, .45) !important; background: none !important; border: 0 !important; }
 .gl-pv .gl-price { font-weight: 700 !important; font-size: calc(16px * var(--lk-scale, 1)) !important; }
 
 /* the caption reads as one thing with the work: it starts on the work's own left edge */

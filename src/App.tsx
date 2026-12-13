@@ -2687,13 +2687,13 @@ function ProductView({ piece, onClose }: { piece: Piece; onClose: () => void }) 
                             {(() => {
                                 const full = `${piece.meta}${piece.note ? ` · ${piece.note}` : ''}`;
                                 const m = full.match(/^(EGP\s*[\d,]+)\s*(?:·\s*)?(.*)$/);
-                                if (!m) return (<><Paragraph>{full}</Paragraph><div className="gl-order-wrap"><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer">Order now</TextLink></div></>);
+                                if (!m) return (<><Paragraph>{full}</Paragraph><div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : <TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer">Order now</TextLink>}</div></>);
                                 return (
                                     <div className="gl-buy">
                                         <div className="gl-buy-l">
                                             <div className="gl-price">{m[1]}</div>
                                         </div>
-                                        <div className="gl-order-wrap"><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer">Order now</TextLink></div>
+                                        <div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : <TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer">Order now</TextLink>}</div>
                                     </div>
                                 );
                             })()}
