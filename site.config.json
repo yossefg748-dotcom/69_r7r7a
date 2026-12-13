@@ -62,7 +62,8 @@
     "doorwayClearancePx": 900,
     "doorClearancePx": 1400,
     "doorwayStopBack": 1400,
-    "doorAirPx": 1800
+    "doorAirPx": 1800,
+    "spaceOut": 1.7
   },
   "captions": {
     "align": "left",
