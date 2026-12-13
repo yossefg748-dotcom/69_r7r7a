@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage'], defaultViewport: { width: 390, height: 844, deviceScaleFactor: 2 } });
+const p = await b.newPage();
+await p.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle2' });
+await new Promise(r=>setTimeout(r,1200));
+const s = await p.$('.gl-shopnow'); if (s) await s.click();
+await new Promise(r=>setTimeout(r,1500));
+await p.evaluate(()=>{ const el=document.querySelector('.gl-scene'); el.dispatchEvent(new WheelEvent('wheel',{deltaY:1500,bubbles:true})); });
+await new Promise(r=>setTimeout(r,2600));
+await p.screenshot({path:'/downloads/shade_fix1.png'});
+await p.evaluate(()=>{ const el=document.querySelector('.gl-scene'); el.dispatchEvent(new WheelEvent('wheel',{deltaY:600,bubbles:true})); });
+await new Promise(r=>setTimeout(r,2600));
+await p.screenshot({path:'/downloads/shade_fix2.png'});
+await b.close();

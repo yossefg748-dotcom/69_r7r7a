@@ -1830,10 +1830,18 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
    reads as naturally lit and the dark behind it is only faintly there - it never clears
    completely and it never gets heavier with depth. */
 .gl-frame .gl-shade {
-    background: radial-gradient(closest-side,
+    /* The pool has to be soft on every side. A radial gradient whose last stop lands on the
+       element's own box edge leaves a straight edge where the box is, and the frame sits in a
+       3D rendering context, where a border-radius does not clip the layer - so the box edge was
+       visible as a grey panel. Here the gradient reaches nothing at 62% of the box, well inside
+       it, and a small blur takes the last of the edge off: no straight line anywhere. */
+    width: 112%; height: 104%;
+    border-radius: 50%;
+    filter: blur(8px);
+    background: radial-gradient(circle at 50% 50%,
         rgba(0,0,0, calc(.055 + (1 - var(--ap, 0)) * .160)) 0%,
-        rgba(0,0,0, calc(.044 + (1 - var(--ap, 0)) * .126)) 38%,
-        rgba(0,0,0, calc(.021 + (1 - var(--ap, 0)) * .059)) 66%,
-        rgba(0,0,0, calc(.006 + (1 - var(--ap, 0)) * .017)) 86%,
-        rgba(0,0,0, 0) 100%);
+        rgba(0,0,0, calc(.042 + (1 - var(--ap, 0)) * .118)) 26%,
+        rgba(0,0,0, calc(.020 + (1 - var(--ap, 0)) * .056)) 44%,
+        rgba(0,0,0, calc(.006 + (1 - var(--ap, 0)) * .016)) 56%,
+        rgba(0,0,0, 0) 62%);
 }
