@@ -1433,7 +1433,7 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 
 /* the opening reads at a distance: the line carries a little more weight, and a short jamb
    mark at the floor shows where the doorway meets the passage */
-.gl-archdemo::after { border-width: 3px !important; }
+.gl-archdemo::after { border-width: 3px !important; border-top: 0 !important; }
 .gl-archdemo::before { content: '' !important; position: absolute !important; left: -8px !important; right: -8px !important;
     top: 100% !important; height: 0 !important; border-top: 3px solid var(--line, rgba(24,20,18,.5)) !important; }
 
