@@ -2178,3 +2178,13 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
   .gl-pv .gl-piece-main { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) !important;
       column-gap: clamp(20px, 3.2vw, 44px) !important; }
 }
+
+/* A phone taps with a thumb, and three of the plain-text controls were smaller than that: the
+   hero's "about us" was 27px tall, the grid's "‹ gallery" 32px, and the photo arrows 31x30. The
+   hit area is grown to 44px with an invisible overlay, so nothing moves and nothing gains a box. */
+.gl-all-back, .gl-count button { position: relative; }
+.gl-aboutlink::after, .gl-all-back::after, .gl-count button::after {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, 44px); height: max(100%, 44px);
+}
