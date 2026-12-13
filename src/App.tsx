@@ -1605,6 +1605,18 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
         if (!d) return;
         const hit = (sel: string): HTMLElement | null =>
             ((target as HTMLElement)?.closest?.(sel) ?? d.el?.closest?.(sel) ?? null) as HTMLElement | null;
+        // The invitation sits inside the doorway, and the corridor takes a pointer capture on
+        // pointerdown, so a tap on it never reached its own click handler - the visitor pressed a
+        // readable invitation and nothing happened. Resolve the tap by position here instead.
+        {
+            const at = document.elementFromPoint(d.x, d.y) as HTMLElement | null;
+            if (at?.closest?.('.gl-gatetext')) {
+                suppressClick.current = true;
+                window.setTimeout(() => { suppressClick.current = false; }, 400);
+                if (doorOpenRef.current && performance.now() - doorOpenedAt.current > 900) enterArchive();
+                return;
+            }
+        }
         const doorBtn = hit('.gl-door') ?? hit('.gl-doorvoid') ?? hit('.gl-endwall');
         if (doorBtn) {
             suppressClick.current = true;
@@ -2028,7 +2040,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                                 </div>
                             )}
                         </div>
-                        <div className={`gl-gatetext${doorOpen ? ' on' : doorHalf ? ' half' : ''}`} role="button" aria-label="Enter with your right foot" onClick={() => { if (suppressClick.current) return; if (doorOpenRef.current) { if (performance.now() - doorOpenedAt.current > 900) enterArchive(); return; } if (camRef.current < MAXCAM - 150) { targetRef.current = MAXCAM; return; } openDoor(); }}><b lang="ar" dir="rtl">ادخل برجلك اليمين</b><i>Enter with your right foot</i></div>
+                        <div className={`gl-gatetext${doorOpen ? ' on' : doorHalf ? ' half' : ''}`} role="button" aria-label="Enter with your right foot" onPointerUp={(e) => { if (suppressClick.current) return; if (!doorOpenRef.current) return; if (performance.now() - doorOpenedAt.current < 900) return; e.stopPropagation(); enterArchive(); }} onClick={() => { if (suppressClick.current) return; if (doorOpenRef.current) { if (performance.now() - doorOpenedAt.current > 900) enterArchive(); return; } if (camRef.current < MAXCAM - 150) { targetRef.current = MAXCAM; return; } openDoor(); }}><b lang="ar" dir="rtl">ادخل برجلك اليمين</b><i>Enter with your right foot</i></div>
                         <div className={`gl-beam${doorOpen ? ' on' : doorHalf ? ' peek' : ''}`} aria-hidden="true" />
                         <button type="button" className={`gl-door${doorOpen ? ' open' : doorHalf ? ' half' : ''}`} onClick={(e) => {
                             if (suppressClick.current) return;
