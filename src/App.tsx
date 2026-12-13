@@ -1206,6 +1206,12 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     el.dataset.gone = gone ? '1' : '0';
                     el.style.visibility = gone ? 'hidden' : 'visible';
                     el.style.pointerEvents = gone ? 'none' : 'auto';
+                    // a piece behind the camera is frozen at rel 50, which lays it out at
+                    // hundreds of px wide and builds a surface of several megapixels for
+                    // something nobody can see. Taking it out of layout entirely means no
+                    // surface is ever built for it - it is behind him, so nothing changes
+                    // on screen, and it comes back the moment he walks back past it.
+                    el.style.display = gone ? 'none' : '';
                 }
                 // the corridor's own shade: the piece he stands at stays at normal light, the
                 // ones further in carry a light shadow, and the whole grade eases back toward
