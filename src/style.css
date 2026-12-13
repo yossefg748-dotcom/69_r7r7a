@@ -696,7 +696,7 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-about .gl-house-inner { max-width: 760px; }
 .gl-archive .gl-close, .gl-about .gl-back { color: #fff; }
 /* crack of light: opacity-only beam */
-.gl-beam { position: absolute; left: calc(50% + 34px); top: 50%; width: 300px; height: 216px; transform: translate(0, -50%); background: linear-gradient(95deg, rgba(255,196,70,.95) 0%, rgba(255,222,130,.55) 30%, rgba(255,236,170,.18) 65%, rgba(255,240,190,0) 100%); clip-path: polygon(0 38%, 100% 0, 100% 100%, 0 62%); opacity: 0; transition: opacity 1.4s ease; pointer-events: none; z-index: 3; }
+.gl-beam { position: absolute; left: calc(50% + 34px); top: 50%; width: 300px; height: 216px; transform: translate(0, -50%); background: linear-gradient(95deg, rgba(201,207,213,.92) 0%, rgba(215,220,225,.5) 30%, rgba(232,235,238,.16) 65%, rgba(240,242,243,0) 100%); clip-path: polygon(0 38%, 100% 0, 100% 100%, 0 62%); opacity: 0; transition: opacity 1.4s ease; pointer-events: none; z-index: 3; }
 .gl-beam.on { opacity: .95; }
 /* sky sits BEHIND the door leaf so the leaf is visible swinging in front of it */
 .gl-endwall .gl-doorvoid { transform: translate(-50%, -50%) translateZ(-130px) scale(1.14) !important; clip-path: inset(6.2%); }
@@ -800,14 +800,14 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 /* Real light: a soft fan of sunlight with no hard edges, from the gap behind the leaf. */
 .gl-beam { left: calc(50% + 6px); width: 420px; height: 420px; clip-path: none; transform: translate(0, -50%); transition: opacity 2s ease .5s;
   background:
-    radial-gradient(ellipse 22% 26% at 6% 50%, rgba(255,250,228,.95) 0%, rgba(255,240,190,.5) 45%, transparent 100%),
-    conic-gradient(from 62deg at 4% 50%, transparent 0deg, rgba(255,236,170,.22) 10deg, rgba(255,246,208,.62) 28deg, rgba(255,236,170,.22) 46deg, transparent 56deg);
+    radial-gradient(ellipse 22% 26% at 6% 50%, rgba(196,203,210,.9) 0%, rgba(214,220,225,.42) 45%, transparent 100%),
+    conic-gradient(from 62deg at 4% 50%, transparent 0deg, rgba(210,216,221,.16) 10deg, rgba(199,206,212,.42) 28deg, rgba(210,216,221,.16) 46deg, transparent 56deg);
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 35%, transparent 100%); mask-image: linear-gradient(90deg, #000 0%, #000 35%, transparent 100%); }
 .gl-beam.on { opacity: 1; }
 .gl-beam.peek { opacity: .35; transition: opacity 1.2s ease; }
 /* Sunlight bloom: one quick bright burst as the door starts to open, then it settles. */
 .gl-bloom { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; transform-origin: 50% 46%;
-  background: radial-gradient(circle at 50% 46%, #fff 0%, rgba(255,252,236,.96) 18%, rgba(255,238,178,.7) 40%, rgba(255,226,150,.25) 62%, transparent 82%);
+  background: radial-gradient(circle at 50% 46%, #fff 0%, rgba(253,253,253,.9) 18%, rgba(246,247,248,.6) 40%, rgba(240,242,243,.22) 62%, transparent 82%);
   animation: glBloom 3.4s cubic-bezier(.2,.7,.2,1) forwards; will-change: opacity, transform; }
 @keyframes glBloom { 0% { opacity: 0; transform: scale(.25); } 22% { opacity: 1; transform: scale(1.1); } 55% { opacity: .85; transform: scale(1.5); } 100% { opacity: 0; transform: scale(2); } }
 @media (prefers-reduced-motion: reduce) { .gl-bloom { animation-duration: 1.6s; } }
@@ -1873,3 +1873,26 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
         rgba(0,0,0, calc(.006 + (1 - var(--ap, 0)) * .016)) 56%,
         rgba(0,0,0, 0) 62%);
 }
+
+/* his line is the instruction on the closed gate, not something that appears after it opens.
+   It sits in the white above the gate from the start, at full weight, and it is the thing you
+   press: the gate's own open zone is a small patch round the lock and says nothing. While the
+   leaf swings the line steps out of the way - it has done its job and the gate is moving, so it
+   does not travel across his ironwork - and it comes back in the white once the gate has gone. */
+.gl-endwall .gl-gatetext, .gl-gatetext,
+.gl-endwall .gl-gatetext:not(.on):not(.half), .gl-gatetext.half {
+    opacity: 1 !important; pointer-events: auto !important; cursor: pointer;
+    top: 0 !important; transform: translate(-50%, calc(-1 * var(--gl-doorh, 216px) / 2 - 100% - 5px)) !important;
+    transition: opacity .8s ease, transform 1.2s cubic-bezier(.4,0,.25,1) !important; }
+/* in the band above the gate the line has 38px to live in, so it sets tighter there and keeps
+   the sizes it has when the gate is open */
+.gl-endwall .gl-gatetext:not(.on) b, .gl-gatetext:not(.on) b { line-height: 1.2 !important; }
+.gl-endwall .gl-gatetext:not(.on) i, .gl-gatetext:not(.on) i { line-height: 1.15 !important; }
+.gl-dooropening .gl-endwall .gl-gatetext,
+.gl-dooropening .gl-endwall .gl-gatetext:not(.on):not(.half) {
+    top: 50% !important; transform: translate(-50%, -50%) !important;
+    opacity: 0 !important; transition: opacity .3s ease !important; }
+.gl-dooropening .gl-endwall .gl-gatetext.on,
+.gl-endwall .gl-gatetext.on, .gl-gatetext.on {
+    top: 50% !important; transform: translate(-50%, -50%) !important;
+    opacity: 1 !important; transition: opacity .9s ease .1s !important; }
