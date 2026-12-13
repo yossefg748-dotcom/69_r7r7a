@@ -1424,7 +1424,17 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         const rel = z0 + j * 360 - c;
                         const op = Math.max(0, Math.min(1, (rel - 100) / 180)) * Math.max(0, 1 - rel / 4000) * (rel < relE ? 1 : 0);
                         el.setAttribute('d', `M ${at(-1,true,rel)} L ${at(1,true,rel)} M ${at(-1,false,rel)} L ${at(1,false,rel)}`);
-                        el.setAttribute('opacity', op.toFixed(2));
+                        // the ceiling and floor of the room nearest the camera are not drawn
+                        // into the bands the wordmark row and the controls sit in: a slat that
+                        // has slid up to the top of the screen used to run straight through
+                        // "on · All · about us" and through the bottom row. The nearest slats
+                        // fade out before they reach either band, so no line ever crosses text.
+                        const sc = persp / (persp + rel);
+                        const yCeil = VP.y - ceilOff * sc * 1000 / ih;
+                        const yFloor = VP.y + floorOff * sc * 1000 / ih;
+                        const edge = Math.min(yCeil, 1000 - yFloor);
+                        const keep = Math.max(0, Math.min(1, (edge - 100) / 60));
+                        el.setAttribute('opacity', (op * keep).toFixed(2));
                     });
                 }
             }
