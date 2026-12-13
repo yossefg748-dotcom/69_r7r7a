@@ -2392,7 +2392,7 @@ function Room({ k, onBack, onPiece }: { k: number; onBack: () => void; onPiece: 
         if (nz > 300 && Math.abs(p.x) < 130 && !exiting.current) { exiting.current = true; cancelAnimationFrame(rmRaf.current); rv.current = { t: 0, yaw: 0, walk: 0 }; window.setTimeout(onBack, 120); }
     };
     const items: RoomItem[] = (ROOM_IDS[k] || []).map((id) => {
-        if (id === 'RED') return { n: 'RED', img: redCap, name: 'Red Eyes Cap', price: 'EGP 1,500' } as RoomItem;
+        if (id === 'RED') return { n: 'RED', img: redCap, name: 'Red Eyes Cap', price: '' } as RoomItem;   // no price: Jo never gave one for this cap, and a made-up figure on a live page is worse than none
         const p = PIECES.find((x) => x.n === id);
         return p ? ({ n: p.n, img: p.img, name: p.name, price: p.meta.split(' · ')[0], piece: p } as RoomItem) : null;
     }).filter(Boolean) as RoomItem[];
