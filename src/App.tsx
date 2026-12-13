@@ -805,6 +805,10 @@ const playBird = (ctx: AudioContext, out: AudioNode, wet: AudioNode, at: number,
 // keeps the original, which is the only place a piece is shown big.
 export const variantUrl = (key: string | undefined, q: number) =>
     key ? `img/${key}-${q}.webp` : '';
+// The photos whose own file is wide enough to give the work he stands at a 640-pixel variant.
+// The rest top out at 384, which is already four fifths of their source. Only the nearest work
+// ever asks for one, so the walk costs the same as before for everything else.
+const BIG640 = new Set(['q-smartbag', 'q-cap', 'q-chetah2', 'q-skirt', 'q-guard-black', 'q-guard-white', 'q-guard-green', 'q-mrt', 'q-school', 'q-lighter', 'q-glitch', 'q-redpop', 'q-redgraph', 'q-n21', 'q-n22', 'q-n23', 'q-n24', 'q-n26', 'q-n27', 'q-n29', 'q-n34']);
 const PIANO_LEVEL = 0;
 const buildAudio = (): AudioRig | null => {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -1320,11 +1324,20 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                       // and 64 is enough, everything he can actually read gets 256, and the
                       // ones that fill a good part of the screen get 384. Three steps means
                       // three files fetched per work over a walk instead of four.
-                      let want = devPx > 256 ? 384 : devPx > 96 ? 256 : 64;
-                      const upAt = want === 384 ? 256 : want === 256 ? 96 : 0;
-                      const dnAt = cur === 384 ? 256 : cur === 256 ? 96 : 0;
-                      if (want > cur && devPx < upAt * 1.06) want = cur;
-                      if (want < cur && devPx > dnAt * 0.94) want = cur;
+                      // the work he stands at also gets a 640 file where his photo has one:
+                      // 384 stretched to 523 device px was the last soft step he could see.
+                      // Only that one work ever asks for it.
+                      const bigOK = i === liveI && im.dataset.big === '1';
+                      let want: number;
+                      if (cur === 640) want = bigOK && devPx > 380 ? 640 : 384;
+                      else if (bigOK && devPx > 420) want = 640;
+                      else {
+                          want = devPx > 256 ? 384 : devPx > 96 ? 256 : 64;
+                          const upAt = want === 384 ? 256 : want === 256 ? 96 : 0;
+                          const dnAt = cur === 384 ? 256 : cur === 256 ? 96 : 0;
+                          if (want > cur && devPx < upAt * 1.06) want = cur;
+                          if (want < cur && devPx > dnAt * 0.94) want = cur;
+                      }
                       if (want !== cur) { im.dataset.q = String(want); im.src = variantUrl(im.dataset.key, want) || im.dataset.full || ''; }
                   } }
                 // which cut-down photo this piece should be drawing: 64 for the far end, 128 in
@@ -2276,7 +2289,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         <button key={p.n} type="button" data-i={i} className={`gl-frame gl-${p.side}${PED.has(p.n) ? " gl-hasped" : ""}`} style={frameStyleFor(p, i, 0)} onClick={() => { if (!suppressClick.current) { openPiece(p, i); try { easeRef.current(0.22, 64); } catch { /* loop finishes it */ } } }} onPointerEnter={() => hoverPiece(i)} onPointerLeave={() => hoverPiece(null)} aria-label={`${p.name} — open the piece`}>
                             <span className="gl-shade" aria-hidden="true" />
                             <span className="gl-halo" aria-hidden="true" />
-                            <span className="gl-art"><span className="gl-mat"><img src={variantUrl(p.key, 64) || p.img} data-key={p.key} data-q="64" data-full={p.img} alt={p.alt} draggable={false} decoding="async" onError={(e) => { const el = e.currentTarget as HTMLImageElement; const full = el.dataset.full; if (full && !el.src.endsWith(full)) { el.dataset.fallback = '1'; el.src = full; } }} className={`gl-front${p.sold ? " gl-soldimg" : ""}`} /></span></span>
+                            <span className="gl-art"><span className="gl-mat"><img src={variantUrl(p.key, 64) || p.img} data-key={p.key} data-q="64" data-big={BIG640.has(p.key) ? '1' : '0'} data-full={p.img} alt={p.alt} draggable={false} decoding="async" onError={(e) => { const el = e.currentTarget as HTMLImageElement; const full = el.dataset.full; if (full && !el.src.endsWith(full)) { el.dataset.fallback = '1'; el.src = full; } }} className={`gl-front${p.sold ? " gl-soldimg" : ""}`} /></span></span>
                             <span className="gl-plaque" style={{ marginTop: `calc(${CAP_PULL[p.n] ?? 0}% + 10px)` }}><b>{p.num} · {p.name}{p.sold ? ' · SOLD OUT' : ''}</b><br />{p.meta}</span>
                         </button>
                     ))}
