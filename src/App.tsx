@@ -435,7 +435,7 @@ function exportLayout(): Layout {
 // the corridor is rebuilt when the settings sheet changes its spacing: same geometry, one multiplier
 let DEPTHS: number[] = [];
 let EXTRA = 0;
-const GATE_PULLBACK = 343;
+const GATE_PULLBACK = 150;   // stand closer to the door: it fills the frame instead of reading as a slot
 let ENDWALL = 0;
 let ARCHZ = 0;        // the category door's place on the wall - set by buildCorridor
 let ARCHZ_STOP = 0;   // where he stands in front of a doorway - set by buildCorridor
@@ -1069,6 +1069,8 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     // unlock effect below) — scheduling first inside tick makes it unkillable
     const loopOnRef = useRef(false);
     const framesRef = useRef<HTMLElement[] | null>(null);
+    // where each work hangs, worked out once per viewport instead of once per work per frame
+    const staticsRef = useRef<{ side: number; rot: number; fw: number; x: number; hang: number; rel: number }[]>([]);
     const syncRef = useRef(0);
     const easeRef = useRef<(k: number, steps?: number) => void>(() => {});
     const goalSRef = useRef(STOP0 ?? ENTRY);
@@ -1162,8 +1164,10 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 [wl0, wr0].forEach((w) => { if (w) { w.style.height = `${(gf + gc).toFixed(1)}px`; w.style.top = '50%'; } });
                 const ew = scene.querySelector<HTMLElement>('.gl-endwall');
                 if (ew) { ew.style.setProperty('--gl-doorw', `${(ROOM.doorW * corridorGeom().S).toFixed(1)}px`); ew.style.setProperty('--gl-doorh', `${(ROOM.doorH * corridorGeom().S).toFixed(1)}px`); }
+                const statics = staticsRef.current;
+                statics.length = 0;
                 framesRef.current.forEach((el, i) => {
-                    const st = frameStatic(PIECES[i], i);
+                    const st = statics[i] = frameStatic(PIECES[i], i);
                     el.style.width = `${st.fw.toFixed(1)}px`;
                     el.style.transform = `translate(-50%, -50%) translate3d(${st.x.toFixed(1)}px, ${st.hang.toFixed(1)}px, ${-st.rel}px) rotateY(${st.rot}deg)`;
                 });
@@ -1217,19 +1221,26 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             // One composited camera layer moves every product together.
             const piecesLayer = cached<HTMLElement>(scene, 'pieces', () => scene.querySelector<HTMLElement>('.gl-pieces'));
             if (piecesLayer) piecesLayer.style.transform = `translateZ(${c}px)`;
+            // the lens and the hanging geometry are the same for every work on this frame, and
+            // the front photo of each work is the same node every frame: look both up once here
+            // rather than once per work per frame, which was 36 querySelector calls a frame
+            const G0 = corridorGeom();
+            const DPR = window.devicePixelRatio || 2;
+            const statics = staticsRef.current;
             framesRef.current.forEach((el, i) => {
                 const rel = DEPTHS[i] - c;
+                const st0 = statics[i] || (statics[i] = frameStatic(PIECES[i], i));
                 // the photo this piece draws, at the size its distance deserves: 64 at the far
                 // end, 128 through the middle, 256 up close, and 384 only where the piece is
                 // drawn past 300 device px, so a DPR-3 phone still gets a sharp file. Each
                 // threshold carries a dead band, so a piece resting on one cannot flip between
                 // two files. Nothing here touches the opened view, which keeps the full photo.
-                { const im = el.querySelector<HTMLImageElement>('img.gl-front');
+                { const im = cached<HTMLImageElement>(el, 'front', () => el.querySelector<HTMLImageElement>('img.gl-front'));
                   if (im && im.dataset.key && im.dataset.fallback !== '1') {
                       const cur = +(im.dataset.q || 64);
-                      const g = corridorGeom();
+                      const g = G0;
                       const sc = g.persp / (g.persp + Math.max(rel, 40));
-                      const devPx = frameStatic(PIECES[i], i).fw * sc * (window.devicePixelRatio || 2);
+                      const devPx = st0.fw * sc * DPR;
                       let want: number;
                       if (rel > 2400) want = cur > 64 && rel < 2550 ? cur : 64;
                       else if (rel > 900) want = cur === 64 && rel > 2250 ? 64 : (cur === 384 && rel < 1050 ? 384 : 128);
@@ -1261,8 +1272,8 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 // nothing is ever half a piece: a work that would reach past the frame shrinks
                 // in its own plane just enough to sit inside it, so the edge never cuts it
                 if (rel > 0 && rel < 1500) {
-                    const g = corridorGeom();
-                    const st = frameStatic(PIECES[i], i);
+                    const g = G0;
+                    const st = st0;
                     const sc = g.persp / (g.persp + Math.max(rel, 40));
                     const lim = viewW / 2 - 6;
                     const cx = Math.abs(st.x) * sc;
@@ -1399,8 +1410,20 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     {
                         const stepSvg = cached(scene, 'stepsvg', () => scene.querySelector('svg.gl-stepsvg'));
                         const prints = stepSvg ? cachedList(stepSvg, 'prints', 'g.gl-print') : [];
-                        if (prints.length && iw > 0 && ih > 0) {
-                            const walked = Math.max(0, c - CFG.corridor.entry);
+                        const walkedNow = Math.max(0, c - CFG.corridor.entry);
+                        // the run is one and a half strides long and it has faded to nothing by
+                        // the time he is past it, so once he is there is nothing left to draw:
+                        // rebuilding seven prints a frame behind him was 56 attribute writes
+                        const runOn = prints.length > 0 && iw > 0 && ih > 0 && walkedNow < 1.45 * ROOM.stride * S;
+                        // and with nothing left to draw the layer itself goes: a full-screen svg
+                        // of invisible paths is still a surface the compositor redraws on every
+                        // frame of the walk, which measured at half the frame on a slow renderer
+                        if (stepSvg) {
+                            const want = runOn ? '' : 'none';
+                            if (stepSvg.style.display !== want) stepSvg.style.display = want;
+                        }
+                        if (runOn) {
+                            const walked = walkedNow;
                             const STEP = ROOM.stride * S;                       // one stride, in world px
                             const TRAIL = prints.length * STEP;                 // the whole visible run
                             const phase = (walked % STEP) / STEP;               // how far into this stride he is
@@ -1471,7 +1494,6 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     cachedList(svg, 'tlines', '.gl-tline').forEach((el,j) => {
                         const rel = z0 + j * 360 - c;
                         const op = Math.max(0, Math.min(1, (rel - 100) / 180)) * Math.max(0, 1 - rel / 4000) * (rel < relE ? 1 : 0);
-                        el.setAttribute('d', `M ${at(-1,true,rel)} L ${at(1,true,rel)} M ${at(-1,false,rel)} L ${at(1,false,rel)}`);
                         // the ceiling and floor of the room nearest the camera are not drawn
                         // into the bands the wordmark row and the controls sit in: a slat that
                         // has slid up to the top of the screen used to run straight through
@@ -1482,7 +1504,15 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         const yFloor = VP.y + floorOff * sc * 1000 / ih;
                         const edge = Math.min(yCeil, 1000 - yFloor);
                         const keep = Math.max(0, Math.min(1, (edge - 100) / 60));
-                        el.setAttribute('opacity', (op * keep).toFixed(2));
+                        const vis = op * keep;
+                        // a slat that is not on screen is not drawn, so its geometry is not
+                        // rebuilt either: it keeps its last path and goes to nothing
+                        if (vis <= 0) {
+                            if (el.getAttribute('opacity') !== '0.00') el.setAttribute('opacity', '0.00');
+                            return;
+                        }
+                        el.setAttribute('d', `M ${at(-1,true,rel)} L ${at(1,true,rel)} M ${at(-1,false,rel)} L ${at(1,false,rel)}`);
+                        el.setAttribute('opacity', vis.toFixed(2));
                     });
                 }
             }
@@ -1515,8 +1545,8 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 setDoorHalf(false); crackRef.current = false;
             }
             if (!EDIT_MODE) {
-                if (c >= MAXCAM - 220 && !crackRef.current && !doorOpenRef.current) { crackRef.current = true; setDoorHalf(true); playCreak(1.6); }
-                else if (c < MAXCAM - 520 && crackRef.current && !doorOpenRef.current) { crackRef.current = false; setDoorHalf(false); }
+                // Jo: the door stays shut until it is tapped. No tease-crack on approach.
+                if (c < MAXCAM - 520 && crackRef.current && !doorOpenRef.current) { crackRef.current = false; setDoorHalf(false); }
             }
         };
         const tick = () => {

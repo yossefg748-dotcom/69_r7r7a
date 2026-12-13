@@ -2123,3 +2123,18 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
    leave two cones meeting at the vanishing point, which is the hourglass Jo photographed.
    Nothing is drawn on the wall - no grid, no joints - it is a plain white wall. */
 .gl-bend path.gl-wallfill { fill: rgba(24,20,18,.035) !important; stroke: none !important; }
+
+/* Jo: the room looks empty, and the door is drawn on it. The white card that sat
+   behind the drawing was not a wall - it read as a printout pinned to the end of the
+   corridor. Drop it, and let the drawing's own paper fall into the wall with multiply,
+   so what is left is his line, his lock and his chain. */
+.gl-endwall .gl-door { background: transparent !important; }
+.gl-door-draw, .gl-door-cover { mix-blend-mode: multiply; }
+
+/* The shade behind a work carries an 8px blur, and a blur is a render surface that is
+   rebuilt every frame the piece moves or its --ap steps. Only the work he is standing at
+   is ever large enough on screen for that blur to be seen at all; the rest are tens of
+   pixels wide, where the gradient is already soft to nothing inside its own box. So the
+   blur stays on the piece he is at and the other thirty-five carry the same gradient
+   without a blur pass. Same shade, thirty-five fewer surfaces a frame. */
+.gl-frame:not([data-near="1"]) .gl-shade { filter: none; }
