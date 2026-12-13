@@ -235,6 +235,12 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-aboutlink { appearance: none; background: none; border: 0; cursor: pointer; margin-top: 2px; font-size: 10px; letter-spacing: .18em; text-transform: lowercase; color: var(--ds-ink-2); padding: 8px 12px; opacity: .75; }
 .gl-aboutlink:hover { text-decoration: underline; text-underline-offset: 4px; opacity: 1; }
 .gl-about .gl-house-inner { max-width: 560px; padding: 64px 22px 56px; text-align: right; }
+/* Jo's phone: the About page has to sit inside the screen. The app is bled 24px past the viewport so
+   the corridor's edges reach the glass, and on the About page that bleed pushed the back control and
+   both text edges off the screen - the section label lost its first letter and the right-hand labels
+   ran past the edge. Only the About state gets its margin back; the corridor is untouched. */
+.gl-app:has(.gl-about) { margin: 0; }
+.gl-about .gl-house-inner { padding-left: 20px; padding-right: 20px; }
 .gl-about-logo { display: block; width: 84px; height: auto; margin: 0 auto 14px; }
 .gl-about-kick { text-align: center; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--ds-ink-2); }
 .gl-about-h { text-align: center; font-size: 34px; font-weight: 600; margin: 6px 0 2px; letter-spacing: 0; }

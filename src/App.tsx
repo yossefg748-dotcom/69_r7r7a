@@ -2292,6 +2292,12 @@ const useSwipeBack = (onBack: () => void) => {
     };
 };
 function About({ onBack }: { onBack: () => void }) {
+    // Escape closes it, the same way the back control does: it is a page, and a laptop has a keyboard
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onBack(); } };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [onBack]);
     return (
         <div className="gl-house gl-about" {...useSwipeBack(onBack)}>
             <Sky front />
