@@ -439,6 +439,27 @@ const GATE_PULLBACK = 150;   // stand closer to the door: it fills the frame ins
 let ENDWALL = 0;
 let ARCHZ = 0;        // the category door's place on the wall - set by buildCorridor
 let ARCHZ_STOP = 0;   // where he stands in front of a doorway - set by buildCorridor
+// the gate is sized to the window, not to the frame: his door, the invitation under it and a
+// real margin all have to fit above the bottom bar. At 1440x900 a full-height door put the line
+// straight onto Back / Walk in, and lifting the line instead only moved the collision. The door
+// and its invitation scale together - the invitation hangs off the door's own height - so the
+// drawn door is scaled until the three of them fit, with air under the line.
+const GATE_CTRL_ROW = 56;   // the bottom bar, in px
+const GATE_LABEL_H = 52;    // his line and the English, plus the gap under the door
+const GATE_AIR = 10;        // daylight between the line and the bar
+const gateFit = () => {
+    const g = corridorGeom();
+    const persp = g.persp || 470;
+    const relStop = 210 + GATE_PULLBACK;
+    const doorPx = (ROOM.doorH * persp * persp) / (persp + relStop);   // its height on screen at the stop
+    const vh = window.innerHeight || 900;
+    // the gate hangs below the horizon, and shrinking it lifts its bottom by only half of what
+    // it loses, so the room for it is twice the space left under it once the bar, his line and
+    // the air are taken out - measured against the real thing, not modelled
+    const hang = 0.17 * vh;
+    const room = 2 * (vh - GATE_CTRL_ROW - GATE_LABEL_H - GATE_AIR) - vh - hang;
+    return Math.max(0.5, Math.min(1, doorPx > 40 ? room / doorPx : 1));
+};
 let MAXCAM = 0;
 let DOORTRIG = 0;
 let DOORZ = 0;
@@ -925,19 +946,6 @@ let lastStepAt = 0;
 let lastPrintStep = -1;   // which stride of the walk the last print landed on
 let printsStart = 0;      // when the run began printing itself into the floor
 let printsSpent = false;  // the run has done its job this visit: never drawn again
-// the invitation is anchored to the door's own height, and on a wide, tall window that puts it
-// past the bottom edge: at 1440x900 thirteen pixels of it were cut, half the English line. Half
-// a line of his words is worse than the same line sitting a little higher, so it is lifted just
-// enough to fit. Called when the gate opens and when the window changes, never per frame.
-const fitGateLabel = () => {
-    document.querySelectorAll<HTMLElement>('.gl-gatetext').forEach((gt) => {
-        gt.style.marginTop = '0px';
-        const r = gt.getBoundingClientRect();
-        if (r.width < 2) return;
-        const over = r.bottom - (window.innerHeight - 12);
-        if (over > 0) gt.style.marginTop = `${-Math.ceil(over)}px`;
-    });
-};
 
 let printsLeft = false;   // he has walked on past the run, so a return to the entrance is a new visit
 const stepT = { t: 0, spd: 0, acc: 0 };
@@ -1180,7 +1188,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 const wr0 = scene.querySelector<HTMLElement>('.gl-wall-r');
                 [wl0, wr0].forEach((w) => { if (w) { w.style.height = `${(gf + gc).toFixed(1)}px`; w.style.top = '50%'; } });
                 const ew = scene.querySelector<HTMLElement>('.gl-endwall');
-                if (ew) { ew.style.setProperty('--gl-doorw', `${(ROOM.doorW * corridorGeom().S).toFixed(1)}px`); ew.style.setProperty('--gl-doorh', `${(ROOM.doorH * corridorGeom().S).toFixed(1)}px`); }
+                if (ew) { ew.style.setProperty('--gl-doorw', `${(ROOM.doorW * corridorGeom().S * gateFit()).toFixed(1)}px`); ew.style.setProperty('--gl-doorh', `${(ROOM.doorH * corridorGeom().S * gateFit()).toFixed(1)}px`); }
                 const statics = staticsRef.current;
                 statics.length = 0;
                 framesRef.current.forEach((el, i) => {
@@ -1943,10 +1951,6 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const openDoorRef = useRef<() => void>(() => { });
     const openDoor = () => {
         if (doorOpenRef.current) return;
-        // the gate zooms for about two and a half seconds and the invitation lands last, so the
-        // fit is kept up while the move is happening and then stops
-        let fits = 0;
-        const iv = window.setInterval(() => { fitGateLabel(); if (++fits > 30) window.clearInterval(iv); }, 140);
         // the gate can only swing for someone standing at it. From further back the camera
         // cannot reach the door before the sequence is timed to start, which used to leave
         // the room faded out and the gate swinging out of sight - a blank white screen.
@@ -2140,17 +2144,6 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
         };
     };
 
-    // the invitation is anchored to the door's own height, and on a wide, tall window that puts
-    // it past the bottom edge: at 1440x900 seventeen pixels of it were cut, half the English line.
-    // The element only exists once the corridor is mounted, so it is looked for until it appears
-    // and then watched: it moves as the gate swings, and the fit follows it.
-    useEffect(() => {
-        // a slow interval rather than a frame: the invitation is only clipped once the walk has
-        // stopped, and that is exactly when the render loop has gone to sleep
-        const iv = window.setInterval(fitGateLabel, 400);
-        window.addEventListener('resize', fitGateLabel);
-        return () => { window.clearInterval(iv); window.removeEventListener('resize', fitGateLabel); };
-    }, []);
     return (
         <>
             <div
@@ -2224,7 +2217,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         </button>
                     ))}
                     </div>
-                    <div className="gl-endwall" style={{ transform: `translate(-50%, -50%) translate3d(0px, 0px, ${-(DOORZ - 60 - cam)}px)`, ['--gl-doorw' as any]: `${(ROOM.doorW * corridorGeom().S).toFixed(1)}px`, ['--gl-doorh' as any]: `${(ROOM.doorH * corridorGeom().S).toFixed(1)}px` }}>
+                    <div className="gl-endwall" style={{ transform: `translate(-50%, -50%) translate3d(0px, 0px, ${-(DOORZ - 60 - cam)}px)`, ['--gl-doorw' as any]: `${(ROOM.doorW * corridorGeom().S * gateFit()).toFixed(1)}px`, ['--gl-doorh' as any]: `${(ROOM.doorH * corridorGeom().S * gateFit()).toFixed(1)}px` }}>
                         <div className={`gl-doorvoid${doorOpen ? ' open' : ''}`}><Sky active={doorOpen && !archive && room === null && !open} />
                             {/* What is through the gate: the same room carrying on, in the corridor's own
                                 line work, with one work hanging at the far end of that short view. It is a
