@@ -435,6 +435,7 @@ function exportLayout(): Layout {
 // the corridor is rebuilt when the settings sheet changes its spacing: same geometry, one multiplier
 let DEPTHS: number[] = [];
 let EXTRA = 0;
+const GATE_PULLBACK = 343;
 let ENDWALL = 0;
 let ARCHZ = 0;        // the category door's place on the wall - set by buildCorridor
 let ARCHZ_STOP = 0;   // where he stands in front of a doorway - set by buildCorridor
@@ -517,7 +518,10 @@ function buildCorridor(spacing?: string) {
     // of the corridor reads as a door you walk to, never as a panel behind the last piece
     EXTRA = DEPTHS[DEPTHS.length - 1] - 7450 + CFG.corridor.doorClearancePx;
     ENDWALL = 7370 + EXTRA;
-    MAXCAM = 7460 + EXTRA;
+    // the walk stops far enough back that the whole gate is in frame, lattice to bottom rail,
+    // with white under it for his line - a door cut off at the ankles is not a door you are
+    // being asked to walk through
+    MAXCAM = 7460 + EXTRA - GATE_PULLBACK;
     DOORTRIG = 7170 + EXTRA;
     DOORZ = 7670 + EXTRA;
     DOORFLY = 7930 + EXTRA;
@@ -1794,8 +1798,9 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
         doorOpenRef.current = true;
         hoverRef.current = null;
         sceneRef.current?.classList.add('gl-dooropening');
-        // act 1: walk right up to the door
-        targetRef.current = DOORZ - 210;
+        // act 1: walk right up to the door - the same stop the walk itself ends on, so the gate
+        // is seen whole before it swings
+        targetRef.current = MAXCAM;
         try { easeRef.current(0.22, 64); } catch { /* loop finishes the approach */ }
         // act 2: the door swings inward (already ajar if he arrived by walking)
         const lead = 2300;
