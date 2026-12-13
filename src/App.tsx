@@ -925,6 +925,20 @@ let lastStepAt = 0;
 let lastPrintStep = -1;   // which stride of the walk the last print landed on
 let printsStart = 0;      // when the run began printing itself into the floor
 let printsSpent = false;  // the run has done its job this visit: never drawn again
+// the invitation is anchored to the door's own height, and on a wide, tall window that puts it
+// past the bottom edge: at 1440x900 thirteen pixels of it were cut, half the English line. Half
+// a line of his words is worse than the same line sitting a little higher, so it is lifted just
+// enough to fit. Called when the gate opens and when the window changes, never per frame.
+const fitGateLabel = () => {
+    document.querySelectorAll<HTMLElement>('.gl-gatetext').forEach((gt) => {
+        gt.style.marginTop = '0px';
+        const r = gt.getBoundingClientRect();
+        if (r.width < 2) return;
+        const over = r.bottom - (window.innerHeight - 12);
+        if (over > 0) gt.style.marginTop = `${-Math.ceil(over)}px`;
+    });
+};
+
 let printsLeft = false;   // he has walked on past the run, so a return to the entrance is a new visit
 const stepT = { t: 0, spd: 0, acc: 0 };
 let heelBufs: AudioBuffer[] | null = null;
@@ -1221,6 +1235,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
               }
             }
             { const inz = Math.abs(c - ARCHZ_STOP) < 45; if (!inz) keepDismissRef.current = false; const dn = !EDIT_MODE && inz && !keepDismissRef.current; if (dn !== doorNearRef.current) { doorNearRef.current = dn; setDoorNear(dn); } }
+
             // One composited camera layer moves every product together.
             const piecesLayer = cached<HTMLElement>(scene, 'pieces', () => scene.querySelector<HTMLElement>('.gl-pieces'));
             if (piecesLayer) piecesLayer.style.transform = `translateZ(${c}px)`;
@@ -1928,6 +1943,10 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const openDoorRef = useRef<() => void>(() => { });
     const openDoor = () => {
         if (doorOpenRef.current) return;
+        // the gate zooms for about two and a half seconds and the invitation lands last, so the
+        // fit is kept up while the move is happening and then stops
+        let fits = 0;
+        const iv = window.setInterval(() => { fitGateLabel(); if (++fits > 30) window.clearInterval(iv); }, 140);
         // the gate can only swing for someone standing at it. From further back the camera
         // cannot reach the door before the sequence is timed to start, which used to leave
         // the room faded out and the gate swinging out of sight - a blank white screen.
@@ -2121,6 +2140,17 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
         };
     };
 
+    // the invitation is anchored to the door's own height, and on a wide, tall window that puts
+    // it past the bottom edge: at 1440x900 seventeen pixels of it were cut, half the English line.
+    // The element only exists once the corridor is mounted, so it is looked for until it appears
+    // and then watched: it moves as the gate swings, and the fit follows it.
+    useEffect(() => {
+        // a slow interval rather than a frame: the invitation is only clipped once the walk has
+        // stopped, and that is exactly when the render loop has gone to sleep
+        const iv = window.setInterval(fitGateLabel, 400);
+        window.addEventListener('resize', fitGateLabel);
+        return () => { window.clearInterval(iv); window.removeEventListener('resize', fitGateLabel); };
+    }, []);
     return (
         <>
             <div
