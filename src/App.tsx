@@ -2031,6 +2031,18 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     </div>
                     <div className="gl-endwall" style={{ transform: `translate(-50%, -50%) translate3d(0px, 0px, ${-(DOORZ - 60 - cam)}px)`, ['--gl-doorw' as any]: `${(ROOM.doorW * corridorGeom().S).toFixed(1)}px`, ['--gl-doorh' as any]: `${(ROOM.doorH * corridorGeom().S).toFixed(1)}px` }}>
                         <div className={`gl-doorvoid${doorOpen ? ' open' : ''}`}><Sky active={doorOpen && !archive && room === null && !open} />
+                            {/* What is through the gate: the same room carrying on, in the corridor's own
+                                line work, with one work hanging at the far end of that short view. It is a
+                                still - nothing here moves, nothing here is measured per frame, and it costs
+                                the corridor nothing. It only appears once the gate has swung. */}
+                            <div className="gl-through" aria-hidden="true">
+                                <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                                    <path d="M0 0 L50 50 M100 0 L50 50 M0 100 L50 50 M100 100 L50 50" />
+                                    <path d="M9 9 L91 9 M17 17 L83 17 M25 25 L75 25 M33 33 L67 33" opacity=".7" />
+                                    <path d="M9 91 L91 91 M17 83 L83 83 M25 75 L75 75 M33 67 L67 67" opacity=".7" />
+                                </svg>
+                                <img src={variantUrl(PIECES[0].key, 64) || PIECES[0].img} alt="" draggable={false} />
+                            </div>
                             {doorTeaser && !archive && (
                                 <div className="gl-doorteaser" role="button" tabIndex={0} aria-label="Enter the archive"
                                     onClick={(e) => { e.stopPropagation(); enterArchive(); }}
