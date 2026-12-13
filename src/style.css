@@ -876,8 +876,11 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 /* Welcome lines above the end gate: Ruq'ah Arabic over a classic serif English line, fading in as the gate nears and opens. */
 @font-face { font-family: 'Aref Ruqaa'; font-weight: 700; font-display: swap; src: url('./fonts/ruq1.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
 .gl-gatetext { position: absolute; left: 50%; top: 0; width: 320px; transform: translate(-50%, -190px); text-align: center; color: #3b3638; opacity: 0; transition: opacity 1.8s ease; pointer-events: none; }
-.gl-gatetext.half { opacity: .55; }
-.gl-gatetext.on { opacity: 1; transition-duration: 2.4s; }
+.gl-gatetext.half { opacity: .55; pointer-events: auto; }
+.gl-gatetext.on { opacity: 1; transition-duration: 2.4s; pointer-events: auto; }
+/* the invitation is the way in, so it has to be pressable whenever it is readable: it was
+   drawn with pointer-events none, which left a visitor standing at an open gate with a line
+   he could see and could not tap. */
 .gl-gatetext b { display: block; font: 700 30px/1.5 'Aref Ruqaa', 'Noto Nastaliq Urdu', 'Geeza Pro', 'Noto Naskh Arabic', serif; letter-spacing: 0; }
 .gl-gatetext i { display: block; font: italic 400 15px/1.3 Georgia, 'Iowan Old Style', 'Times New Roman', serif; letter-spacing: .06em; margin-top: 2px; }
 .gl-gatetext, .gl-gatetext * { text-shadow: none !important; }

@@ -1083,6 +1083,10 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     setOpen(PIECES[fly]);
                     break;
                 }
+                if (pendingDoorRef.current && camRef.current >= MAXCAM - 150) {
+                    pendingDoorRef.current = false;
+                    openDoorRef.current();
+                }
                 if (doorOpenRef.current && !doorBusyRef.current && camRef.current < DOORTRIG - 260 && !openRef.current) {
                     doorOpenRef.current = false;
                     setDoorOpen(false);
@@ -1492,6 +1496,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
         };
         requestAnimationFrame(tick);
         easeRef.current = () => { /* the frame loop owns all motion */ };
+        openDoorRef.current = openDoor;
     };
 
     const freeMoveRef = useRef(false);
@@ -1758,8 +1763,21 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
         }, 2600);
     };
     const doorTimers = useRef<number[]>([]);
+    // a tap on the gate from partway down the corridor is a request to go to the gate, not to
+    // open it from where he stands: the walk is queued here and the gate opens on arrival
+    const pendingDoorRef = useRef(false);
+    const openDoorRef = useRef<() => void>(() => { });
     const openDoor = () => {
         if (doorOpenRef.current) return;
+        // the gate can only swing for someone standing at it. From further back the camera
+        // cannot reach the door before the sequence is timed to start, which used to leave
+        // the room faded out and the gate swinging out of sight - a blank white screen.
+        if (camRef.current < MAXCAM - 150) {
+            pendingDoorRef.current = true;
+            targetRef.current = MAXCAM;
+            return;
+        }
+        pendingDoorRef.current = false;
         doorOpenRef.current = true;
         hoverRef.current = null;
         sceneRef.current?.classList.add('gl-dooropening');
