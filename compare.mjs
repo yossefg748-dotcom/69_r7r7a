@@ -1,0 +1,21 @@
+import puppeteer from 'puppeteer-core';
+const tag = process.env.TAG || 'x';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage'], defaultViewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } });
+const p = await b.newPage();
+await p.goto(process.env.URL, { waitUntil: 'networkidle2', timeout: 60000 });
+await new Promise(r => setTimeout(r, 2200));
+const shop = await p.$('.gl-shopnow'); if (shop) await shop.click();
+await new Promise(r => setTimeout(r, 2600));
+const info = () => p.evaluate(() => {
+  const out = [];
+  document.querySelectorAll('.gl-frame').forEach((f, i) => { const r = f.getBoundingClientRect(); const im = f.querySelector('img'); out.push({ i, w: Math.round(r.width), q: f.dataset.q || '', src: im ? im.currentSrc.split('/').pop() : '', nw: im ? im.naturalWidth : 0 }); });
+  return { frames: out, max: Math.max(...out.map(o => o.w)) };
+});
+const a = await info();
+await p.screenshot({ path: `/downloads/cmp_${tag}_rest.png` });
+const wheel = async (dy) => { await p.evaluate((dy) => { const el = document.querySelector('.gl-scene') || window; el.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true })); }, dy); await new Promise(r => setTimeout(r, 700)); };
+for (let i = 0; i < 5; i++) await wheel(200);
+const c = await info();
+await p.screenshot({ path: `/downloads/cmp_${tag}_mid.png` });
+console.log(JSON.stringify({ tag, rest: a.frames.slice(0,6), restMax: a.max, mid: c.frames.slice(0,6), midMax: c.max }));
+await b.close();

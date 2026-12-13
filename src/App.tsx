@@ -171,6 +171,7 @@ import { PHOTOS } from './photos/photos';
 type Piece = {
     n: string;
     img: string;
+    key?: string;
     alt: string;
     name: string;
     sub: string;
@@ -321,42 +322,42 @@ const VOL: Record<string, { d: number; t: number }> = {
 };
 const CATALOG_IMG: Record<string, string> = {'./photos/c-01.webp': cImg01, './photos/c-02.webp': cImg02, './photos/c-03.webp': cImg03, './photos/c-04.webp': cImg04, './photos/c-05.webp': cImg05, './photos/c-06.webp': cImg06, './photos/c-07.webp': cImg07, './photos/c-08.webp': cImg08, './photos/c-09.webp': cImg09, './photos/c-10.webp': cImg10, './photos/c-11.webp': cImg11, './photos/c-12.webp': cImg12, './photos/c-13.webp': cImg13, './photos/c-14.webp': cImg14, './photos/c-15.webp': cImg15, './photos/c-16.webp': cImg16, './photos/c-17.webp': cImg17, './photos/c-18.webp': cImg18, './photos/c-19.webp': cImg19, './photos/c-20.webp': cImg20, './photos/c-21.webp': cImg21, './photos/c-22.webp': cImg22, './photos/c-23.webp': cImg23, './photos/c-24.webp': cImg24, './photos/c-25.webp': cImg25, './photos/c-26.webp': cImg26, './photos/c-27.webp': cImg27, './photos/c-28.webp': cImg28, './photos/c-29.webp': cImg29, './photos/c-30.webp': cImg30, './photos/c-31.webp': cImg31, './photos/c-32.webp': cImg32, './photos/c-33.webp': cImg33, './photos/c-34.webp': cImg34, './photos/c-35.webp': cImg35, './photos/c-36.webp': cImg36};
 const PIECES: Piece[] = [
-    { n: '01', img: pBanner, alt: 'Handmade bag made from an Egyptian car license banner, black strap, white and blue', name: 'Egyptian Car Banner Bag', sub: 'شنطة بنر العربية المصرية', meta: 'EGP 1,200 · Upcycled car banner · handmade', side: 'left', top: -4 },
-    { n: '02', img: pBag69, alt: 'The ح ر 69 bag, a license-plate style bag with black straps', name: '69 رحرحة Bag', sub: 'شنطة ٦٩', meta: 'EGP 6,900 · Upcycled · handmade', side: 'right', top: 0 },
-    { n: '03', img: pHoodie, alt: 'Dark fleece hoodie with a floral blanket hood and pocket', name: 'Dreamy Flower Blanket Hoodie', sub: 'هودي بطانية الزهور', meta: 'EGP 2,500 · Upcycled blanket fabric · handmade', side: 'left', top: 6 },
-    { n: '04', img: pChetah, alt: 'White long-sleeve with a gold graphic and leopard-print sleeves', name: '69 X Chetah Sleeve', sub: 'كم الشيتا', meta: 'EGP 1,500 · Long-sleeve with leopard sleeves', side: 'right', top: -8 },
-    { n: '05', img: pVest, alt: 'Colorful patchwork collage vest with a front zipper', name: 'Contemporary Greek Vest', sub: 'فيست باتشورك', meta: 'EGP 9,600 · Upcycled patchwork vest · handmade', side: 'left', top: 2 },
-    { n: '06', img: pBelt, alt: 'Black studded leather belt with a silver HR buckle', name: 'The Belt', sub: 'الحزام', meta: 'EGP 2,200 · Studded leather · HR buckle', side: 'right', top: 4 },
-    { n: '07', img: qSmartbag, alt: 'White canvas shoulder bag with a red wolf print', name: 'Smart Guard Bag', sub: 'شنطة الجارد', meta: 'EGP 1,500 · Upcycled · handmade', side: 'left', top: 0 },
-    { n: '08', img: qCap, alt: 'Dark denim cap hand-painted with white-blue flames', name: 'Sparkle Light Cap', sub: 'كاب سباركل', meta: 'EGP 1,500 · Upcycled · handmade', side: 'right', top: 0 },
-    { n: '09', img: qChetah2, alt: 'Black long-sleeve with leopard-print sleeves', name: '69 X Chetah Sleeve 2', sub: 'كم الشيتا ٢', meta: 'EGP 1,500 · Upcycled · handmade', side: 'left', top: 0 },
-    { n: '10', img: qSkirt, alt: 'Long skirt patched from black fabric and denim', name: '69 Jeans Skirt', sub: 'جيبة جينز ٦٩', meta: 'EGP 2,800 · Upcycled · handmade', side: 'right', top: 0 },
-    { n: '11', img: qMahrousa, alt: 'Black long-sleeve with a mirrored print', name: 'Long Sleeve Black Mahroussa', sub: 'لونج سليف محروسة', meta: 'EGP 690 · Upcycled · handmade', side: 'left', top: 0 },
-    { n: '12', img: qGuardBlack, alt: 'Black long-sleeve with a wolf print and text down the sleeve', name: 'Black Long Sleeve Guard', sub: 'لونج سليف جارد أسود', meta: 'EGP 750 · Upcycled · handmade', side: 'right', top: 0 },
-    { n: '13', img: qGuardWhite, alt: 'White long-sleeve with a black wolf print', name: 'White Guard Sleeved T-shirt', sub: 'تيشيرت جارد أبيض', meta: 'EGP 750 · Upcycled · handmade', side: 'left', top: 0 },
-    { n: '14', img: qGuardGreen, alt: 'Green top with light denim sleeves and a wolf print', name: 'Green Guard T-shirt', sub: 'تيشيرت جارد أخضر', meta: 'EGP 1,500 · Upcycled · handmade', side: 'right', top: 0 },
-    { n: '15', img: qMrt, alt: 'Black top with dark grey sleeves', name: 'Mr. Tshirt', sub: 'مستر تيشيرت', meta: 'EGP 1,500 · Upcycled · handmade', side: 'left', top: 0 },
-    { n: '16', img: qSchool, alt: 'Blue top with cream sleeves and a wolf print', name: 'Back To School T-shirt', sub: 'باك تو سكول', meta: 'EGP 1,500 · Upcycled · handmade', side: 'right', top: 0 },
-    { n: '17', img: qLighter, alt: 'Handmade lighter case with a clip', name: 'Oceanduntelle Lighter Case', sub: 'جراب ولاعة', meta: 'EGP 450 · Upcycled · handmade', side: 'left', top: 0 },
-    { n: '18', img: qGlitch, alt: 'Blue top with striped sleeves and a green print', name: 'Glitch T-shirt', sub: 'تيشيرت جلتش', meta: 'EGP 1,500 · Upcycled · handmade · sold out', side: 'right', top: 0, sold: true },
-    { n: '19', img: qRedpop, alt: 'Red top with plaid sleeves and a gold wolf print', name: 'Red Pop Guard T-shirt', sub: 'ريد بوب جارد', meta: 'EGP 1,500 · Upcycled · handmade · sold out', side: 'left', top: 0, sold: true },
-    { n: '20', img: qRedgraph, alt: 'Red top with olive sleeves and a gold wolf print', name: 'Red Gragh T-shirt', sub: 'ريد جراف', meta: 'EGP 1,500 · Upcycled · handmade · sold out', side: 'right', top: 0, sold: true },
-    { n: '21', img: qN21, alt: 'Mr. Sayed The Cool Sleeved', name: 'Mr. Sayed The Cool Sleeved', sub: 'مستر سيد', meta: 'EGP 1,500 · Black tee with printed cream sleeves · handmade', side: 'left', top: 0 },
-    { n: '22', img: qN22, alt: 'The Garden Hoodie', name: 'The Garden Hoodie', sub: 'هودي الجاردن', meta: 'EGP 3,200 · Blanket fabric · handmade', side: 'right', top: 0 },
-    { n: '23', img: qN23, alt: 'Lines Guard T-shirt', name: 'Lines Guard T-shirt', sub: 'تيشيرت لاينز جارد', meta: 'EGP 1,500 · Layered long-sleeve, printed guard graphic · handmade', side: 'left', top: 0 },
-    { n: '24', img: qN24, alt: 'White Mahroussa Sleeved T-shirt', name: 'White Mahroussa Sleeved T-shirt', sub: 'محروسة أبيض', meta: 'EGP 750 · White long-sleeve with the Mahroussa print · handmade', side: 'right', top: 0 },
-    { n: '25', img: qN25, alt: 'R7R7A Lighter Case', name: 'R7R7A Lighter Case', sub: 'جراب ولاعة ر٧ر٧ا', meta: 'EGP 450 · Denim lighter case with metal rings and a carabiner · handmade', side: 'left', top: 0 },
-    { n: '26', img: qN26, alt: 'Ice Tower Coverta Jacket', name: 'Ice Tower Coverta Jacket', sub: 'جاكت أيس تاور', meta: 'EGP 16,900 · Jacket cut from a vintage blanket · handmade', side: 'right', top: 0 },
-    { n: '27', img: qN27, alt: 'Red Mahroussa Long Sleeved T-shirt', name: 'Red Mahroussa Long Sleeved T-shirt', sub: 'محروسة أحمر', meta: 'EGP 750 · Black long-sleeve with the Mahroussa print · handmade', side: 'left', top: 0 },
-    { n: '28', img: qN28, alt: 'Hacker Skirt', name: 'Hacker Skirt', sub: 'جيبة هاكر', meta: 'EGP 3,500 · Denim skirt printed with numbers · handmade', side: 'right', top: 0 },
-    { n: '29', img: qN29, alt: 'Greenland Pocket', name: 'Greenland Pocket', sub: 'جيب جرينلاند', meta: 'EGP 800 · Patchwork pocket from old textile · handmade', side: 'left', top: 0 },
-    { n: '30', img: qN30, alt: 'Pack of Cigarettes Bag', name: 'Pack of Cigarettes Bag', sub: 'شنطة علبة سجاير', meta: 'EGP 1,000 · Shoulder bag in the shape of a cigarette pack · handmade', side: 'right', top: 0 },
-    { n: '31', img: qN31, alt: 'المحروسة', name: 'المحروسة', sub: 'ستيكرز المحروسة', meta: 'EGP 30 · Sticker pack', side: 'left', top: 0 },
-    { n: '32', img: qN32, alt: 'The Guard الحارس', name: 'The Guard الحارس', sub: 'ستيكرز الحارس', meta: 'EGP 30 · Sticker pack', side: 'right', top: 0 },
-    { n: '33', img: qN33, alt: 'R7R7A Tags', name: 'R7R7A Tags', sub: 'ر٧ر٧ا تاجز', meta: 'EGP 30 · Sticker pack', side: 'left', top: 0 },
-    { n: '34', img: qN34, alt: '69 Flag', name: '69 Flag', sub: 'علم ٦٩', meta: 'EGP 300 · Cotton · 40 × 40 cm', side: 'right', top: 0 },
-    { n: '35', img: qN35, alt: 'أقوال مأثورة', name: 'أقوال مأثورة', sub: 'أقوال مأثورة', meta: 'EGP 30 · Sticker pack', side: 'left', top: 0 },
-    { n: '36', img: qN36, alt: 'Mahroussa 69 Bag', name: 'Mahroussa 69 Bag', sub: 'شنطة محروسة ٦٩', meta: 'EGP 1,200 · Cream shoulder bag, hand-printed · handmade', side: 'right', top: 0 },
+    { n: '01', img: pBanner, key: 'p-banner', alt: 'Handmade bag made from an Egyptian car license banner, black strap, white and blue', name: 'Egyptian Car Banner Bag', sub: 'شنطة بنر العربية المصرية', meta: 'EGP 1,200 · Upcycled car banner · handmade', side: 'left', top: -4 },
+    { n: '02', img: pBag69, key: 'p-bag69', alt: 'The ح ر 69 bag, a license-plate style bag with black straps', name: '69 رحرحة Bag', sub: 'شنطة ٦٩', meta: 'EGP 6,900 · Upcycled · handmade', side: 'right', top: 0 },
+    { n: '03', img: pHoodie, key: 'p-hoodie', alt: 'Dark fleece hoodie with a floral blanket hood and pocket', name: 'Dreamy Flower Blanket Hoodie', sub: 'هودي بطانية الزهور', meta: 'EGP 2,500 · Upcycled blanket fabric · handmade', side: 'left', top: 6 },
+    { n: '04', img: pChetah, key: 'p-chetah', alt: 'White long-sleeve with a gold graphic and leopard-print sleeves', name: '69 X Chetah Sleeve', sub: 'كم الشيتا', meta: 'EGP 1,500 · Long-sleeve with leopard sleeves', side: 'right', top: -8 },
+    { n: '05', img: pVest, key: 'p-vest', alt: 'Colorful patchwork collage vest with a front zipper', name: 'Contemporary Greek Vest', sub: 'فيست باتشورك', meta: 'EGP 9,600 · Upcycled patchwork vest · handmade', side: 'left', top: 2 },
+    { n: '06', img: pBelt, key: 'p-belt', alt: 'Black studded leather belt with a silver HR buckle', name: 'The Belt', sub: 'الحزام', meta: 'EGP 2,200 · Studded leather · HR buckle', side: 'right', top: 4 },
+    { n: '07', img: qSmartbag, key: 'q-smartbag', alt: 'White canvas shoulder bag with a red wolf print', name: 'Smart Guard Bag', sub: 'شنطة الجارد', meta: 'EGP 1,500 · Upcycled · handmade', side: 'left', top: 0 },
+    { n: '08', img: qCap, key: 'q-cap', alt: 'Dark denim cap hand-painted with white-blue flames', name: 'Sparkle Light Cap', sub: 'كاب سباركل', meta: 'EGP 1,500 · Upcycled · handmade', side: 'right', top: 0 },
+    { n: '09', img: qChetah2, key: 'q-chetah2', alt: 'Black long-sleeve with leopard-print sleeves', name: '69 X Chetah Sleeve 2', sub: 'كم الشيتا ٢', meta: 'EGP 1,500 · Upcycled · handmade', side: 'left', top: 0 },
+    { n: '10', img: qSkirt, key: 'q-skirt', alt: 'Long skirt patched from black fabric and denim', name: '69 Jeans Skirt', sub: 'جيبة جينز ٦٩', meta: 'EGP 2,800 · Upcycled · handmade', side: 'right', top: 0 },
+    { n: '11', img: qMahrousa, key: 'q-mahrousa2', alt: 'Black long-sleeve with a mirrored print', name: 'Long Sleeve Black Mahroussa', sub: 'لونج سليف محروسة', meta: 'EGP 690 · Upcycled · handmade', side: 'left', top: 0 },
+    { n: '12', img: qGuardBlack, key: 'q-guard-black', alt: 'Black long-sleeve with a wolf print and text down the sleeve', name: 'Black Long Sleeve Guard', sub: 'لونج سليف جارد أسود', meta: 'EGP 750 · Upcycled · handmade', side: 'right', top: 0 },
+    { n: '13', img: qGuardWhite, key: 'q-guard-white', alt: 'White long-sleeve with a black wolf print', name: 'White Guard Sleeved T-shirt', sub: 'تيشيرت جارد أبيض', meta: 'EGP 750 · Upcycled · handmade', side: 'left', top: 0 },
+    { n: '14', img: qGuardGreen, key: 'q-guard-green', alt: 'Green top with light denim sleeves and a wolf print', name: 'Green Guard T-shirt', sub: 'تيشيرت جارد أخضر', meta: 'EGP 1,500 · Upcycled · handmade', side: 'right', top: 0 },
+    { n: '15', img: qMrt, key: 'q-mrt', alt: 'Black top with dark grey sleeves', name: 'Mr. Tshirt', sub: 'مستر تيشيرت', meta: 'EGP 1,500 · Upcycled · handmade', side: 'left', top: 0 },
+    { n: '16', img: qSchool, key: 'q-school', alt: 'Blue top with cream sleeves and a wolf print', name: 'Back To School T-shirt', sub: 'باك تو سكول', meta: 'EGP 1,500 · Upcycled · handmade', side: 'right', top: 0 },
+    { n: '17', img: qLighter, key: 'q-lighter', alt: 'Handmade lighter case with a clip', name: 'Oceanduntelle Lighter Case', sub: 'جراب ولاعة', meta: 'EGP 450 · Upcycled · handmade', side: 'left', top: 0 },
+    { n: '18', img: qGlitch, key: 'q-glitch', alt: 'Blue top with striped sleeves and a green print', name: 'Glitch T-shirt', sub: 'تيشيرت جلتش', meta: 'EGP 1,500 · Upcycled · handmade · sold out', side: 'right', top: 0, sold: true },
+    { n: '19', img: qRedpop, key: 'q-redpop', alt: 'Red top with plaid sleeves and a gold wolf print', name: 'Red Pop Guard T-shirt', sub: 'ريد بوب جارد', meta: 'EGP 1,500 · Upcycled · handmade · sold out', side: 'left', top: 0, sold: true },
+    { n: '20', img: qRedgraph, key: 'q-redgraph', alt: 'Red top with olive sleeves and a gold wolf print', name: 'Red Gragh T-shirt', sub: 'ريد جراف', meta: 'EGP 1,500 · Upcycled · handmade · sold out', side: 'right', top: 0, sold: true },
+    { n: '21', img: qN21, key: 'q-n21', alt: 'Mr. Sayed The Cool Sleeved', name: 'Mr. Sayed The Cool Sleeved', sub: 'مستر سيد', meta: 'EGP 1,500 · Black tee with printed cream sleeves · handmade', side: 'left', top: 0 },
+    { n: '22', img: qN22, key: 'q-n22', alt: 'The Garden Hoodie', name: 'The Garden Hoodie', sub: 'هودي الجاردن', meta: 'EGP 3,200 · Blanket fabric · handmade', side: 'right', top: 0 },
+    { n: '23', img: qN23, key: 'q-n23', alt: 'Lines Guard T-shirt', name: 'Lines Guard T-shirt', sub: 'تيشيرت لاينز جارد', meta: 'EGP 1,500 · Layered long-sleeve, printed guard graphic · handmade', side: 'left', top: 0 },
+    { n: '24', img: qN24, key: 'q-n24', alt: 'White Mahroussa Sleeved T-shirt', name: 'White Mahroussa Sleeved T-shirt', sub: 'محروسة أبيض', meta: 'EGP 750 · White long-sleeve with the Mahroussa print · handmade', side: 'right', top: 0 },
+    { n: '25', img: qN25, key: 'q-n25', alt: 'R7R7A Lighter Case', name: 'R7R7A Lighter Case', sub: 'جراب ولاعة ر٧ر٧ا', meta: 'EGP 450 · Denim lighter case with metal rings and a carabiner · handmade', side: 'left', top: 0 },
+    { n: '26', img: qN26, key: 'q-n26', alt: 'Ice Tower Coverta Jacket', name: 'Ice Tower Coverta Jacket', sub: 'جاكت أيس تاور', meta: 'EGP 16,900 · Jacket cut from a vintage blanket · handmade', side: 'right', top: 0 },
+    { n: '27', img: qN27, key: 'q-n27', alt: 'Red Mahroussa Long Sleeved T-shirt', name: 'Red Mahroussa Long Sleeved T-shirt', sub: 'محروسة أحمر', meta: 'EGP 750 · Black long-sleeve with the Mahroussa print · handmade', side: 'left', top: 0 },
+    { n: '28', img: qN28, key: 'q-n28', alt: 'Hacker Skirt', name: 'Hacker Skirt', sub: 'جيبة هاكر', meta: 'EGP 3,500 · Denim skirt printed with numbers · handmade', side: 'right', top: 0 },
+    { n: '29', img: qN29, key: 'q-n29', alt: 'Greenland Pocket', name: 'Greenland Pocket', sub: 'جيب جرينلاند', meta: 'EGP 800 · Patchwork pocket from old textile · handmade', side: 'left', top: 0 },
+    { n: '30', img: qN30, key: 'q-n30', alt: 'Pack of Cigarettes Bag', name: 'Pack of Cigarettes Bag', sub: 'شنطة علبة سجاير', meta: 'EGP 1,000 · Shoulder bag in the shape of a cigarette pack · handmade', side: 'right', top: 0 },
+    { n: '31', img: qN31, key: 'q-n31', alt: 'المحروسة', name: 'المحروسة', sub: 'ستيكرز المحروسة', meta: 'EGP 30 · Sticker pack', side: 'left', top: 0 },
+    { n: '32', img: qN32, key: 'q-n32', alt: 'The Guard الحارس', name: 'The Guard الحارس', sub: 'ستيكرز الحارس', meta: 'EGP 30 · Sticker pack', side: 'right', top: 0 },
+    { n: '33', img: qN33, key: 'q-n33', alt: 'R7R7A Tags', name: 'R7R7A Tags', sub: 'ر٧ر٧ا تاجز', meta: 'EGP 30 · Sticker pack', side: 'left', top: 0 },
+    { n: '34', img: qN34, key: 'q-n34', alt: '69 Flag', name: '69 Flag', sub: 'علم ٦٩', meta: 'EGP 300 · Cotton · 40 × 40 cm', side: 'right', top: 0 },
+    { n: '35', img: qN35, key: 'q-n35', alt: 'أقوال مأثورة', name: 'أقوال مأثورة', sub: 'أقوال مأثورة', meta: 'EGP 30 · Sticker pack', side: 'left', top: 0 },
+    { n: '36', img: qN36, key: 'q-n36', alt: 'Mahroussa 69 Bag', name: 'Mahroussa 69 Bag', sub: 'شنطة محروسة ٦٩', meta: 'EGP 1,200 · Cream shoulder bag, hand-printed · handmade', side: 'right', top: 0 },
 ];
 
 // Each product photo carries its own empty space under the garment, up to a third of
@@ -760,6 +761,11 @@ const playBird = (ctx: AudioContext, out: AudioNode, wet: AudioNode, at: number,
         (window as unknown as { __birds?: number }).__birds = ((window as unknown as { __birds?: number }).__birds || 0) + 1;
     } catch { /* a bird that does not sing is not a fault */ }
 };
+// the corridor never draws a piece wider than about 115 CSS px, so it never needs the
+// full-size photo: three cut-down variants per piece, swapped by depth. The opened view
+// keeps the original, which is the only place a piece is shown big.
+export const variantUrl = (key: string | undefined, q: number) =>
+    key ? `${import.meta.env.BASE_URL}img/${key}-${q}.webp` : '';
 const PIANO_LEVEL = 0;
 const buildAudio = (): AudioRig | null => {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -1191,6 +1197,10 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             if (piecesLayer) piecesLayer.style.transform = `translateZ(${c}px)`;
             framesRef.current.forEach((el, i) => {
                 const rel = DEPTHS[i] - c;
+                // which cut-down photo this piece should be drawing: 64 for the far end, 128 in
+                // the middle, 256 for the ones close enough to fill a good part of the screen.
+                // The thresholds have a dead band, so a piece resting near one cannot flip back
+                // and forth between two files.
                 const gone = rel < 24;
                 if ((el.dataset.gone === '1') !== gone) {
                     el.dataset.gone = gone ? '1' : '0';

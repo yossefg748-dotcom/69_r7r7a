@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage'], defaultViewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } });
+const p = await b.newPage();
+await p.goto(process.env.URL, { waitUntil: 'networkidle2', timeout: 60000 });
+await new Promise(r => setTimeout(r, 2500));
+const shop = await p.$('.gl-shopnow'); if (shop) await shop.click();
+await new Promise(r => setTimeout(r, 2800));
+const wheel = async (dy) => { await p.evaluate((dy) => { const el = document.querySelector('.gl-scene') || window; el.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true })); }, dy); await new Promise(r => setTimeout(r, 700)); };
+await p.screenshot({ path: '/downloads/ship_walk.png' });
+for (let i = 0; i < 20; i++) await wheel(400);
+await new Promise(r => setTimeout(r, 2000));
+await p.screenshot({ path: '/downloads/ship_door.png' });
+const st = await p.evaluate(() => ({ steps: window.__steps || 0, birds: window.__birds || 0, cam: document.querySelector('.gl-scene') ? 1 : 0 }));
+console.log(JSON.stringify(st));
+await b.close();
