@@ -2136,7 +2136,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         <div className="gl-arch-cell"><h4>Press · الصحافة</h4><Paragraph>Al-Masry Al-Youm (May 2024) · CairoScene profile (Jul 2025) · MILLE WORLD (Aug 2025) · CairoScene flea market (Oct 2025) · CairoScene / SceneNow on the car banner bag (Oct 2026) · Complex MENA (Oct 2026).</Paragraph></div>
                     </div>
                     <div className="gl-arch-foot">
-                        <TextLink className="gl-order" href="https://www.instagram.com/69_r7r7a/"><span>@69_r7r7a ↗</span></TextLink>
+                        <TextLink className="gl-order" href="https://www.instagram.com/69_r7r7a/" target="_blank" rel="noopener noreferrer"><span>@69_r7r7a ↗</span></TextLink>
                     </div>
                 </div>
             </div>
