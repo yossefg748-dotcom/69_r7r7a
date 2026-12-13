@@ -2681,6 +2681,7 @@ function ProductView({ piece, onClose }: { piece: Piece; onClose: () => void }) 
                             <div className="gl-piece-sub">{piece.sub}</div>
                             <p className="gl-piece-desc">Handmade in Cairo. One of one.</p>
                             <p className="gl-piece-desc-ar" lang="ar" dir="rtl">معمول في القاهرة. قطعة واحدة بس.</p>
+                            <div className="gl-piece-tag">1 / 1 ♻</div>
                             </div>
                             <div className="gl-piece-buy">
                             {(() => {
@@ -2698,7 +2699,6 @@ function ProductView({ piece, onClose }: { piece: Piece; onClose: () => void }) 
                             })()}
                             </div>
                             <div className="gl-piece-side">
-                            <div className="gl-piece-tag">1 / 1 ♻</div>
                             <div className="gl-piece-note">{CFG.order.note}</div>
                             </div>
                         </div>
