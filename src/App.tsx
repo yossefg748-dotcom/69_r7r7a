@@ -1357,6 +1357,18 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     const hyE = (ROOM.doorH * S / 2) * scE * 1000 / ih;
                     const atWall = (sd: number, fl: boolean) => `${(VP.x + sd * hxE).toFixed(2)} ${(VP.y + (fl ? hyE : -hyE)).toFixed(2)}`;
                     cp?.setAttribute('d', [-1,1].map(sd => [false,true].map(fl => `M ${at(sd,fl,nearRel)} L ${atWall(sd,fl)}`).join(' ')).join(' '));
+                    // the far wall is drawn, all four edges, so the wall lines land on a surface and
+                    // not on an invisible rectangle: a corridor that ends on nothing reads as stray
+                    // marks at any distance.
+                    const wx0 = VP.x - hxE, wx1 = VP.x + hxE, wy0 = VP.y - hyE, wy1 = VP.y + hyE;
+                    const fw = cached(svg, 'farwall', () => svg.querySelector('path.gl-farwall'));
+                    fw?.setAttribute('d', `M ${wx0.toFixed(2)} ${wy0.toFixed(2)} H ${wx1.toFixed(2)} V ${wy1.toFixed(2)} H ${wx0.toFixed(2)} Z`);
+                    // at the door the walls are beside him and out of frame: the whole room drawing
+                    // goes as he arrives, so the last thing is his door on white and nothing else.
+                    const wallOn = Math.max(0, Math.min(1, (MAXCAM - c) / 600));
+                    if (cp) cp.style.opacity = wallOn.toFixed(3);
+                    if (fw) fw.style.opacity = wallOn.toFixed(3);
+                    { const tg = cached(svg, 'tlg', () => svg.querySelector('.gl-tlines')); if (tg) (tg as unknown as HTMLElement).style.opacity = wallOn.toFixed(3); }
                     cached(svg, 'fill', () => svg.querySelector('path.gl-floorfill'))?.setAttribute('d', `M ${at(-1,true,nearRel)} L ${at(1,true,nearRel)} L ${at(1,true,relE)} L ${at(-1,true,relE)} Z`);
                     cached(svg, 'cfill', () => svg.querySelector('path.gl-ceilfill'))?.setAttribute('d', `M ${at(-1,false,nearRel)} L ${at(1,false,nearRel)} L ${at(1,false,relE)} L ${at(-1,false,relE)} Z`);
                     // ---- the run ---------------------------------------------------------
@@ -2012,6 +2024,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                             <path className="gl-ceilfill" d={cl} />
                             <g className="gl-tlines">{tr}</g>
                             <path className="gl-corner" d={`M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y + y0} M ${VP.x} ${VP.y} L ${VP.x + x0} ${VP.y + y0} M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y - y0} M ${VP.x} ${VP.y} L ${VP.x + x0} ${VP.y - y0}`} />
+                            <path className="gl-farwall" d="" />
                         </>);
                     })()}
                 </svg>

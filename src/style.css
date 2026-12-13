@@ -338,6 +338,9 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 
 .gl-bend path.gl-corner { stroke: rgba(24,20,18,.62); stroke-width: 1.05; }
 .gl-bend path.gl-tline { stroke: rgba(24,20,18,.40); stroke-width: 0.95; }
+/* the far wall is a surface, so it is drawn: four edges at the door plane's depth, a touch lighter
+   than the corner lines so it sits behind them and not on top of the drawing */
+.gl-bend path.gl-farwall { stroke: rgba(24,20,18,.42); stroke-width: 0.95; }
 .gl-bend path.gl-floorfill { fill: url(#glFloorG); stroke: none; }
 
 /* bright saturated edge glow radiating from behind each piece */
