@@ -2111,7 +2111,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 {!EDIT_MODE && ARCH_DEMO.map((a) => (<span key={`l${a.k}`} className="gl-archlabel" lang="ar" dir="rtl" aria-hidden="true">ادخل</span>))}
                 <button type="button" className="gl-corner" style={{ left: 'auto', right: 16 }} onClick={onAbout} aria-label="About us">about us ›</button>
                 <button type="button" className="gl-corner gl-all-btn" onClick={() => setCatalog(true)} aria-label="All products">All</button>
-                <button type="button" className="gl-sound" onClick={toggleSound} aria-label={soundOn ? (muted ? 'Unmute ambient sound' : 'Mute ambient sound') : 'Tap for ambient sound'}>{soundOn ? (muted ? '♪ off' : '♪ on') : '♪ tap for sound'}</button>
+                <button type="button" className="gl-sound" onClick={toggleSound} aria-label={soundOn ? (muted ? 'Unmute ambient sound' : 'Mute ambient sound') : 'Tap for ambient sound'}>{soundOn ? (muted ? 'sound off' : 'sound on') : 'tap for sound'}</button>
                 <div className="gl-controls">
                     <button type="button" className="gl-btn" onClick={() => walk(-1)}>‹ Back</button>
                     <button type="button" className="gl-btn" onClick={() => walk(1)}>Walk in ›</button>

@@ -6,6 +6,10 @@ body { background: var(--ds-page); }
 
 .gl-app { position: relative; overflow: hidden; margin: -24px; background: var(--lk-w1, #fff); height: 100dvh; }
 .gl-screen { position: absolute; inset: 0; overflow: hidden; overflow: clip; background: var(--lk-w1, #fff); }
+/* the app bleeds 24px past the frame on every side, which on a phone made the whole
+   document 24px wider than the screen: the page could be dragged sideways and the
+   browser shrank it to fit. clip that bleed at the root, not the drawing. */
+html:has(.gl-app), html:has(.gl-app) body { overflow-x: hidden; }
 .gl-in { animation: glIn .55s cubic-bezier(.22,.8,.3,1) both; }
 .gl-out { animation: glOut .45s cubic-bezier(.55,.06,.68,.19) both; }
 @keyframes glIn { from { opacity: 0; transform: scale(1.07); } to { opacity: 1; transform: none; } }
