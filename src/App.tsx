@@ -47,6 +47,7 @@ import cImg34 from './photos/c-34.webp';
 import cImg35 from './photos/c-35.webp';
 import cImg36 from './photos/c-36.webp';
 import doorArt from './photos/door.webp';
+import doorArtOpen from './photos/door-open.webp';
 import redCap from './photos/redcap.webp';
 import pBanner from './photos/p-banner.webp';
 import pBag69 from './photos/p-bag69.webp';
@@ -2036,6 +2037,15 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     </div>
                     <div className="gl-endwall" style={{ transform: `translate(-50%, -50%) translate3d(0px, 0px, ${-(DOORZ - 60 - cam)}px)`, ['--gl-doorw' as any]: `${(ROOM.doorW * corridorGeom().S).toFixed(1)}px`, ['--gl-doorh' as any]: `${(ROOM.doorH * corridorGeom().S).toFixed(1)}px` }}>
                         <div className={`gl-doorvoid${doorOpen ? ' open' : ''}`}><Sky active={doorOpen && !archive && room === null && !open} />
+                            {/* What is through the gate: the same room carrying on, in the corridor's own
+                                line work, with one work hanging at the far end of that short view. It is a
+                                still - nothing here moves, nothing here is measured per frame, and it costs
+                                the corridor nothing. It only appears once the gate has swung. */}
+                            {/* What is through the gate: nothing but white. The gate opens onto the
+                                white the room is made of, and the only thing there is his line - a
+                                white gallery opening onto white, which cannot be wrong and costs
+                                the corridor nothing. */}
+                            <div className="gl-through" aria-hidden="true" />
                             {doorTeaser && !archive && (
                                 <div className="gl-doorteaser" role="button" tabIndex={0} aria-label="Enter the archive"
                                     onClick={(e) => { e.stopPropagation(); enterArchive(); }}
@@ -2056,7 +2066,10 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                             const fx = (e.clientX - br.left) / br.width, fy = (e.clientY - br.top) / br.height;
                             if (fx < 0.3 && fy > 0.5 && fy < 0.85) openDoor();
                         }} aria-label="Unlock the door and enter the رحرحة archive">
-                            <img src={doorArt} alt="Hand-drawn locked door" className="gl-door-draw" draggable={false} decoding="async" /><i className="gl-lockhint" aria-hidden="true" />
+                            <img src={doorArt} alt="Hand-drawn locked door" className="gl-door-draw" draggable={false} decoding="async" />
+                            {/* the same drawing with the chain and the padlock off it: a gate cannot
+                                swing open with its padlock still hanging on it */}
+                            <img src={doorArtOpen} alt="" aria-hidden="true" className="gl-door-draw gl-door-draw-open" draggable={false} decoding="async" /><i className="gl-lockhint" aria-hidden="true" />
                         </button>
                     </div>
                 </div>
