@@ -1197,6 +1197,23 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             if (piecesLayer) piecesLayer.style.transform = `translateZ(${c}px)`;
             framesRef.current.forEach((el, i) => {
                 const rel = DEPTHS[i] - c;
+                // the photo this piece draws, at the size its distance deserves: 64 at the far
+                // end, 128 through the middle, 256 up close, and 384 only where the piece is
+                // drawn past 300 device px, so a DPR-3 phone still gets a sharp file. Each
+                // threshold carries a dead band, so a piece resting on one cannot flip between
+                // two files. Nothing here touches the opened view, which keeps the full photo.
+                { const im = el.querySelector<HTMLImageElement>('img.gl-front');
+                  if (im && im.dataset.key && im.dataset.fallback !== '1') {
+                      const cur = +(im.dataset.q || 64);
+                      const g = corridorGeom();
+                      const sc = g.persp / (g.persp + Math.max(rel, 40));
+                      const devPx = frameStatic(PIECES[i], i).fw * sc * (window.devicePixelRatio || 2);
+                      let want: number;
+                      if (rel > 2400) want = cur > 64 && rel < 2550 ? cur : 64;
+                      else if (rel > 900) want = cur === 64 && rel > 2250 ? 64 : (cur === 384 && rel < 1050 ? 384 : 128);
+                      else want = (cur === 384 ? devPx > 270 : devPx > 300) ? 384 : 256;
+                      if (want !== cur) { im.dataset.q = String(want); im.src = variantUrl(im.dataset.key, want) || im.dataset.full || ''; }
+                  } }
                 // which cut-down photo this piece should be drawing: 64 for the far end, 128 in
                 // the middle, 256 for the ones close enough to fill a good part of the screen.
                 // The thresholds have a dead band, so a piece resting near one cannot flip back
@@ -1967,7 +1984,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         <button key={p.n} type="button" data-i={i} className={`gl-frame gl-${p.side}${PED.has(p.n) ? " gl-hasped" : ""}`} style={frameStyleFor(p, i, 0)} onClick={() => { if (!suppressClick.current) { openPiece(p, i); try { easeRef.current(0.22, 64); } catch { /* loop finishes it */ } } }} onPointerEnter={() => hoverPiece(i)} onPointerLeave={() => hoverPiece(null)} aria-label={`${p.name} — open the piece`}>
                             <span className="gl-shade" aria-hidden="true" />
                             <span className="gl-halo" aria-hidden="true" />
-                            <span className="gl-art"><span className="gl-mat"><img src={p.img} alt={p.alt} draggable={false} decoding="async" className={`gl-front${p.sold ? " gl-soldimg" : ""}`} /></span></span>
+                            <span className="gl-art"><span className="gl-mat"><img src={variantUrl(p.key, 64) || p.img} data-key={p.key} data-q="64" data-full={p.img} alt={p.alt} draggable={false} decoding="async" onError={(e) => { const el = e.currentTarget as HTMLImageElement; const full = el.dataset.full; if (full && !el.src.endsWith(full)) { el.dataset.fallback = '1'; el.src = full; } }} className={`gl-front${p.sold ? " gl-soldimg" : ""}`} /></span></span>
                             <span className="gl-plaque" style={{ marginTop: `calc(${CAP_PULL[p.n] ?? 0}% + 10px)` }}><b>{p.num} · {p.name}{p.sold ? ' · SOLD OUT' : ''}</b><br />{p.meta}</span>
                         </button>
                     ))}
