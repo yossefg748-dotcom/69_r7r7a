@@ -1616,11 +1616,14 @@ g.gl-steps.gl-steps-off { opacity: 0 !important; }
     color: #4c4740 !important; line-height: 15px !important; }
 .gl-cap b { font-size: 13px !important; letter-spacing: 0 !important; font-weight: 500 !important; }
 
-/* the chain and the padlock come off as the gate swings: the second drawing sits exactly over
-   the first and takes over the moment the leaf starts to move, so nothing else about the
-   ironwork changes */
-.gl-door-draw-open { position: absolute !important; inset: 0 !important; opacity: 0; transition: none; pointer-events: none; }
-.gl-dooropening .gl-door.open .gl-door-draw-open { opacity: 1 !important; }
+/* the chain and the padlock come off as the gate swings: a cover of the door's own paper and
+   stile lines sits exactly over the drawing and resolves in as the leaf starts to move, so his
+   line is untouched and nothing else about the ironwork changes. It is hidden while the gate is
+   locked - the chain has to be there for the door to read as locked. */
+.gl-door-cover { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+    object-fit: fill !important; border: 0 !important; padding: 0 !important; background: none !important;
+    opacity: 0; transition: opacity .12s linear; pointer-events: none; }
+.gl-dooropening .gl-door.open .gl-door-cover { opacity: 1; }
 
 /* the ornamented leaf is back, at real size: the carved line work of the door he remembers,
    drawn in the same language as the room, not a plain rectangle */

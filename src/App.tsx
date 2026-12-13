@@ -47,7 +47,7 @@ import cImg34 from './photos/c-34.webp';
 import cImg35 from './photos/c-35.webp';
 import cImg36 from './photos/c-36.webp';
 import doorArt from './photos/door.webp';
-import doorArtOpen from './photos/door-open.webp';
+import doorCover from './photos/door-cover.webp';
 import redCap from './photos/redcap.webp';
 import pBanner from './photos/p-banner.webp';
 import pBag69 from './photos/p-bag69.webp';
@@ -2067,9 +2067,11 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                             if (fx < 0.3 && fy > 0.5 && fy < 0.85) openDoor();
                         }} aria-label="Unlock the door and enter the رحرحة archive">
                             <img src={doorArt} alt="Hand-drawn locked door" className="gl-door-draw" draggable={false} decoding="async" />
-                            {/* the same drawing with the chain and the padlock off it: a gate cannot
-                                swing open with its padlock still hanging on it */}
-                            <img src={doorArtOpen} alt="" aria-hidden="true" className="gl-door-draw gl-door-draw-open" draggable={false} decoding="async" /><i className="gl-lockhint" aria-hidden="true" />
+                            {/* the chain and the padlock covered over, not drawn out: this sits exactly
+                                over the drawing and paints nothing but the paper and the stile lines that
+                                were behind them, so his line is untouched and a gate never swings open
+                                with its padlock still hanging on it */}
+                            <img src={doorCover} alt="" aria-hidden="true" className="gl-door-cover" draggable={false} decoding="async" /><i className="gl-lockhint" aria-hidden="true" />
                         </button>
                     </div>
                 </div>
