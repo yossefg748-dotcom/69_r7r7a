@@ -2040,6 +2040,18 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                                     <path d="M0 0 L50 50 M100 0 L50 50 M0 100 L50 50 M100 100 L50 50" />
                                     <path d="M9 9 L91 9 M17 17 L83 17 M25 25 L75 25 M33 33 L67 33" opacity=".7" />
                                     <path d="M9 91 L91 91 M17 83 L83 83 M25 75 L75 75 M33 67 L67 67" opacity=".7" />
+                                    {/* the corridor closes on a far wall at the vanishing point, and the work
+                                        hangs on that wall at eye height rather than floating in the void.
+                                        The wall is a surface, not a frame: it occludes, it carries the light
+                                        falling down the corridor, and only its two corners and the floor
+                                        line are drawn - an unbroken outline around it read as a second door. */}
+                                    <rect className="gl-farwall" x="39" y="37" width="22" height="26" />
+                                    {/* the wall keeps the room's white and is drawn in the room's line
+                                        work only - a shaded slab read as a lit panel and broke the
+                                        all-white room. A picture rail is how a gallery hangs a work,
+                                        and it gives the piece something to hang from. */}
+                                    <path className="gl-farwall-edge" d="M39 37 L39 63 M61 37 L61 63 M39 63 L61 63 M39 37 L61 37" />
+                                    <path className="gl-farwall-rail" d="M39 43 L61 43" />
                                 </svg>
                                 <img src={variantUrl(PIECES[0].key, 64) || PIECES[0].img} alt="" draggable={false} />
                             </div>
