@@ -1,5 +1,6 @@
 import { HEEL_STEPS } from './heelSteps';
-import { FOOT_SOLE, FOOT_TOES, TREAD_BARS, TREAD_LINES } from './footprint';
+import { FOOT_RIGHT, FOOT_LEFT, footPath } from './footprint';
+import { SPARROW_SOUND } from './sparrowSound';
 import { DOOR_CREAK } from './doorCreak';
 import skyArt from './photos/sky.webp';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -716,6 +717,49 @@ const playWhoosh = (dur: number, vol: number) => {
     } catch { /* sound is a bonus */ }
 };
 
+// ---- the outside world: sparrows, somewhere past the corridor wall ----
+// A real recording of house sparrows (Wikimedia Commons, CC BY-SA 4.0). It is never played as
+// a loop: each call is a different slice of it, pitched, filtered and placed differently, and
+// the calls are spaced irregularly - long silences, now and then an answer - so the ear never
+// finds the seam. Low-passed and well under everything else, it should sound like a quiet
+// morning outside a closed gallery, not like a sound effect.
+let sparrowBuf: AudioBuffer | null = null;
+let sparrowLoading = false;
+const loadSparrow = (ctx: AudioContext) => {
+    if (sparrowBuf || sparrowLoading) return;
+    sparrowLoading = true;
+    try {
+        const bin = atob(SPARROW_SOUND.split(',')[1]);
+        const ab = new Uint8Array(bin.length);
+        for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
+        ctx.decodeAudioData(ab.buffer, (b) => { sparrowBuf = b; sparrowLoading = false; }, () => { sparrowLoading = false; });
+    } catch { sparrowLoading = false; }
+};
+const playBird = (ctx: AudioContext, out: AudioNode, wet: AudioNode, at: number, far: number) => {
+    if (!sparrowBuf) return;
+    try {
+        const dur = 0.8 + Math.random() * 2.0;
+        const off = Math.random() * Math.max(0.1, sparrowBuf.duration - dur - 0.1);
+        const src = ctx.createBufferSource(); src.buffer = sparrowBuf;
+        src.playbackRate.value = 0.93 + Math.random() * 0.14;
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.65;
+        bp.frequency.value = 1300 + Math.random() * 1100;
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+        lp.frequency.value = 2400 + Math.random() * 1500;
+        const g = ctx.createGain();
+        const lvl = (0.055 + Math.random() * 0.045) * (1 - far * 0.5);
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(lvl, at + 0.14);
+        g.gain.setValueAtTime(lvl, at + Math.max(0.2, dur - 0.35));
+        g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+        src.connect(bp); bp.connect(lp); lp.connect(g);
+        const pan = ctx.createStereoPanner();
+        pan.pan.value = Math.random() * 1.7 - 0.85;
+        g.connect(pan); pan.connect(out); pan.connect(wet);
+        src.start(at, off, dur + 0.05);
+        (window as unknown as { __birds?: number }).__birds = ((window as unknown as { __birds?: number }).__birds || 0) + 1;
+    } catch { /* a bird that does not sing is not a fault */ }
+};
 const PIANO_LEVEL = 0;
 const buildAudio = (): AudioRig | null => {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -724,6 +768,27 @@ const buildAudio = (): AudioRig | null => {
     const gain = ctx.createGain();
     gain.gain.value = 0.0001;
     gain.connect(ctx.destination);
+    // the birds have their own small bus and go straight out: the space bed below is silent
+    // (Jo asked for no bed, no music), and the outside world should be heard without it.
+    const birdOut = ctx.createGain(); birdOut.gain.value = 1; birdOut.connect(ctx.destination);
+    const birdWet = ctx.createGain(); birdWet.gain.value = 0.30;
+    const birdDly = ctx.createDelay(1.0); birdDly.delayTime.value = 0.31;
+    const birdFb = ctx.createGain(); birdFb.gain.value = 0.26;
+    const birdDamp = ctx.createBiquadFilter(); birdDamp.type = 'lowpass'; birdDamp.frequency.value = 2000;
+    birdWet.connect(birdDly); birdDly.connect(birdDamp); birdDamp.connect(birdFb); birdFb.connect(birdDly);
+    birdDamp.connect(birdOut);
+    loadSparrow(ctx);
+    const chirp = () => {
+        try {
+            if (!audioMuted && ctx.state === 'running') {
+                const t = ctx.currentTime + 0.06;
+                const n = Math.random() < 0.22 ? 2 + Math.floor(Math.random() * 2) : 1;
+                for (let i = 0; i < n; i++) playBird(ctx, birdOut, birdWet, t + i * (0.5 + Math.random() * 1.1), Math.random());
+            }
+        } catch { /* keep the morning going */ }
+        window.setTimeout(chirp, 3000 + Math.random() * 9500 + (Math.random() < 0.22 ? 7000 : 0));
+    };
+    window.setTimeout(chirp, 1200 + Math.random() * 2200);
     // deep space: no melody, no beat. A sub drone, a slow cosmic wind, and faint distant shimmer.
     const bus = ctx.createGain(); bus.gain.value = 1;
     const dly = ctx.createDelay(2.0); dly.delayTime.value = 1.3;
@@ -862,6 +927,7 @@ const playStep = (spd = 0.6) => {
         src.playbackRate.value = (0.96 + Math.random() * 0.09) * (1 + Math.min(0.12, spd * 0.04));   // small natural variation between steps
         const g = ctx.createGain(); g.gain.value = Math.min(0.78, 0.26 + Math.min(1.6, spd) * 0.26) + Math.random() * 0.06;   // quiet
         src.connect(g); g.connect(ctx.destination); src.start(t);
+        (window as unknown as { __steps?: number }).__steps = ((window as unknown as { __steps?: number }).__steps || 0) + 1;
     } catch { /* silent */ }
 };
 let silentEl: HTMLAudioElement | null = null;
@@ -1236,18 +1302,17 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     cached(svg, 'fill', () => svg.querySelector('path.gl-floorfill'))?.setAttribute('d', `M ${at(-1,true,nearRel)} L ${at(1,true,nearRel)} L ${at(1,true,relE)} L ${at(-1,true,relE)} Z`);
                     cached(svg, 'cfill', () => svg.querySelector('path.gl-ceilfill'))?.setAttribute('d', `M ${at(-1,false,nearRel)} L ${at(1,false,nearRel)} L ${at(1,false,relE)} L ${at(-1,false,relE)} Z`);
                     // ---- the run ---------------------------------------------------------
-                    // Jo: "دي جريتك انت" - his own run. The trail begins just past the first work
-                    // he comes to, so it never crowds it, and after that it is his: a print is laid
-                    // a stride ahead and streams away from him as he walks, driven by his own
-                    // distance walked, so it moves exactly with his scroll, reverses when he
-                    // scrolls back, and stops when he stops. Every print's place is a pure
-                    // function of where he is, so the run can never stack or double up.
+                    // Jo: "دي جريتك انت" - his own run, and, later, what it is for: "هي بس دورها
+                    // تعرفني اني هسكرول لقدام عشان ادخل" - a wayfinding cue, not a graphic. It is
+                    // a walk, not a stamp: right foot then left, each one its own foot, every step
+                    // turned and placed a little differently, the stride breathing, and the line
+                    // drifting across the hall. Every print is drawn in floor space and projected
+                    // with the same projection as the floor lines, so it lies flat on the floor and
+                    // widens as it comes near.
                     //
-                    // Each print is a real foot - heel, arch, ball, toes - drawn from footprint.ts
-                    // and foreshortened by the floor's own projection, so it lies ON the floor
-                    // instead of sitting up like a sticker. The nearest prints are heavy and
-                    // black, the heel striking deeper than the toe; the run shrinks fast with
-                    // depth and is gone before the far end.
+                    // And light: "تفاصيل البصمات تكون حفيفه و واقعيه" - a faint impression left in
+                    // the dust of a gallery floor, barely there, just enough that the eye reads
+                    // someone walked this way and the hand knows to scroll.
                     {
                         const stepSvg = cached(scene, 'stepsvg', () => scene.querySelector('svg.gl-stepsvg'));
                         const prints = stepSvg ? cachedList(stepSvg, 'prints', 'g.gl-print') : [];
@@ -1256,55 +1321,66 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                             const STEP = ROOM.stride * S;                       // one stride, in world px
                             const TRAIL = prints.length * STEP;                 // the whole visible run
                             const phase = (walked % STEP) / STEP;               // how far into this stride he is
-                            const firstWork = DEPTHS[0];
-                            // the run sits behind the first work he comes to; once he is past it, the
-                            // trail starts a stride in front of him and streams away
-                            const behindFirst = c < firstWork - 40 ? firstWork + 260 : 0;
-                            const zNear = Math.max(c + 0.46 * S, behindFirst);
-                            // one heel sound per print, so the sound lands with the print and stops
+                            const L = 0.44 * S;                                 // 44 cm of foot, world px
+                            const W = 0.165 * S;
+                            const proj = (x: number, d: number): [number, number] => {
+                                const sc = persp / (persp + d);
+                                return [VP.x + x * sc * 1000 / iw, VP.y + floorOff * sc * 1000 / ih];
+                            };
+                            // no print is ever cut by the bottom of the frame: find the nearest
+                            // distance whose heel still sits above the edge, and start there
+                            const scMax = ((1000 - 46) - VP.y) * ih / (1000 * floorOff);
+                            const minD = scMax > 0.02 ? persp * (1 / scMax - 1) : 0;
+                            // they start just ahead of him, not up by the first work: they are there
+                            // to say "this way" from where he is standing
+                            const zNear = Math.max(c + 0.72 * S, minD + L * 1.55);
+                            // one heel sound per stride, so the sound lands with the print and stops
                             // the moment he stops (playStep is gated on the sound control)
-                            const idx = Math.floor(walked / STEP);
-                            if (idx !== lastPrintStep) {
-                                lastPrintStep = idx;
+                            const idx0 = Math.floor(walked / STEP);
+                            if (idx0 !== lastPrintStep) {
+                                lastPrintStep = idx0;
                                 if (CFG.sound.steps && walked > 2) playStep(Math.min(1.4, stepT.spd));
                             }
-                            const yAt = (d: number) => VP.y + floorOff * (persp / (persp + d)) * 1000 / ih;
-                            // a boot on the floor: 44 cm long and 16.5 cm across, a size or two
-                            // larger than life so the foot still reads as a foot - heel, arch,
-                            // ball, toes and tread - at the size it is seen from his phone. Jo:
-                            // "متبقاش جموسه" - a print that cannot hold its shape is a smudge,
-                            // and a smaller print cannot hold its shape.
-                            const L = 0.44 * S;
-                            const W = 0.165 * S;
                             const smooth = (t: number) => t * t * (3 - 2 * t);
+                            const h1 = (n: number, s: number) => { const x = Math.sin(n * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
                             prints.forEach((el, i) => {
-                                const p = (phase + i / prints.length) % 1;      // 0 at the near end, 1 at the far end
-                                const rel = zNear - c + p * TRAIL;
+                                // fixed in the floor, not following him: the first print sits just
+                                // inside the frame when he lands and the rest step away from him -
+                                // a walk that has already happened, into the corridor he is about
+                                // to take. Jo: "و تختفي بمجرد ما تتحرك للداخل تعمل دورها وتمشي".
+                                const side = i % 2 ? 1 : -1;                   // right, left, right, left
+                                // the stride breathes - no two steps the same length - and the line
+                                // wanders across the hall instead of running down a centre rule
+                                const wob = Math.sin(i * 2.31 + 0.7) * 0.10 + Math.sin(i * 0.63) * 0.05;
+                                const drift = Math.sin(i * 0.42 + 0.4) * 0.050 + (h1(i, 3) - 0.5) * 0.028;
+                                const rel = Math.max(24, zNear - c + (i + wob * 0.5) * STEP);
+                                const xFoot = (side * 0.068 + drift) * S;
+                                const turn = side * 0.050 + (h1(i, 4) - 0.5) * 0.090;   // each step turned a little
+                                const len = L * (0.93 + h1(i, 2) * 0.13);
+                                const wid = W * (0.93 + h1(i, 5) * 0.13);
                                 const sole = el.querySelector('path.gl-print-sole') as SVGPathElement | null;
-                                const tread = el.querySelector('g.gl-print-tread') as SVGGElement | null;
-                                if (!sole || !tread) return;
-                                const sc = persp / (persp + rel);
-                                const y0 = yAt(rel), y1 = yAt(rel + L);
-                                const cy = (y0 + y1) / 2;
-                                const sy = Math.max(0.004, (y0 - y1) / 260);    // the sole is 260 units long
-                                const sx = (W * sc * 1000 / iw) / 100;          // and 100 units wide
-                                // a run that was made, not pasted: fixed per-print variation in where
-                                // the foot landed and how it turned, so it never shimmers
-                                const hh = (k: number) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
-                                const side = i % 2 ? 1 : -1;
-                                const jX = (hh(5) - 0.5) * 0.026;               // where across the hall it landed
-                                const jR = (hh(4) - 0.5) * 7;                   // how it turned
-                                const jS = 0.97 + hh(2) * 0.06;                 // and how big the foot was
-                                const cx = VP.x + (side * 0.082 + jX) * S * sc * 1000 / iw;
-                                el.setAttribute('transform', `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${(side * 5 + jR).toFixed(1)}) scale(${(side * sx * jS).toFixed(4)} ${(sy * jS).toFixed(4)})`);
-                                // weight: a print is laid at his feet already black - it is born
-                                // below the bottom of the frame and rises into view, so nothing
-                                // pops in - and it fades away with depth
-                                const birth = smooth(Math.min(1, p / 0.02));
-                                const depth = 1 - smooth(Math.max(0, (p - 0.30) / 0.66));
-                                const a = Math.max(0, Math.min(1, birth * depth));
-                                sole.setAttribute('opacity', a.toFixed(3));
-                                tread.setAttribute('opacity', a.toFixed(3));
+                                const bars = el.querySelector('path.gl-print-bars') as SVGPathElement | null;
+                                const lines = el.querySelector('path.gl-print-lines') as SVGPathElement | null;
+                                if (!sole || !bars || !lines) return;
+                                const fp = footPath(side > 0 ? FOOT_RIGHT : FOOT_LEFT, { proj, x: xFoot, d: rel + len * 0.5, len, wid, turn, side });
+                                sole.setAttribute('d', fp.sole);
+                                bars.setAttribute('d', fp.bars);
+                                lines.setAttribute('d', fp.lines);
+                                // they are there when he lands and gone the moment he moves in:
+                                // they have done their job, so they leave him the corridor
+                                const gone = 1 - smooth(Math.min(1, walked / (1.45 * STEP)));
+                                // the trail thins out at its far end, so it ends in the floor and
+                                // not on a line
+                                const tail = 1 - smooth(Math.max(0, (i - 2.6) / 4.0));
+                                // light: a dusty impression, lighter still as it goes away
+                                const ink = gone * tail * (0.38 + 0.10 * (1 - i / prints.length));
+                                sole.setAttribute('opacity', ink.toFixed(3));
+                                bars.setAttribute('opacity', (ink * 0.62).toFixed(3));
+                                lines.setAttribute('opacity', (ink * 0.72).toFixed(3));
+                                // tread thickness follows the print's own size on screen
+                                const wU = wid * (persp / (persp + rel)) * 1000 / iw;
+                                lines.setAttribute('stroke-width', Math.max(0.7, wU * 0.05).toFixed(2));
+                                sole.setAttribute('stroke-width', Math.max(0.3, wU * 0.010).toFixed(2));
                             });
                         }
                     }
@@ -1847,21 +1923,18 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     lighter, and it presses into the floor as a crisp impression. */}
                 <svg className="gl-stepsvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
                     <defs>
-                        <clipPath id="gl-print-clip"><path d={FOOT_SOLE} /></clipPath>
                         <linearGradient id="gl-print-g" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stopColor="#211c18" />
-                            <stop offset="0.38" stopColor="#0b0a09" />
-                            <stop offset="1" stopColor="#000000" />
+                            <stop offset="0" stopColor="#948a7d" />
+                            <stop offset="0.42" stopColor="#6e655a" />
+                            <stop offset="1" stopColor="#584f45" />
                         </linearGradient>
                     </defs>
                     <g className="gl-steps" aria-hidden="true">
-                        {Array.from({ length: 6 }, (_, i) => (
+                        {Array.from({ length: 7 }, (_, i) => (
                             <g key={i} className="gl-print" data-i={i}>
-                                <path className="gl-print-sole" d={`${FOOT_SOLE} ${FOOT_TOES}`} fill="url(#gl-print-g)" stroke="url(#gl-print-g)" strokeWidth="2" strokeLinejoin="round" opacity="0" />
-                                <g className="gl-print-tread" clipPath="url(#gl-print-clip)" opacity="0">
-                                    <path d={TREAD_BARS.join(' ')} fill="#322a24" />
-                                    <path d={TREAD_LINES.join(' ')} fill="none" stroke="#322a24" strokeWidth="5" strokeLinecap="round" />
-                                </g>
+                                <path className="gl-print-sole" fill="url(#gl-print-g)" stroke="url(#gl-print-g)" strokeLinejoin="round" opacity="0" />
+                                <path className="gl-print-bars" fill="#6e655a" opacity="0" />
+                                <path className="gl-print-lines" fill="none" stroke="#5f574c" strokeLinecap="round" opacity="0" />
                             </g>
                         ))}
                     </g>

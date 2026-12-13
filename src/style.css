@@ -1815,12 +1815,13 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
    lighter, and the shape is a real foot. */
 .gl-stepsvg {
     position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    filter: blur(0.55px);   /* dust has no crisp vector edge */
     z-index: 1; overflow: visible;
     transform: translate3d(var(--swayX, 0px), var(--bobY, 0px), 0) rotate(var(--roll, 0deg));
     transform-origin: 50% 50%;
 }
-.gl-stepsvg g.gl-print path.gl-print-sole { stroke: none !important; }
-.gl-stepsvg g.gl-print g.gl-print-tread path { stroke-linejoin: round; }
+.gl-stepsvg g.gl-print path.gl-print-sole { stroke-linejoin: round; }
+.gl-stepsvg g.gl-print path.gl-print-bars, .gl-stepsvg g.gl-print path.gl-print-lines { stroke-linejoin: round; }
 /* the prints leave with the corridor when the door opens or a room is entered */
 .gl-dooropening svg.gl-stepsvg, .gl-roomopen svg.gl-stepsvg { opacity: 0 !important; }
 
