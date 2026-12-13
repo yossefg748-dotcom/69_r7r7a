@@ -1987,6 +1987,18 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
     .gl-pv .gl-order-wrap a, .gl-pv .gl-order { white-space: nowrap; width: max-content; max-width: 100%; }
 }
 
+/* and the label never wraps on a phone either: at 360 the button's content box is 98px wide and
+   "Order now" needs 98.4px, so "now" dropped onto a second line and the button stood 66px tall
+   against 51px at every other width. The row wraps instead of the words, so at 320 the button
+   takes its own line rather than running off the screen. */
+.gl-pv .gl-order-wrap a, .gl-pv .gl-order { white-space: nowrap; width: max-content; max-width: 100%; }
+.gl-pv .gl-buy { flex-wrap: wrap; row-gap: 10px; }
+/* on the narrowest phones the button gives back a little of its side padding, so the price and
+   the button still close the block as one row instead of the button dropping to its own line */
+@media (max-width: 400px) {
+    .gl-pv .gl-order-wrap a, .gl-pv .gl-order { padding: 18px 22px !important; }
+}
+
 
 /* the room is a white room again, so its own name, its arrows and the way out are written in the
    room's ink: they were left white for the sky that used to be behind them, and on the white wall
