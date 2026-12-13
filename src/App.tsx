@@ -765,7 +765,7 @@ const playBird = (ctx: AudioContext, out: AudioNode, wet: AudioNode, at: number,
 // full-size photo: three cut-down variants per piece, swapped by depth. The opened view
 // keeps the original, which is the only place a piece is shown big.
 export const variantUrl = (key: string | undefined, q: number) =>
-    key ? `${import.meta.env.BASE_URL}img/${key}-${q}.webp` : '';
+    key ? `img/${key}-${q}.webp` : '';
 const PIANO_LEVEL = 0;
 const buildAudio = (): AudioRig | null => {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
