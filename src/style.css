@@ -2142,7 +2142,7 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 /* the run is placed one foot at a time when the corridor opens: the loop sleeps while
    the camera is still, so the stagger is a CSS animation on each print, 170 ms apart,
    left, right, left. The ink of each print is written by the walk itself. */
-.gl-stepsvg g.gl-print { opacity: 0; transition: opacity .22s ease; }
+.gl-stepsvg g.gl-print { opacity: 0; }
 
 /* Jo: the two doorway openings carry the ornament of the last door - his own hand, the
    same art, scaled into the opening. No paper, no panel: the white of the drawing falls

@@ -925,6 +925,7 @@ let lastStepAt = 0;
 let lastPrintStep = -1;   // which stride of the walk the last print landed on
 let printsStart = 0;      // when the run began printing itself into the floor
 let printsSpent = false;  // the run has done its job this visit: never drawn again
+let printsLeft = false;   // he has walked on past the run, so a return to the entrance is a new visit
 const stepT = { t: 0, spd: 0, acc: 0 };
 let heelBufs: AudioBuffer[] | null = null;
 let heelLoading = false;
@@ -1419,10 +1420,11 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         // one visit, one run: once the prints have faded out behind him they
                         // are spent, and walking back to the entrance does not print them again
                         // a fresh entry into the corridor is a fresh visit: the cue plays again
-                        if (printsSpent && walkedNow < 1) { printsSpent = false; printsStart = 0; prints.forEach((el) => { el.style.opacity = '0'; }); }
-                        if (!printsSpent && walkedNow > 1.45 * ROOM.stride * S) printsSpent = true;
-                        if (printsStart && walkedNow > 3 * ROOM.stride * S) printsStart = 0;
-                        const runOn = !printsSpent && prints.length > 0 && iw > 0 && ih > 0 && walkedNow < 1.45 * ROOM.stride * S;
+                        // a new visit is a walk in and then a return to the entrance, never the
+                        // moment the run finishes fading while he is still standing there
+                        if (printsSpent && walkedNow > 2 * ROOM.stride * S) printsLeft = true;
+                        if (printsLeft && walkedNow < 1) { printsLeft = false; printsSpent = false; printsStart = 0; prints.forEach((el) => { el.style.opacity = '0'; el.style.transitionDuration = '.22s'; }); }
+                        const runOn = !printsSpent && prints.length > 0 && iw > 0 && ih > 0;
                         // and with nothing left to draw the layer itself goes: a full-screen svg
                         // of invisible paths is still a surface the compositor redraws on every
                         // frame of the walk, which measured at half the frame on a slow renderer
@@ -1439,7 +1441,26 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                             // is the one moment in the corridor when nothing is moving yet.
                             if (!printsStart) {
                                 printsStart = performance.now();
-                                prints.forEach((el, i) => { window.setTimeout(() => { el.style.opacity = '1'; }, i * 170); });
+                                // the whole run is driven by its own frame loop for the three
+                                // seconds it lives, because the scene's loop sleeps while the
+                                // camera is still and the corridor re-renders while it settles:
+                                // each frame looks the prints up again, so nothing goes stale.
+                                // One foot lands every 170 ms; 350 ms later that print starts to
+                                // walk away from him, over 1.9 s, so the near ones lose themselves
+                                // first and the run reads as a person walking off into the depth.
+                                const startT = printsStart;
+                                const tick = () => {
+                                    const t = (performance.now() - startT) / 1000;
+                                    const gs = document.querySelectorAll<HTMLElement>('g.gl-print');
+                                    gs.forEach((g, i) => {
+                                        const land = Math.max(0, Math.min(1, (t - i * 0.17) / 0.22));
+                                        const away = Math.max(0, Math.min(1, (t - 0.35 - i * 0.17) / 1.9));
+                                        g.style.opacity = String(land * (1 - away));
+                                    });
+                                    if (t < 3.9) requestAnimationFrame(tick);
+                                    else { printsSpent = true; }
+                                };
+                                requestAnimationFrame(tick);
                             }
                             const since = (performance.now() - printsStart) / 1000;
                             const walked = walkedNow;
@@ -1500,14 +1521,21 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                                 lines.setAttribute('d', fp.lines);
                                 // they are there when he lands and gone the moment he moves in:
                                 // they have done their job, so they leave him the corridor
-                                const gone = 1 - smooth(Math.min(1, walked / (1.45 * STEP)));
+                                // the walk away: the print nearest him loses itself first and the
+                                // one beyond it next, so what he sees is someone walking ahead of him
+                                // getting smaller and fainter into the depth - not a layer switched
+                                // off once he is past
+                                const gone = 1;
                                 // the trail thins out at its far end, so it ends in the floor and
                                 // not on a line
                                 const tail = 1 - smooth(Math.max(0, (i - 2.6) / 4.0));
                                 // placed one at a time, alternating: a foot lands, the next lands
                                 // after it, and the trail reads as someone who just walked in
                                 // light: a dusty impression, lighter still as it goes away
-                                const ink = gone * tail * (0.38 + 0.10 * (1 - i / prints.length));
+                                // and while the run is being laid, each print gives up a little of
+                                // itself as the next one lands ahead of it
+                                const handed = 1 - 0.42 * Math.min(1, Math.max(0, (since - (i + 1) * 0.17) / 0.20));
+                                const ink = gone * tail * handed * (0.38 + 0.10 * (1 - i / prints.length));
                                 sole.setAttribute('opacity', ink.toFixed(3));
                                 bars.setAttribute('opacity', (ink * 0.62).toFixed(3));
                                 lines.setAttribute('opacity', (ink * 0.72).toFixed(3));
