@@ -435,7 +435,7 @@ function exportLayout(): Layout {
 // the corridor is rebuilt when the settings sheet changes its spacing: same geometry, one multiplier
 let DEPTHS: number[] = [];
 let EXTRA = 0;
-const GATE_PULLBACK = 228;
+const GATE_PULLBACK = 343;
 let ENDWALL = 0;
 let ARCHZ = 0;        // the category door's place on the wall - set by buildCorridor
 let ARCHZ_STOP = 0;   // where he stands in front of a doorway - set by buildCorridor

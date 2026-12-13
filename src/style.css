@@ -1882,7 +1882,7 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 .gl-endwall .gl-gatetext, .gl-gatetext,
 .gl-endwall .gl-gatetext:not(.on):not(.half), .gl-gatetext.half {
     opacity: 1 !important; pointer-events: auto !important; cursor: pointer;
-    top: 0 !important; transform: translate(-50%, calc(var(--gl-doorh, 216px) / 2 + 10px)) !important;
+    top: 0 !important; transform: translate(-50%, calc(var(--gl-doorh, 216px) / 2 - 9px)) !important;
     transition: opacity .6s ease, transform 1.2s cubic-bezier(.4,0,.25,1) !important; }
 .gl-dooropening .gl-endwall .gl-gatetext:not(.on):not(.half),
 .gl-dooropening .gl-endwall .gl-gatetext.half {
@@ -1897,6 +1897,6 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 .gl-endwall .gl-gatetext:not(.on) i, .gl-gatetext:not(.on) i { font-size: 15px !important; line-height: 1.15 !important; }
 /* the gate is seen from further back, so the line sets to the same size on screen in both
    states: it was sized for the old, closer stop */
-.gl-endwall .gl-gatetext.on b, .gl-gatetext.on b { font-size: 26px !important; }
-.gl-endwall .gl-gatetext.on i, .gl-gatetext.on i { font-size: 14px !important; }
-.gl-endwall .gl-gatetext.on, .gl-gatetext.on { width: min(100%, 320px) !important; }
+.gl-endwall .gl-gatetext.on b, .gl-gatetext.on b { font-size: 29px !important; }
+.gl-endwall .gl-gatetext.on i, .gl-gatetext.on i { font-size: 15.5px !important; }
+.gl-endwall .gl-gatetext.on, .gl-gatetext.on { width: min(100%, 340px) !important; }
