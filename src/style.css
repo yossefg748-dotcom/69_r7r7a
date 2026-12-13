@@ -1951,3 +1951,11 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 .gl-endwall .gl-gatetext.on b, .gl-gatetext.on b { font-size: 29px !important; }
 .gl-endwall .gl-gatetext.on i, .gl-gatetext.on i { font-size: 15.5px !important; }
 .gl-endwall .gl-gatetext.on, .gl-gatetext.on { width: min(100%, 340px) !important; }
+
+/* Jo, on a laptop: the order button in the word strip was 125px wide and broke "ORDER NOW" onto two
+   lines. It is one line on his phone and it should be one line here: the label never wraps, and the
+   button takes the width of its own words. */
+@media (min-width: 900px) {
+    .gl-pv .gl-order-wrap { min-width: 0; }
+    .gl-pv .gl-order-wrap a, .gl-pv .gl-order { white-space: nowrap; width: max-content; max-width: 100%; }
+}
