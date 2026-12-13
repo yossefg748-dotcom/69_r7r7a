@@ -1458,7 +1458,14 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                             const minD = scMax > 0.02 ? persp * (1 / scMax - 1) : 0;
                             // they start just ahead of him, not up by the first work: they are there
                             // to say "this way" from where he is standing
-                            const zNear = Math.max(c + 0.72 * S, minD + L * 1.55);
+                            // Jo: "البصمات تبدأ من الأول خالص" - the run starts at the very
+                            // beginning of the corridor, at his feet where he stands when it
+                            // opens, and "بشكل كبير بمقاسات المنظور" - the near prints read
+                            // large because they are near, the way his own sketch drew them.
+                            // The nearest print is allowed to run off the bottom edge: that is
+                            // what a print at your own feet does.
+                            const zNear = c + 0.75 * S;
+                            void minD;
                             // one heel sound per stride, so the sound lands with the print and stops
                             // the moment he stops (playStep is gated on the sound control)
                             const idx0 = Math.floor(walked / STEP);
