@@ -1602,20 +1602,18 @@ g.gl-steps.gl-steps-off { opacity: 0 !important; }
    the invitation. It comes back if he steps back out. */
 .gl-door { transition: transform 2.7s cubic-bezier(.4,0,.25,1), opacity 1.3s ease; }
 .gl-dooropening .gl-door.open { opacity: 0 !important; transition: transform 1.25s cubic-bezier(.45,0,.25,1), opacity 1.25s ease .4s !important; }
-.gl-through svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.gl-through svg path { fill: none; stroke: rgba(24,20,18,.34); stroke-width: .8; vector-effect: non-scaling-stroke; }
-.gl-through svg .gl-farwall { fill: #fff; stroke: none; }
-.gl-through svg .gl-farwall-edge { fill: none; stroke: rgba(24,20,18,.18); stroke-width: .7; vector-effect: non-scaling-stroke; }
-.gl-through svg .gl-farwall-rail { fill: none; stroke: rgba(24,20,18,.12); stroke-width: .7; vector-effect: non-scaling-stroke; }
 /* the work hangs on the far wall, centred on the vanishing point at eye height */
-.gl-through img { position: absolute; left: 50%; top: 43.4%; width: 16%; transform: translate(-50%, 0);
-    opacity: .8; filter: grayscale(.25) contrast(.96); mix-blend-mode: multiply;
-    /* the photo carries its own white ground; on the white far wall multiply takes the ground
-       into the wall and leaves the work - no frame, no halo, and it stays dim with distance */ }
+
 /* the caption is quiet: it sits under the work instead of becoming the loudest thing in frame */
 .gl-cap { font-size: 9.5px !important; letter-spacing: .07em !important; text-transform: none !important;
     color: #4c4740 !important; line-height: 15px !important; }
 .gl-cap b { font-size: 13px !important; letter-spacing: 0 !important; font-weight: 500 !important; }
+
+/* the chain and the padlock come off as the gate swings: the second drawing sits exactly over
+   the first and takes over the moment the leaf starts to move, so nothing else about the
+   ironwork changes */
+.gl-door-draw-open { position: absolute !important; inset: 0 !important; opacity: 0; transition: none; pointer-events: none; }
+.gl-dooropening .gl-door.open .gl-door-draw-open { opacity: 1 !important; }
 
 /* the ornamented leaf is back, at real size: the carved line work of the door he remembers,
    drawn in the same language as the room, not a plain rectangle */
