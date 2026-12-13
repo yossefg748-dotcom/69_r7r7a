@@ -1980,3 +1980,14 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
     border-radius: 0 !important;
     box-shadow: none !important;
 }
+
+/* a room on a phone: the room is built on a 900-px wall, which is right on a laptop and wider than
+   a phone, so the opening cut a work at each edge and sliced its name with it ("tian Car Banner
+   Bag"). The room is drawn back on a narrow screen instead, so the opening shows whole works with
+   their whole names. Nothing changes on a wide window, where the proportions already work. */
+@media (max-width: 560px) {
+    .rm .rm-scene { transform: scale(.7); transform-origin: 50% 46%; }
+    /* and a name that is wider than the work wraps inside the frame instead of running off it */
+    .rm .rm-item b { max-width: 44vw; white-space: normal; }
+    .rm .rm-item em { max-width: 44vw; white-space: normal; }
+}
