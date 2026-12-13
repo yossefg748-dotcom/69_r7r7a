@@ -1291,6 +1291,14 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             const G0 = corridorGeom();
             const DPR = window.devicePixelRatio || 2;
             const statics = staticsRef.current;
+            // Only the work he is passing may change the file its photo draws: the neighbours
+            // hold the file they have and never pop, and the works further down the hall stay
+            // softer, which is what distance looks like in a real room.
+            let liveI = -1, liveRel = Infinity;
+            for (let i = 0; i < DEPTHS.length; i++) {
+                const rel = DEPTHS[i] - c;
+                if (rel > -60 && rel < 760 && rel < liveRel) { liveRel = rel; liveI = i; }
+            }
             framesRef.current.forEach((el, i) => {
                 const rel = DEPTHS[i] - c;
                 const st0 = statics[i] || (statics[i] = frameStatic(PIECES[i], i));
@@ -1300,7 +1308,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 // threshold carries a dead band, so a piece resting on one cannot flip between
                 // two files. Nothing here touches the opened view, which keeps the full photo.
                 { const im = cached<HTMLImageElement>(el, 'front', () => el.querySelector<HTMLImageElement>('img.gl-front'));
-                  if (im && im.dataset.key && im.dataset.fallback !== '1') {
+                  if (im && im.dataset.key && im.dataset.fallback !== '1' && i === liveI) {
                       const cur = +(im.dataset.q || 64);
                       const g = G0;
                       const sc = g.persp / (g.persp + Math.max(rel, 40));
