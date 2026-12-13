@@ -1968,3 +1968,15 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 .rm .rm-door, .rm .rm-door span, .rm .rm-door i {
     color: #16130f !important; text-shadow: none !important; }
 .rm .rm-hint, .rm .rm-empty { color: #6b655b !important; text-shadow: none !important; }
+
+/* the turn arrows and the walk carets sit over whatever is hanging at the edge of the room, and a
+   dark arrow on a dark piece is a control you cannot see. Jo's rule is that a control is plain text
+   with no box, so they are not given a card: the room's own light sits behind the glyph as a soft
+   white glow - the same borderless glow he asked for on the pieces - and the arrow reads over a
+   photo without a panel appearing on the wall. */
+.rm .rm-turn, .rm .rm-walk button {
+    background: radial-gradient(closest-side, rgba(255,255,255,.97) 0%, rgba(255,255,255,.88) 58%, rgba(255,255,255,0) 100%) !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
