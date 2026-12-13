@@ -2461,7 +2461,7 @@ function Room({ k, onBack, onPiece }: { k: number; onBack: () => void; onPiece: 
                                 return (
                                     <button type="button" key={it.n} className="rm-item" style={{ left: `${x * 100}%`, width: bw }} onClick={() => { if (drag.current?.moved) return; if (it.piece) onPiece(it.piece); }}>
                                         <img src={it.img} alt={it.name} draggable={false} decoding="async" loading="lazy" style={{ height: Math.min(330, bw * 1.3) }} />
-                                        <b>{it.name}</b><em>{it.price}</em>
+                                        <b>{it.name}</b>{it.price ? <em>{it.price}</em> : null}
                                     </button>
                                 );
                             })}
