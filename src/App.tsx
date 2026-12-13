@@ -2386,7 +2386,17 @@ function Room({ k, onBack, onPiece }: { k: number; onBack: () => void; onPiece: 
         rmRaf.current = requestAnimationFrame(run);
     };
     useEffect(() => () => cancelAnimationFrame(rmRaf.current), []);
-    useEffect(() => { markCut(); const t = window.setTimeout(markCut, 60); const on = () => markCut(); window.addEventListener('resize', on); return () => { window.clearTimeout(t); window.removeEventListener('resize', on); }; }, []);
+    // the room is measured again while it settles: the first measurement can land before the room has
+    // its final transform, and a work that is wholly in frame would keep a caption it should have
+    useEffect(() => {
+        const on = () => markCut();
+        markCut();
+        const ts = [0, 60, 200, 500, 900].map((d) => window.setTimeout(markCut, d));
+        const w = world.current;
+        window.addEventListener('resize', on);
+        if (w) w.addEventListener('transitionend', on);
+        return () => { ts.forEach((t) => window.clearTimeout(t)); window.removeEventListener('resize', on); if (w) w.removeEventListener('transitionend', on); };
+    }, []);
     const tf = () => `translateZ(310px) rotateY(${yaw.current}deg) translate3d(${-pos.current.x}px, 0, ${-pos.current.z}px)`;
     // A label belongs to a work you can see whole. When a work runs past the edge of the frame -
     // which happens the moment the room is turned - its caption used to be sliced with it and read
