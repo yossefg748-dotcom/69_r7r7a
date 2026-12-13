@@ -2017,9 +2017,17 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         const x0 = wallX * k, y0 = halfH * k;
                         const fl = `M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y + y0} L ${VP.x + x0} ${VP.y + y0} Z`;
                         const cl = `M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y - y0} L ${VP.x + x0} ${VP.y - y0} Z`;
+                        // the two side walls, as surfaces rather than as their edges alone: without
+                        // them the room reads as two cones meeting at a point - an hourglass - on
+                        // every screen, phone and laptop alike. A hair of tone is all it takes, and
+                        // nothing is drawn on the wall itself: Jo wants a plain white wall.
+                        const wl = `M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y - y0} L ${VP.x - x0} ${VP.y + y0} Z`;
+                        const wr = `M ${VP.x} ${VP.y} L ${VP.x + x0} ${VP.y - y0} L ${VP.x + x0} ${VP.y + y0} Z`;
                         const tr: React.ReactNode[] = Array.from({ length: 12 }, (_, j) => <path key={`t${j}`} className="gl-tline" opacity={0} />);
                         return (<>
                             <defs><filter id="gl-printsoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" /></filter><linearGradient id="glFloorG" gradientUnits="userSpaceOnUse" x1="0" y1="445" x2="0" y2="860"><stop offset="0" stopColor="#efebe2" stopOpacity="0.25" /><stop offset="1" stopColor="#c9c2b4" stopOpacity="0.8" /></linearGradient></defs>
+                            <path className="gl-wallfill" d={wl} />
+                            <path className="gl-wallfill" d={wr} />
                             <path className="gl-floorfill" d={fl} />
                             <path className="gl-ceilfill" d={cl} />
                             <g className="gl-tlines">{tr}</g>

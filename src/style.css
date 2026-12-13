@@ -2118,3 +2118,8 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
     .gl-pv .gl-buy { margin: 6px 0 0; }
     .gl-pv .gl-buy-l .gl-order-wrap { margin-top: 8px; }
 }
+
+/* the side walls carry a hair of tone so the room reads as a room: the corner lines alone
+   leave two cones meeting at the vanishing point, which is the hourglass Jo photographed.
+   Nothing is drawn on the wall - no grid, no joints - it is a plain white wall. */
+.gl-bend path.gl-wallfill { fill: rgba(24,20,18,.035) !important; stroke: none !important; }
