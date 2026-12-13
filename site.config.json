@@ -10,7 +10,7 @@
     "pieceHang": 1.5,
     "doorW": 0.92,
     "doorH": 2.1,
-    "archW": 0.62,
+    "archW": 0.9,
     "archH": 1.55,
     "stride": 0.72,
     "wallGap": 0.05
