@@ -394,6 +394,28 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 
 .gl-all-img { background: none !important; border-radius: 0 !important; }
 .gl-all-img img { inset: 0 !important; width: 100% !important; height: 100% !important; filter: none !important; box-shadow: none !important; animation: none !important; transform: none !important; }
+/* Jo, on the All grid: "side by side that reads as an uneven wall". Every catalog photo is cut tight
+   to its own piece, so contain inside a bare cell made a wide tee fill the width and a tall lighter
+   case fill the height - each one touching a different pair of edges, and the small ones floating in
+   white. Same cell, same padding, same baseline: every piece is fitted inside one box that sits on
+   one line, so a tee and a lighter case read as the same size of object on the wall. Nothing is
+   cropped: object-fit is contain, the padding only decides how big the box is. */
+.gl-all-img img {
+  padding: 9% 9% 11% !important;
+  box-sizing: border-box !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+}
+/* the SOLD OUT badge belongs to the piece, not to the corner of an empty photo box: it sits on the
+   piece's own lower edge, at the baseline every piece stands on, with a white ring so it stays
+   legible whatever artwork it lands on */
+.gl-all-img em {
+  left: 9% !important;
+  top: auto !important;
+  bottom: 11% !important;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 1px rgba(22,19,15,.25);
+}
 .gl-all-card { filter: none !important; }
 .gl-all-grid { gap: 44px 28px !important; padding: 26px 18px 48px !important; }
 .gl-all-name { margin-top: 10px; }
