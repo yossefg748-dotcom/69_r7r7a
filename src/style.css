@@ -142,6 +142,10 @@ html:has(.gl-app), html:has(.gl-app) body { overflow-x: hidden; }
   display: inline-flex; align-items: center; min-height: 44px;
   transform: none !important;
 }
+/* an inline-flex box does not decorate its own items, so the underline lives on the text inside:
+   it has to run under the handle and the arrow together, as one line */
+.gl-archive .gl-arch-foot .gl-order > span {
+  text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
 
 .gl-door-logo { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: 74%; border: none; background: transparent; padding: 0; box-shadow: none; pointer-events: none; }
 
