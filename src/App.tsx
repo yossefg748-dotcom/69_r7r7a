@@ -1,4 +1,5 @@
 import { HEEL_STEPS } from './heelSteps';
+import { FOOT_SOLE, FOOT_TOES, TREAD_BARS, TREAD_LINES } from './footprint';
 import { DOOR_CREAK } from './doorCreak';
 import skyArt from './photos/sky.webp';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -552,37 +553,8 @@ const archTf = (side: number, z: number, c: number) => {
 // curved-perspective wireframe (the bent hallway): every corridor line is a
 // smooth quadratic arc converging on the vanishing point
 const VP = { x: 500, y: 500 };
-// a shoe sole with tread, in a 90-wide, 200-long box pointing away from the walker.
-// The tread slots are subpaths, so one evenodd fill leaves the floor showing through
-// them exactly like a print in dust.
-let TREAD_D = '';
-const FOOT_D = (() => {
-    const rr = (x: number, y: number, w: number, h: number, r: number) =>
-        `M ${x + r} ${y} h ${w - 2 * r} a ${r} ${r} 0 0 1 ${r} ${r} v ${h - 2 * r} a ${r} ${r} 0 0 1 ${-r} ${r} h ${-(w - 2 * r)} a ${r} ${r} 0 0 1 ${-r} ${-r} v ${-(h - 2 * r)} a ${r} ${r} 0 0 1 ${r} ${-r} Z`;
-    const sole = 'M 0 -96 C 26 -96 44 -80 43 -58 C 42 -40 34 -30 32 -14 C 30 2 36 14 40 30 C 44 46 44 62 38 76 C 32 90 18 96 0 96 C -18 96 -32 90 -38 76 C -44 62 -44 46 -40 30 C -36 14 -30 2 -32 -14 C -34 -30 -42 -40 -43 -58 C -44 -80 -26 -96 0 -96 Z';
-    // a real sole: four rows of forefoot blocks, a wide waist block, and the heel split in two.
-    // The blocks are the floor showing through the print, so the tread reads as a pattern of
-    // slots rather than a solid mark.
-    // the slots are cut narrow: a sole that is mostly floor reads as a bright pattern when a few
-    // prints bunch together, and Jo saw exactly that as a light on the floor. Thin slots keep the
-    // tread legible up close and leave the print solid and dark at a distance.
-    const slot = (x: number, y: number, w: number, h: number, r: number) =>
-        rr(x + w * 0.35, y + h * 0.34, w * 0.30, h * 0.32, Math.max(1, r * 0.3));
-    const tread = [
-        slot(-34, -78, 18, 13, 3), slot(-9, -80, 18, 14, 3), slot(16, -78, 18, 13, 3),
-        slot(-36, -60, 19, 14, 3), slot(-9, -62, 19, 15, 3), slot(17, -60, 19, 14, 3),
-        slot(-35, -41, 18, 13, 3), slot(-9, -43, 19, 14, 3), slot(17, -41, 18, 13, 3),
-        slot(-31, -24, 16, 12, 3), slot(-8, -25, 16, 13, 3), slot(15, -24, 16, 12, 3),
-        slot(-14, -6, 28, 14, 4),
-        slot(-27, 48, 21, 24, 4), slot(6, 48, 21, 24, 4),
-        slot(-16, 78, 32, 9, 3),
-    ].join(' ');
-    // the print is one solid sole, black like a shadow, and the tread is drawn on top as light
-    // marks instead of cut-out holes: cut-outs turned the print grey at 40-50 px, which is exactly
-    // what Jo saw as a white halo. Kept here so both parts come from the same geometry.
-    TREAD_D = tread;
-    return sole;
-})();
+// the footprint geometry lives in footprint.ts: one sole, generated from a width profile so
+// it is smooth at every size, with five toe pads and a tread cut across it.
 // plain rectangular hallway: every edge runs straight to the vanishing point
 const BEND_FANS: string[] = (() => {
     const out: string[] = [];
@@ -1263,77 +1235,76 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     cp?.setAttribute('d', [-1,1].map(sd => [false,true].map(fl => `M ${at(sd,fl,nearRel)} L ${at(sd,fl,relE)}`).join(' ')).join(' '));
                     cached(svg, 'fill', () => svg.querySelector('path.gl-floorfill'))?.setAttribute('d', `M ${at(-1,true,nearRel)} L ${at(1,true,nearRel)} L ${at(1,true,relE)} L ${at(-1,true,relE)} Z`);
                     cached(svg, 'cfill', () => svg.querySelector('path.gl-ceilfill'))?.setAttribute('d', `M ${at(-1,false,nearRel)} L ${at(1,false,nearRel)} L ${at(1,false,relE)} L ${at(-1,false,relE)} Z`);
-                    // footprints: one trail of steps on the floor plane, spaced by real depth,
-                    // alternating either side of the centre line, shrinking and fading as they
-                    // recede toward the vanishing point. Nothing else tells him to walk in.
-                    // one trail of footsteps on the floor plane: the same real stride every
-                    // step, so the gaps compress with depth, the shape foreshortening with it
-                    // one trail of footsteps on the floor plane: the same real stride every
-                    // step, so the gaps compress with depth; each foot is drawn in metres and
-                    // squashed by the floor's own foreshortening
                     // ---- the run ---------------------------------------------------------
-                    // Jo: "دي جريتك انت" - it is his own run. A print lands at his feet and steps
-                    // inward as he moves, the trail driven by his own distance walked, so it
-                    // advances exactly as he scrolls, reverses when he scrolls back, stops when he
-                    // stops, and can never stack or double up: every print's place is a pure
-                    // function of where he is. Heavy and dark at his feet, smaller and fainter
-                    // toward the far end, and gone by the time he is deep in the corridor.
+                    // Jo: "دي جريتك انت" - his own run. The trail begins just past the first work
+                    // he comes to, so it never crowds it, and after that it is his: a print is laid
+                    // a stride ahead and streams away from him as he walks, driven by his own
+                    // distance walked, so it moves exactly with his scroll, reverses when he
+                    // scrolls back, and stops when he stops. Every print's place is a pure
+                    // function of where he is, so the run can never stack or double up.
+                    //
+                    // Each print is a real foot - heel, arch, ball, toes - drawn from footprint.ts
+                    // and foreshortened by the floor's own projection, so it lies ON the floor
+                    // instead of sitting up like a sticker. The nearest prints are heavy and
+                    // black, the heel striking deeper than the toe; the run shrinks fast with
+                    // depth and is gone before the far end.
                     {
-                        const prints = cachedList(svg, 'prints', 'g.gl-print');
+                        const stepSvg = cached(scene, 'stepsvg', () => scene.querySelector('svg.gl-stepsvg'));
+                        const prints = stepSvg ? cachedList(stepSvg, 'prints', 'g.gl-print') : [];
                         if (prints.length && iw > 0 && ih > 0) {
                             const walked = Math.max(0, c - CFG.corridor.entry);
                             const STEP = ROOM.stride * S;                       // one stride, in world px
                             const TRAIL = prints.length * STEP;                 // the whole visible run
                             const phase = (walked % STEP) / STEP;               // how far into this stride he is
-                            const reach = Math.max(1, MAXCAM - CFG.corridor.entry);
-                            const fade = 1 - Math.min(1, Math.max(0, (walked / reach - 0.45) / 0.45));
-                            // one footstep sound per print, so the sound lands with the print and
-                            // stops the moment he stops. Silent until he taps for sound (playStep
-                            // itself is gated on the sound control).
+                            const firstWork = DEPTHS[0];
+                            // the run sits behind the first work he comes to; once he is past it, the
+                            // trail starts a stride in front of him and streams away
+                            const behindFirst = c < firstWork - 40 ? firstWork + 260 : 0;
+                            const zNear = Math.max(c + 0.46 * S, behindFirst);
+                            // one heel sound per print, so the sound lands with the print and stops
+                            // the moment he stops (playStep is gated on the sound control)
                             const idx = Math.floor(walked / STEP);
                             if (idx !== lastPrintStep) {
                                 lastPrintStep = idx;
                                 if (CFG.sound.steps && walked > 2) playStep(Math.min(1.4, stepT.spd));
                             }
                             const yAt = (d: number) => VP.y + floorOff * (persp / (persp + d)) * 1000 / ih;
+                            // a boot on the floor: 44 cm long and 16.5 cm across, a size or two
+                            // larger than life so the foot still reads as a foot - heel, arch,
+                            // ball, toes and tread - at the size it is seen from his phone. Jo:
+                            // "متبقاش جموسه" - a print that cannot hold its shape is a smudge,
+                            // and a smaller print cannot hold its shape.
+                            const L = 0.44 * S;
+                            const W = 0.165 * S;
+                            const smooth = (t: number) => t * t * (3 - 2 * t);
                             prints.forEach((el, i) => {
-                                const p = (phase + i / prints.length) % 1;      // 0 at the near end of the run, 1 at the gate
-                                // the run lives in the floor BEHIND the nearest work, not in front of it: it
-                                // starts past the first piece he has not walked by yet, so the closest
-                                // print is never nearer to him than the closest product
-                                const zNear = ((DEPTHS.find((z) => z > c + 260) ?? DEPTHS[DEPTHS.length - 1]) + 240);
-                                const rel = Math.max(1.45 * S, zNear - c) + p * TRAIL;
+                                const p = (phase + i / prints.length) % 1;      // 0 at the near end, 1 at the far end
+                                const rel = zNear - c + p * TRAIL;
                                 const sole = el.querySelector('path.gl-print-sole') as SVGPathElement | null;
-                                const sh = el.querySelector('ellipse.gl-print-shadow') as SVGEllipseElement | null;
-                                if (!sole || !sh) return;
-                                if (fade <= 0.01) { sole.setAttribute('opacity', '0'); sh.setAttribute('opacity', '0'); return; }
+                                const tread = el.querySelector('g.gl-print-tread') as SVGGElement | null;
+                                if (!sole || !tread) return;
                                 const sc = persp / (persp + rel);
-                                const L = 0.70 * S;                             // a boot, 58 cm on the floor
                                 const y0 = yAt(rel), y1 = yAt(rel + L);
                                 const cy = (y0 + y1) / 2;
-                                const sy = Math.max(0.02, (y0 - y1) / 200);     // the sole path is 200 units long
-                                const sx = (0.24 * S * sc * 1000 / iw) / 90;    // and 90 units wide
-                                // a run that was made, not pasted: fixed per-print variation in
-                                // weight, angle and where the foot landed, so it never shimmers
+                                const sy = Math.max(0.004, (y0 - y1) / 260);    // the sole is 260 units long
+                                const sx = (W * sc * 1000 / iw) / 100;          // and 100 units wide
+                                // a run that was made, not pasted: fixed per-print variation in where
+                                // the foot landed and how it turned, so it never shimmers
                                 const hh = (k: number) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
                                 const side = i % 2 ? 1 : -1;
-                                const jX = (hh(5) - 0.5) * 0.030;
-                                const jR = (hh(4) - 0.5) * 8;
-                                const jOp = 0.86 + hh(1) * 0.14;
-                                const cx = VP.x + (side * 0.085 + jX) * S * sc * 1000 / iw;
-                                el.setAttribute('transform', `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${(side * 4 + jR).toFixed(1)}) scale(${(side * sx).toFixed(4)} ${sy.toFixed(4)})`);
-                                const birth = Math.min(1, p / 0.018);           // lands at the near end
-                                const tail = 1 - Math.max(0, (p - 0.72) / 0.28); // gone before the far end
-                                const away = 1 - Math.pow(p, 1.35);             // weight falls off with depth
-                                const a = fade * birth * tail * (0.78 + 0.22 * away) * jOp;
-                                // the print is black like a shadow, and the tread is the same black
-                                // a shade lighter, so the foot keeps its shape at 40 px instead of
-                                // dissolving into a puddle
-                                const po = Math.min(1, a * 4.2).toFixed(3);
-                                sole.setAttribute('opacity', po);
-                                const tr = el.querySelector('path.gl-print-tread');
-                                if (tr) tr.setAttribute('opacity', po);
-                                sh.setAttribute('opacity', (a * 0.34).toFixed(3));
+                                const jX = (hh(5) - 0.5) * 0.026;               // where across the hall it landed
+                                const jR = (hh(4) - 0.5) * 7;                   // how it turned
+                                const jS = 0.97 + hh(2) * 0.06;                 // and how big the foot was
+                                const cx = VP.x + (side * 0.082 + jX) * S * sc * 1000 / iw;
+                                el.setAttribute('transform', `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${(side * 5 + jR).toFixed(1)}) scale(${(side * sx * jS).toFixed(4)} ${(sy * jS).toFixed(4)})`);
+                                // weight: a print is laid at his feet already black - it is born
+                                // below the bottom of the frame and rises into view, so nothing
+                                // pops in - and it fades away with depth
+                                const birth = smooth(Math.min(1, p / 0.02));
+                                const depth = 1 - smooth(Math.max(0, (p - 0.30) / 0.66));
+                                const a = Math.max(0, Math.min(1, birth * depth));
+                                sole.setAttribute('opacity', a.toFixed(3));
+                                tread.setAttribute('opacity', a.toFixed(3));
                             });
                         }
                     }
@@ -1863,18 +1834,37 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                             <defs><filter id="gl-printsoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" /></filter><linearGradient id="glFloorG" gradientUnits="userSpaceOnUse" x1="0" y1="445" x2="0" y2="860"><stop offset="0" stopColor="#efebe2" stopOpacity="0.25" /><stop offset="1" stopColor="#c9c2b4" stopOpacity="0.8" /></linearGradient></defs>
                             <path className="gl-floorfill" d={fl} />
                             <path className="gl-ceilfill" d={cl} />
-                            <g className="gl-steps" aria-hidden="true">
-                                {Array.from({ length: 11 }, (_, i) => (
-                                    <g key={i} className="gl-print" data-i={i}>
-                                        <ellipse className="gl-print-shadow" cx="0" cy="2" rx="42" ry="84" fill="#16130f" opacity="0" filter="url(#gl-printsoft)" />
-                                        <path className="gl-print-sole" fillRule="evenodd" d={FOOT_D} fill="#000000" opacity="0" /><path className="gl-print-tread" fillRule="evenodd" d={TREAD_D} fill="#3b332c" opacity="0" />
-                                    </g>
-                                ))}
-                            </g>
                             <g className="gl-tlines">{tr}</g>
                             <path className="gl-corner" d={`M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y + y0} M ${VP.x} ${VP.y} L ${VP.x + x0} ${VP.y + y0} M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y - y0} M ${VP.x} ${VP.y} L ${VP.x + x0} ${VP.y - y0}`} />
                         </>);
                     })()}
+                </svg>
+                {/* The run: his own footprints in the floor. They are drawn in their own layer,
+                    not inside the wireframe svg, because that svg is masked and held at 55% to keep
+                    the room's lines quiet - a black print inside it came out grey (that was the
+                    whole grey-print bug: the mask's 0.12 at the middle of the frame). Nothing is
+                    masked, faded or blurred here: the print is black, its tread is a shade
+                    lighter, and it presses into the floor as a crisp impression. */}
+                <svg className="gl-stepsvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                        <clipPath id="gl-print-clip"><path d={FOOT_SOLE} /></clipPath>
+                        <linearGradient id="gl-print-g" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stopColor="#211c18" />
+                            <stop offset="0.38" stopColor="#0b0a09" />
+                            <stop offset="1" stopColor="#000000" />
+                        </linearGradient>
+                    </defs>
+                    <g className="gl-steps" aria-hidden="true">
+                        {Array.from({ length: 6 }, (_, i) => (
+                            <g key={i} className="gl-print" data-i={i}>
+                                <path className="gl-print-sole" d={`${FOOT_SOLE} ${FOOT_TOES}`} fill="url(#gl-print-g)" stroke="url(#gl-print-g)" strokeWidth="2" strokeLinejoin="round" opacity="0" />
+                                <g className="gl-print-tread" clipPath="url(#gl-print-clip)" opacity="0">
+                                    <path d={TREAD_BARS.join(' ')} fill="#322a24" />
+                                    <path d={TREAD_LINES.join(' ')} fill="none" stroke="#322a24" strokeWidth="5" strokeLinecap="round" />
+                                </g>
+                            </g>
+                        ))}
+                    </g>
                 </svg>
                 <div className="gl-world" ref={worldRef}>
                     <div className="gl-wallsurf gl-wall-l" style={{ width: 1000, height: 2 * corridorGeom().halfH, top: '50%', transform: `translate(-50%, -50%) translate3d(calc(-1 * (min(56vw, 540px) + 90px)), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />

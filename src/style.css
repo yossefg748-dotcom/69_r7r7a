@@ -1806,3 +1806,34 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
    the hall is the white, the drawn lines, and the dark: the shade behind each work and the
    prints. */
 .gl-scene::after { content: none !important; }
+
+/* ---- the run: his own footprints in the floor -------------------------------------
+   They live in their own svg, not inside the wireframe one. That svg is held at 55% and
+   masked (0.12 alpha at the middle of the frame) to keep the room's lines quiet, and a black
+   print drawn inside it came out grey - that was the whole grey-print bug, not the print's
+   own opacity. This layer is unmasked and unfaded: the print is black, the tread is a shade
+   lighter, and the shape is a real foot. */
+.gl-stepsvg {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    z-index: 1; overflow: visible;
+    transform: translate3d(var(--swayX, 0px), var(--bobY, 0px), 0) rotate(var(--roll, 0deg));
+    transform-origin: 50% 50%;
+}
+.gl-stepsvg g.gl-print path.gl-print-sole { stroke: none !important; }
+.gl-stepsvg g.gl-print g.gl-print-tread path { stroke-linejoin: round; }
+/* the prints leave with the corridor when the door opens or a room is entered */
+.gl-dooropening svg.gl-stepsvg, .gl-roomopen svg.gl-stepsvg { opacity: 0 !important; }
+
+/* Jo, on the shade behind a work: "لما اقرب من المنتج الاضاءه تكون طبيعيه و الوراها يكون
+   ضلمه مش باين اوي" then "لما ما ادخل اكتر" then "فا يبتدي يظهر". The shade is fullest on the
+   works still ahead of him and eases off as he comes up to each one, so up close the piece
+   reads as naturally lit and the dark behind it is only faintly there - it never clears
+   completely and it never gets heavier with depth. */
+.gl-frame .gl-shade {
+    background: radial-gradient(closest-side,
+        rgba(0,0,0, calc(.055 + (1 - var(--ap, 0)) * .160)) 0%,
+        rgba(0,0,0, calc(.044 + (1 - var(--ap, 0)) * .126)) 38%,
+        rgba(0,0,0, calc(.021 + (1 - var(--ap, 0)) * .059)) 66%,
+        rgba(0,0,0, calc(.006 + (1 - var(--ap, 0)) * .017)) 86%,
+        rgba(0,0,0, 0) 100%);
+}
