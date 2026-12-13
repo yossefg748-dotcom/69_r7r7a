@@ -946,12 +946,30 @@ let lastStepAt = 0;
 let lastPrintStep = -1;   // which stride of the walk the last print landed on
 let printsStart = 0;      // when the run began printing itself into the floor
 let printsSpent = false;  // the run has done its job this visit: never drawn again
+let printsTicking = false; // one run clock at a time: two of them doubled every heel and fought over the marks
 
 let printsLeft = false;   // he has walked on past the run, so a return to the entrance is a new visit
 const stepT = { t: 0, spd: 0, acc: 0 };
 let heelBufs: AudioBuffer[] | null = null;
+// read through an object so the build cannot decide for us that there are no samples yet
+const heelState = { ready: false };
 let heelLoading = false;
 let heelLast = -1;
+// one stride, in seconds. A calm walk lands a foot every ~460 ms, and both the marks and the
+// sound read off this one number, so they cannot drift apart.
+const STEP_S = 0.46;
+// the two recordings the feet use: one for the right foot, one for the left, chosen as the
+// closest pair by length so the two feet sound like the same pair of shoes.
+let heelPair: [number, number] = [0, 0];
+const pickHeelPair = (bufs: AudioBuffer[]) => {
+    let best: [number, number] = [0, Math.max(0, Math.min(1, bufs.length - 1))];
+    let bestD = Infinity;
+    for (let a = 0; a < bufs.length; a++) for (let b = a + 1; b < bufs.length; b++) {
+        const d = Math.abs(bufs[a].duration - bufs[b].duration);
+        if (d < bestD) { bestD = d; best = [a, b]; }
+    }
+    heelPair = best;
+};
 const loadHeels = (ctx: AudioContext) => {
     if (heelBufs || heelLoading) return;
     heelLoading = true;
@@ -961,21 +979,39 @@ const loadHeels = (ctx: AudioContext) => {
         for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
         return new Promise<void>((res) => { try { ctx.decodeAudioData(ab.buffer, (b) => { out.push(b); res(); }, () => res()); } catch { res(); } });
     });
-    void Promise.all(jobs).then(() => { if (out.length) heelBufs = out; heelLoading = false; });
+    void Promise.all(jobs).then(() => { if (out.length) { heelBufs = out; heelState.ready = true; pickHeelPair(out); } heelLoading = false; });
 };
-const playStep = (spd = 0.6) => {
+// read through a call so nothing can fold the check away at build time
+const strideState = { next: 0, side: 0 };
+// put the stride on the audio clock a little ahead of the frame: a stalled frame would land two
+// heels in the same instant and read as a stumble, and the gaps would follow the renderer
+// instead of the walk. Side effects live in here so the build cannot fold the call away.
+const scheduleStride = (count: number) => {
+    const ctx = audioRig ? audioRig.ctx : null;
+    const nowA = ctx ? ctx.currentTime : 0;
+    if (!nowA) return;                      // nothing to put a sound on yet
+    if (!strideState.next) strideState.next = nowA + 0.05;
+    while (strideState.next < nowA + 0.3 && strideState.side < count) {
+        playStep(0.5, strideState.side % 2, strideState.next);
+        strideState.next += STEP_S; strideState.side++;
+    }
+};
+const playStep = (spd = 0.6, side = -1, when = 0) => {
     try {
-        if (!audioRig || audioMuted || audioRig.ctx.state !== 'running') return;
+        if (!CFG.sound.steps || !audioRig || audioMuted || audioRig.ctx.state !== 'running') return;
         const ctx = audioRig.ctx, t = ctx.currentTime;
         loadHeels(ctx); setTimeout(() => loadCreak(ctx), 2500);
         if (!heelBufs) return;   // real recorded heel clicks (CC0, BigSoundBank); silent until they decode
-        let k = Math.floor(Math.random() * heelBufs.length);
-        if (k === heelLast) k = (k + 1 + Math.floor(Math.random() * (heelBufs.length - 1))) % heelBufs.length;
+        // side 0 is the right foot and 1 the left: the same foot always sounds the same, so a
+        // stride is even and only the alternation between the two feet is heard. No random
+        // sample, no random pitch, no random level - those were what made an even walk sound
+        // like an uneven one.
+        const k = side >= 0 ? heelPair[side % 2] : Math.floor(Math.random() * heelBufs.length);
         heelLast = k;
         const src = ctx.createBufferSource(); src.buffer = heelBufs[k];
-        src.playbackRate.value = (0.96 + Math.random() * 0.09) * (1 + Math.min(0.12, spd * 0.04));   // small natural variation between steps
-        const g = ctx.createGain(); g.gain.value = Math.min(0.78, 0.26 + Math.min(1.6, spd) * 0.26) + Math.random() * 0.06;   // quiet
-        src.connect(g); g.connect(ctx.destination); src.start(t);
+        src.playbackRate.value = side >= 0 ? 1 : (0.96 + Math.random() * 0.09) * (1 + Math.min(0.12, spd * 0.04));
+        const g = ctx.createGain(); g.gain.value = Math.min(0.74, 0.30 + Math.min(1.4, spd) * 0.22);
+        src.connect(g); g.connect(ctx.destination); src.start(when > 0 ? when : t);
         (window as unknown as { __steps?: number }).__steps = ((window as unknown as { __steps?: number }).__steps || 0) + 1;
     } catch { /* silent */ }
 };
@@ -998,7 +1034,9 @@ const ensureAudio = (): AudioRig | null => {
         unlockMedia();
         if (!audioRig) {
             audioRig = buildAudio(); audioStartedAt = Date.now();
-            if (audioRig) audioRig.ctx.onstatechange = () => { soundUI?.(!!audioRig && audioRig.ctx.state === 'running' && !audioMuted); };
+            // decode the heels on the tap, not on the first step: the stride starts the moment the
+            // corridor opens, and a step whose recording is still decoding is a step he never hears
+            if (audioRig) { loadHeels(audioRig.ctx); audioRig.ctx.onstatechange = () => { soundUI?.(!!audioRig && audioRig.ctx.state === 'running' && !audioMuted); }; }
         }
         const fadeIn = () => {
             soundUI?.(true);
@@ -1472,16 +1510,28 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                                 // walk away from him, over 1.9 s, so the near ones lose themselves
                                 // first and the run reads as a person walking off into the depth.
                                 const startT = printsStart;
+                                // the stride is put on the audio clock ahead of the frame: a
+                                // stalled frame (the entry transition is heavy) would otherwise
+                                // land two heels in the same instant and read as a stumble, and
+                                // the intervals would follow the renderer instead of the walk
+                                strideState.next = 0; strideState.side = 0;
+                                if (printsTicking) return;
+                                printsTicking = true;
                                 const tick = () => {
                                     const t = (performance.now() - startT) / 1000;
                                     const gs = document.querySelectorAll<HTMLElement>('g.gl-print');
+                                    // one print lands per stride of the clock, and the heel sounds
+                                    // on that same landing: the mark and the sound are one event,
+                                    // and the feet alternate right, left, right, left
+                                    scheduleStride(gs.length);
                                     gs.forEach((g, i) => {
-                                        const land = Math.max(0, Math.min(1, (t - i * 0.17) / 0.22));
-                                        const away = Math.max(0, Math.min(1, (t - 0.35 - i * 0.17) / 1.9));
+                                        const land = Math.max(0, Math.min(1, (t - i * STEP_S) / 0.22));
+                                        const away = Math.max(0, Math.min(1, (t - STEP_S * 1.5 - i * STEP_S) / 1.9));
                                         g.style.opacity = String(land * (1 - away));
                                     });
-                                    if (t < 3.9) requestAnimationFrame(tick);
+                                    if (t < gs.length * STEP_S + 2.4) requestAnimationFrame(tick);
                                     else {
+                                        printsTicking = false;
                                         printsSpent = true;
                                         // and the layer goes with it: the scene's loop sleeps while
                                         // the camera is still, so it would never reach the display:none
@@ -1517,13 +1567,6 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                             // what a print at your own feet does.
                             const zNear = c + 0.75 * S;
                             void minD;
-                            // one heel sound per stride, so the sound lands with the print and stops
-                            // the moment he stops (playStep is gated on the sound control)
-                            const idx0 = Math.floor(walked / STEP);
-                            if (idx0 !== lastPrintStep) {
-                                lastPrintStep = idx0;
-                                if (CFG.sound.steps && walked > 2) playStep(Math.min(1.4, stepT.spd));
-                            }
                             const smooth = (t: number) => t * t * (3 - 2 * t);
                             const h1 = (n: number, s: number) => { const x = Math.sin(n * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
                             prints.forEach((el, i) => {
@@ -1564,7 +1607,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                                 // light: a dusty impression, lighter still as it goes away
                                 // and while the run is being laid, each print gives up a little of
                                 // itself as the next one lands ahead of it
-                                const handed = 1 - 0.42 * Math.min(1, Math.max(0, (since - (i + 1) * 0.17) / 0.20));
+                                const handed = 1 - 0.42 * Math.min(1, Math.max(0, (since - (i + 1) * STEP_S) / 0.20));
                                 const ink = gone * tail * handed * (0.38 + 0.10 * (1 - i / prints.length));
                                 sole.setAttribute('opacity', ink.toFixed(3));
                                 bars.setAttribute('opacity', (ink * 0.62).toFixed(3));
