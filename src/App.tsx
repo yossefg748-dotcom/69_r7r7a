@@ -1870,6 +1870,11 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             const ew = sceneRef.current?.querySelector('.gl-endwall') as HTMLElement | null;
             if (ew) { ew.style.transition = ''; ew.style.willChange = ''; }
             doorZoomRef.current = false;
+            // the way back out of the archive is a walk, not a cut. The wheel leaves freeMove on,
+            // which writes the camera straight to its goal, so the visitor used to land at the last
+            // work in a single frame. Hand the camera back to the same easing the corridor uses.
+            freeMoveRef.current = false;
+            momRef.current = 0;
             targetRef.current = DEPTHS[DEPTHS.length - 1] - 400;
             startLoop();
             const sc = sceneRef.current;

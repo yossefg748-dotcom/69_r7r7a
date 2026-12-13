@@ -93,6 +93,9 @@ body { background: var(--ds-page); }
 .gl-order-wrap a, .gl-order { display: inline-block; border: 1.5px solid #16130f; background: var(--lk-w1, #fff); color: #16130f !important; padding: 10px 20px; font-weight: 600; box-shadow: 3px 3px 0 rgba(22,19,15,.85); text-decoration: none; }
 .gl-order:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 rgba(22,19,15,.85); }
 .gl-close { position: absolute; top: 8px; right: 8px; z-index: 2; width: 40px; height: 40px; border: none; background: none; cursor: pointer; font-size: 20px; line-height: 1; color: inherit; }
+/* the close x is drawn small; its pressable area is not. Invisible padding on all four sides, so a
+   thumb anywhere near the corner closes the panel, and nothing on screen moves. */
+.gl-close::before { content: ''; position: absolute; left: -12px; right: -12px; top: -12px; bottom: -12px; }
 
 .gl-house-photo img { width: 100%; border-radius: 24px; display: block; margin-bottom: 6px; }
 .gl-doorvoid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 130px; height: 216px; background: #fff; border: 1.5px solid #16130f; }
@@ -885,6 +888,10 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-gatetext i { display: block; font: italic 400 15px/1.3 Georgia, 'Iowan Old Style', 'Times New Roman', serif; letter-spacing: .06em; margin-top: 2px; }
 .gl-gatetext, .gl-gatetext * { text-shadow: none !important; }
 .gl-gatetext { pointer-events: auto; cursor: pointer; }
+/* the invitation is one line of text about 45px tall. A thumb on a phone lands beside it as often
+   as on it, and a miss reads as a dead gate. The pressable area grows on all four sides through an
+   invisible overlay: the words, the underline and every spacing stay exactly where they are. */
+.gl-gatetext::before { content: ''; position: absolute; left: -20px; right: -20px; top: -30px; bottom: -30px; }
 /* the readable invitation must be pressable. This rule used to switch pointer-events off in
    exactly the state where the line is visible and the gate is open, so a visitor stood in front
    of his own invitation with nothing happening when he pressed it. */
