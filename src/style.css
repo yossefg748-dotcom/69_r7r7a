@@ -406,6 +406,7 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-all-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 14px; padding: 18px 14px 40px; max-width: 900px; margin: 0 auto; }
 @media (min-width: 700px) { .gl-all-grid { grid-template-columns: repeat(4, 1fr); } }
 .gl-all-card { appearance: none; border: none; background: none; padding: 0; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; color: var(--ds-ink); font: inherit; }
+.gl-all-static, .rm-item-static { cursor: default; }
 .gl-all-img { position: relative; display: block; aspect-ratio: 4 / 5; background: var(--lk-w2, #f6f5f2); border-radius: 4px; overflow: hidden; }
 .gl-all-img img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; }
 .gl-all-img em { position: absolute; left: 8px; top: 8px; font-style: normal; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; background: #16130f; color: #fff; padding: 3px 7px; border-radius: 2px; }

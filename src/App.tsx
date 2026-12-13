@@ -2361,7 +2361,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                                 <span className="gl-all-name">{p.name}</span>
                             </button>
                         ) : (
-                            <div key="redcap" className="gl-all-card">
+                            <div key="redcap" className="gl-all-card gl-all-static">
                                 <span className="gl-all-img"><img src={redCap} alt="Red Eyes Cap" loading="lazy" decoding="async" draggable={false} /></span>
                                 <span className="gl-all-name">Red Eyes Cap</span>
                             </div>
@@ -2659,11 +2659,19 @@ function Room({ k, onBack, onPiece }: { k: number; onBack: () => void; onPiece: 
                                 const cnt = walls[w].length;
                                 const x = w === 2 ? (i === 0 ? 0.17 : 0.83) : (i + 0.5) / cnt;
                                 const bw = Math.min(250, 900 / Math.max(cnt, 1) - 30);
-                                return (
-                                    <button type="button" key={it.n} className="rm-item" style={{ left: `${x * 100}%`, width: bw }} onClick={() => { if (drag.current?.moved) return; if (it.piece) onPiece(it.piece); }}>
+                                const body = (
+                                    <>
                                         <img src={it.img} alt={it.name} draggable={false} decoding="async" loading="lazy" style={{ height: Math.min(330, bw * 1.3) }} />
                                         <b>{it.name}</b>{it.price ? <em>{it.price}</em> : null}
-                                    </button>
+                                    </>
+                                );
+                                // A work with no page of its own is not a control. It used to be a button with a
+                                // pointer cursor that did nothing when tapped, so the pointer promised a page that
+                                // does not exist. It stays on the wall as a picture.
+                                return it.piece ? (
+                                    <button type="button" key={it.n} className="rm-item" style={{ left: `${x * 100}%`, width: bw }} onClick={() => { if (drag.current?.moved) return; onPiece(it.piece!); }}>{body}</button>
+                                ) : (
+                                    <div key={it.n} className="rm-item rm-item-static" style={{ left: `${x * 100}%`, width: bw }}>{body}</div>
                                 );
                             })}
                         </div>
