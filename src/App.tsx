@@ -320,11 +320,11 @@ const VOL: Record<string, { d: number; t: number }> = {
 const CATALOG_IMG: Record<string, string> = {'./photos/c-01.webp': cImg01, './photos/c-02.webp': cImg02, './photos/c-03.webp': cImg03, './photos/c-04.webp': cImg04, './photos/c-05.webp': cImg05, './photos/c-06.webp': cImg06, './photos/c-07.webp': cImg07, './photos/c-08.webp': cImg08, './photos/c-09.webp': cImg09, './photos/c-10.webp': cImg10, './photos/c-11.webp': cImg11, './photos/c-12.webp': cImg12, './photos/c-13.webp': cImg13, './photos/c-14.webp': cImg14, './photos/c-15.webp': cImg15, './photos/c-16.webp': cImg16, './photos/c-17.webp': cImg17, './photos/c-18.webp': cImg18, './photos/c-19.webp': cImg19, './photos/c-20.webp': cImg20, './photos/c-21.webp': cImg21, './photos/c-22.webp': cImg22, './photos/c-23.webp': cImg23, './photos/c-24.webp': cImg24, './photos/c-25.webp': cImg25, './photos/c-26.webp': cImg26, './photos/c-27.webp': cImg27, './photos/c-28.webp': cImg28, './photos/c-29.webp': cImg29, './photos/c-30.webp': cImg30, './photos/c-31.webp': cImg31, './photos/c-32.webp': cImg32, './photos/c-33.webp': cImg33, './photos/c-34.webp': cImg34, './photos/c-35.webp': cImg35, './photos/c-36.webp': cImg36};
 const PIECES: Piece[] = [
     { n: '01', img: pBanner, alt: 'Handmade bag made from an Egyptian car license banner, black strap, white and blue', name: 'Egyptian Car Banner Bag', sub: 'شنطة بنر العربية المصرية', meta: 'EGP 1,200 · Upcycled car banner · handmade', side: 'left', top: -4 },
-    { n: '02', img: pBag69, alt: 'The ح ر 69 bag, a license-plate style bag with black straps', name: 'ح ر 69 Bag', sub: 'شنطة ٦٩', meta: 'EGP 6,900 · Upcycled · handmade', side: 'right', top: 0 },
+    { n: '02', img: pBag69, alt: 'The ح ر 69 bag, a license-plate style bag with black straps', name: '69 رحرحة Bag', sub: 'شنطة ٦٩', meta: 'EGP 6,900 · Upcycled · handmade', side: 'right', top: 0 },
     { n: '03', img: pHoodie, alt: 'Dark fleece hoodie with a floral blanket hood and pocket', name: 'Dreamy Flower Blanket Hoodie', sub: 'هودي بطانية الزهور', meta: 'EGP 2,500 · Upcycled blanket fabric · handmade', side: 'left', top: 6 },
     { n: '04', img: pChetah, alt: 'White long-sleeve with a gold graphic and leopard-print sleeves', name: '69 X Chetah Sleeve', sub: 'كم الشيتا', meta: 'EGP 1,500 · Long-sleeve with leopard sleeves', side: 'right', top: -8 },
     { n: '05', img: pVest, alt: 'Colorful patchwork collage vest with a front zipper', name: 'Contemporary Greek Vest', sub: 'فيست باتشورك', meta: 'EGP 9,600 · Upcycled patchwork vest · handmade', side: 'left', top: 2 },
-    { n: '06', img: pBelt, alt: 'Black studded leather belt with a silver ح ر buckle', name: 'The Belt', sub: 'الحزام', meta: 'EGP 2,200 · Studded leather · ح ر buckle', side: 'right', top: 4 },
+    { n: '06', img: pBelt, alt: 'Black studded leather belt with a silver HR buckle', name: 'The Belt', sub: 'الحزام', meta: 'EGP 2,200 · Studded leather · HR buckle', side: 'right', top: 4 },
     { n: '07', img: qSmartbag, alt: 'White canvas shoulder bag with a red wolf print', name: 'Smart Guard Bag', sub: 'شنطة الجارد', meta: 'EGP 1,500 · Upcycled · handmade', side: 'left', top: 0 },
     { n: '08', img: qCap, alt: 'Dark denim cap hand-painted with white-blue flames', name: 'Sparkle Light Cap', sub: 'كاب سباركل', meta: 'EGP 1,500 · Upcycled · handmade', side: 'right', top: 0 },
     { n: '09', img: qChetah2, alt: 'Black long-sleeve with leopard-print sleeves', name: '69 X Chetah Sleeve 2', sub: 'كم الشيتا ٢', meta: 'EGP 1,500 · Upcycled · handmade', side: 'left', top: 0 },
@@ -357,11 +357,16 @@ const PIECES: Piece[] = [
     { n: '36', img: qN36, alt: 'Mahroussa 69 Bag', name: 'Mahroussa 69 Bag', sub: 'شنطة محروسة ٦٩', meta: 'EGP 1,200 · Cream shoulder bag, hand-printed · handmade', side: 'right', top: 0 },
 ];
 
+// Each product photo carries its own empty space under the garment, up to a third of
+// the image. Pull the caption up by exactly that much, as a percentage of the frame
+// width, so every label sits directly under its piece instead of below the empty PNG.
+const CAP_PULL: Record<string, number> = {'01': -6.2, '02': -20.8, '03': -11.7, '04': -38.3, '05': -9.8, '06': -37.3, '07': -6.2, '08': -13.6, '09': -37.8, '10': -26.7, '11': -36.9, '12': -39.2, '13': -33.5, '14': -39.0, '15': -35.1, '16': -36.1, '17': -6.2, '18': -36.1, '19': -35.0, '20': -36.8, '21': -0.0, '22': -0.0, '23': -0.0, '24': -0.0, '25': -0.0, '26': -0.0, '27': -0.0, '28': -0.0, '29': -0.0, '30': -0.0, '31': -0.0, '32': -0.0, '33': -0.0, '34': -0.0, '35': -0.0, '36': -0.0};
+
 // ---- layout: baked default (published by the maker) + optional editor draft ----
 type Edit = { price?: string; name?: string; sub?: string; desc?: string; sold?: boolean };
 type Layout = { order?: string[]; gaps?: number[]; edits?: Record<string, Edit>; added?: string[]; cats?: { en: string; ar: string }[] };
 const CATS: { en: string; ar: string }[] = [{ en: 'Bags', ar: 'الشنط' }, { en: 'Caps', ar: 'الكابات' }, { en: 'Hoodies & Jackets', ar: 'الهوديز والجواكت' }, { en: 'Tees', ar: 'التيشيرتات' }, { en: 'Stickers', ar: 'الستيكرز' }, { en: 'Accessories', ar: 'الإكسسوارات' }];
-const BAKED: Layout = {"order": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36"], "gaps": [1000, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300], "edits": {"10": {"price": "EGP 2,800", "name": "69 Jeans Skirt", "sub": "جيبة جينز ٦٩", "desc": "Upcycled · handmade", "sold": false}, "11": {"price": "EGP 690", "name": "Long Sleeve Black Mahroussa", "sub": "لونج سليف محروسة", "desc": "Upcycled · handmade", "sold": false}, "12": {"price": "EGP 750", "name": "Black Long Sleeve Guard", "sub": "لونج سليف جارد أسود", "desc": "Upcycled · handmade", "sold": false}, "13": {"price": "EGP 750", "name": "White Guard Sleeved T-shirt", "sub": "تيشيرت جارد أبيض", "desc": "Upcycled · handmade", "sold": false}, "14": {"price": "EGP 1,500", "name": "Green Guard T-shirt", "sub": "تيشيرت جارد أخضر", "desc": "Upcycled · handmade", "sold": false}, "15": {"price": "EGP 1,500", "name": "Mr. Tshirt", "sub": "مستر تيشيرت", "desc": "Upcycled · handmade", "sold": false}, "16": {"price": "EGP 1,500", "name": "Back To School T-shirt", "sub": "باك تو سكول", "desc": "Upcycled · handmade", "sold": false}, "17": {"price": "EGP 450", "name": "Oceanduntelle Lighter Case", "sub": "جراب ولاعة", "desc": "Upcycled · handmade", "sold": false}, "18": {"price": "EGP 1,500", "name": "Glitch T-shirt", "sub": "تيشيرت جلتش", "desc": "Upcycled · handmade", "sold": true}, "19": {"price": "EGP 1,500", "name": "Red Pop Guard T-shirt", "sub": "ريد بوب جارد", "desc": "Upcycled · handmade", "sold": true}, "20": {"price": "EGP 1,500", "name": "Red Gragh T-shirt", "sub": "ريد جراف", "desc": "Upcycled · handmade", "sold": true}, "21": {"price": "EGP 1,500", "name": "Mr. Sayed The Cool Sleeved", "sub": "مستر سيد", "desc": "Black tee with printed cream sleeves · handmade", "sold": false}, "22": {"price": "EGP 3,200", "name": "The Garden Hoodie", "sub": "هودي الجاردن", "desc": "Blanket fabric · handmade", "sold": false}, "23": {"price": "EGP 1,500", "name": "Lines Guard T-shirt", "sub": "تيشيرت لاينز جارد", "desc": "Layered long-sleeve, printed guard graphic · handmade", "sold": false}, "24": {"price": "EGP 750", "name": "White Mahroussa Sleeved T-shirt", "sub": "محروسة أبيض", "desc": "White long-sleeve with the Mahroussa print · handmade", "sold": false}, "25": {"price": "EGP 450", "name": "R7R7A Lighter Case", "sub": "جراب ولاعة ر٧ر٧ا", "desc": "Denim lighter case with metal rings and a carabiner · handmade", "sold": false}, "26": {"price": "EGP 16,900", "name": "Ice Tower Coverta Jacket", "sub": "جاكت أيس تاور", "desc": "Jacket cut from a vintage blanket · handmade", "sold": false}, "27": {"price": "EGP 750", "name": "Red Mahroussa Long Sleeved T-shirt", "sub": "محروسة أحمر", "desc": "Black long-sleeve with the Mahroussa print · handmade", "sold": false}, "28": {"price": "EGP 3,500", "name": "Hacker Skirt", "sub": "جيبة هاكر", "desc": "Denim skirt printed with numbers · handmade", "sold": false}, "29": {"price": "EGP 800", "name": "Greenland Pocket", "sub": "جيب جرينلاند", "desc": "Patchwork pocket from old textile · handmade", "sold": false}, "30": {"price": "EGP 1,000", "name": "Pack of Cigarettes Bag", "sub": "شنطة علبة سجاير", "desc": "Shoulder bag in the shape of a cigarette pack · handmade", "sold": false}, "31": {"price": "EGP 30", "name": "المحروسة", "sub": "ستيكرز المحروسة", "desc": "Sticker pack", "sold": false}, "32": {"price": "EGP 30", "name": "The Guard الحارس", "sub": "ستيكرز الحارس", "desc": "Sticker pack", "sold": false}, "33": {"price": "EGP 30", "name": "R7R7A Tags", "sub": "ر٧ر٧ا تاجز", "desc": "Sticker pack", "sold": false}, "34": {"price": "EGP 300", "name": "69 Flag", "sub": "علم ٦٩", "desc": "Cotton · 40 × 40 cm", "sold": false}, "35": {"price": "EGP 30", "name": "أقوال مأثورة", "sub": "أقوال مأثورة", "desc": "Sticker pack", "sold": false}, "36": {"price": "EGP 1,200", "name": "Mahroussa 69 Bag", "sub": "شنطة محروسة ٦٩", "desc": "Cream shoulder bag, hand-printed · handmade", "sold": false}, "01": {"price": "EGP 1,200", "name": "Egyptian Car Banner Bag", "sub": "شنطة بنر العربية المصرية", "desc": "Upcycled car banner · handmade", "sold": false}, "02": {"price": "EGP 6,900", "name": "ح ر 69 Bag", "sub": "شنطة ٦٩", "desc": "Upcycled · handmade", "sold": false}, "03": {"price": "EGP 2,500", "name": "Dreamy Flower Blanket Hoodie", "sub": "هودي بطانية الزهور", "desc": "Upcycled blanket fabric · handmade", "sold": false}, "04": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve", "sub": "كم الشيتا", "desc": "Long-sleeve with leopard sleeves", "sold": false}, "05": {"price": "EGP 9,600", "name": "Contemporary Greek Vest", "sub": "فيست باتشورك", "desc": "Upcycled patchwork vest · handmade", "sold": false}, "06": {"price": "EGP 2,200", "name": "The Belt", "sub": "الحزام", "desc": "Studded leather · ح ر buckle", "sold": false}, "07": {"price": "EGP 1,500", "name": "Smart Guard Bag", "sub": "شنطة الجارد", "desc": "Upcycled · handmade", "sold": false}, "08": {"price": "EGP 1,500", "name": "Sparkle Light Cap", "sub": "كاب سباركل", "desc": "Upcycled · handmade", "sold": false}, "09": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve 2", "sub": "كم الشيتا ٢", "desc": "Upcycled · handmade", "sold": false}}};
+const BAKED: Layout = {"order": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36"], "gaps": [1000, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300], "edits": {"10": {"price": "EGP 2,800", "name": "69 Jeans Skirt", "sub": "جيبة جينز ٦٩", "desc": "Upcycled · handmade", "sold": false}, "11": {"price": "EGP 690", "name": "Long Sleeve Black Mahroussa", "sub": "لونج سليف محروسة", "desc": "Upcycled · handmade", "sold": false}, "12": {"price": "EGP 750", "name": "Black Long Sleeve Guard", "sub": "لونج سليف جارد أسود", "desc": "Upcycled · handmade", "sold": false}, "13": {"price": "EGP 750", "name": "White Guard Sleeved T-shirt", "sub": "تيشيرت جارد أبيض", "desc": "Upcycled · handmade", "sold": false}, "14": {"price": "EGP 1,500", "name": "Green Guard T-shirt", "sub": "تيشيرت جارد أخضر", "desc": "Upcycled · handmade", "sold": false}, "15": {"price": "EGP 1,500", "name": "Mr. Tshirt", "sub": "مستر تيشيرت", "desc": "Upcycled · handmade", "sold": false}, "16": {"price": "EGP 1,500", "name": "Back To School T-shirt", "sub": "باك تو سكول", "desc": "Upcycled · handmade", "sold": false}, "17": {"price": "EGP 450", "name": "Oceanduntelle Lighter Case", "sub": "جراب ولاعة", "desc": "Upcycled · handmade", "sold": false}, "18": {"price": "EGP 1,500", "name": "Glitch T-shirt", "sub": "تيشيرت جلتش", "desc": "Upcycled · handmade", "sold": true}, "19": {"price": "EGP 1,500", "name": "Red Pop Guard T-shirt", "sub": "ريد بوب جارد", "desc": "Upcycled · handmade", "sold": true}, "20": {"price": "EGP 1,500", "name": "Red Gragh T-shirt", "sub": "ريد جراف", "desc": "Upcycled · handmade", "sold": true}, "21": {"price": "EGP 1,500", "name": "Mr. Sayed The Cool Sleeved", "sub": "مستر سيد", "desc": "Black tee with printed cream sleeves · handmade", "sold": false}, "22": {"price": "EGP 3,200", "name": "The Garden Hoodie", "sub": "هودي الجاردن", "desc": "Blanket fabric · handmade", "sold": false}, "23": {"price": "EGP 1,500", "name": "Lines Guard T-shirt", "sub": "تيشيرت لاينز جارد", "desc": "Layered long-sleeve, printed guard graphic · handmade", "sold": false}, "24": {"price": "EGP 750", "name": "White Mahroussa Sleeved T-shirt", "sub": "محروسة أبيض", "desc": "White long-sleeve with the Mahroussa print · handmade", "sold": false}, "25": {"price": "EGP 450", "name": "R7R7A Lighter Case", "sub": "جراب ولاعة ر٧ر٧ا", "desc": "Denim lighter case with metal rings and a carabiner · handmade", "sold": false}, "26": {"price": "EGP 16,900", "name": "Ice Tower Coverta Jacket", "sub": "جاكت أيس تاور", "desc": "Jacket cut from a vintage blanket · handmade", "sold": false}, "27": {"price": "EGP 750", "name": "Red Mahroussa Long Sleeved T-shirt", "sub": "محروسة أحمر", "desc": "Black long-sleeve with the Mahroussa print · handmade", "sold": false}, "28": {"price": "EGP 3,500", "name": "Hacker Skirt", "sub": "جيبة هاكر", "desc": "Denim skirt printed with numbers · handmade", "sold": false}, "29": {"price": "EGP 800", "name": "Greenland Pocket", "sub": "جيب جرينلاند", "desc": "Patchwork pocket from old textile · handmade", "sold": false}, "30": {"price": "EGP 1,000", "name": "Pack of Cigarettes Bag", "sub": "شنطة علبة سجاير", "desc": "Shoulder bag in the shape of a cigarette pack · handmade", "sold": false}, "31": {"price": "EGP 30", "name": "المحروسة", "sub": "ستيكرز المحروسة", "desc": "Sticker pack", "sold": false}, "32": {"price": "EGP 30", "name": "The Guard الحارس", "sub": "ستيكرز الحارس", "desc": "Sticker pack", "sold": false}, "33": {"price": "EGP 30", "name": "R7R7A Tags", "sub": "ر٧ر٧ا تاجز", "desc": "Sticker pack", "sold": false}, "34": {"price": "EGP 300", "name": "69 Flag", "sub": "علم ٦٩", "desc": "Cotton · 40 × 40 cm", "sold": false}, "35": {"price": "EGP 30", "name": "أقوال مأثورة", "sub": "أقوال مأثورة", "desc": "Sticker pack", "sold": false}, "36": {"price": "EGP 1,200", "name": "Mahroussa 69 Bag", "sub": "شنطة محروسة ٦٩", "desc": "Cream shoulder bag, hand-printed · handmade", "sold": false}, "01": {"price": "EGP 1,200", "name": "Egyptian Car Banner Bag", "sub": "شنطة بنر العربية المصرية", "desc": "Upcycled car banner · handmade", "sold": false}, "02": {"price": "EGP 6,900", "name": "69 رحرحة Bag", "sub": "شنطة ٦٩", "desc": "Upcycled · handmade", "sold": false}, "03": {"price": "EGP 2,500", "name": "Dreamy Flower Blanket Hoodie", "sub": "هودي بطانية الزهور", "desc": "Upcycled blanket fabric · handmade", "sold": false}, "04": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve", "sub": "كم الشيتا", "desc": "Long-sleeve with leopard sleeves", "sold": false}, "05": {"price": "EGP 9,600", "name": "Contemporary Greek Vest", "sub": "فيست باتشورك", "desc": "Upcycled patchwork vest · handmade", "sold": false}, "06": {"price": "EGP 2,200", "name": "The Belt", "sub": "الحزام", "desc": "Studded leather · HR buckle", "sold": false}, "07": {"price": "EGP 1,500", "name": "Smart Guard Bag", "sub": "شنطة الجارد", "desc": "Upcycled · handmade", "sold": false}, "08": {"price": "EGP 1,500", "name": "Sparkle Light Cap", "sub": "كاب سباركل", "desc": "Upcycled · handmade", "sold": false}, "09": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve 2", "sub": "كم الشيتا ٢", "desc": "Upcycled · handmade", "sold": false}}};
 // the page runs sandboxed (no localStorage), so drafts live in window.name, which survives reloads of this frame
 const STK = 'gl-state:';
 const stGet = (): { layout?: string; prev?: boolean; nav?: { v?: string; f?: string; r?: number } } => { try { const n = window.name || ''; if (n.startsWith(STK)) return JSON.parse(n.slice(STK.length)); } catch { /* */ } return {}; };
@@ -397,7 +402,7 @@ addNew(BAKED.added);
 if (EDIT_MODE) { try { const raw = stGet().layout; if (raw) addNew(JSON.parse(raw).added); } catch { /* none */ } }
 const SIDES = PIECES.map((p, i) => (i < ORIG_SIDES.length ? ORIG_SIDES[i] : (i % 2 ? 'right' : 'left')) as Piece['side']);
 const PAIRS = Math.ceil(PIECES.length / 2);
-const GAPS: number[] = Array.from({ length: PAIRS - 1 }, () => 1300);
+const GAPS: number[] = Array.from({ length: PAIRS - 1 }, () => 1000);
 function applyLayout(L: Layout) {
     if (L.order && L.order.length === PIECES.length) {
         const by: Record<string, Piece> = {}; PIECES.forEach((p) => { by[p.n] = p; });
@@ -432,21 +437,40 @@ let DOORTRIG = 0;
 let DOORZ = 0;
 let DOORFLY = 0;
 let STOPS: number[] = [];
-const ENTRY = 800;
+const ENTRY = CFG.corridor.entry;
+const STOPREL = CFG.corridor.stopDistance;
+const ARCHZ_STOP = CFG.corridor.doorwayDepth - 380;   // where he stands in front of a doorway                                // px from the camera plane when he stops at a piece
+// the corridor's own shading: a piece further in than the one he stands at carries a
+// light shadow, and the shade eases back to normal the deeper he walks (see the
+// frames loop), so the corridor never gets darker than when he came in
+const DIM_NEAR = 600;                       // a piece this close is at full light
+const DIM_SPAN = 9000;                      // ...and reaches the full shade this much further in
+const DIM_MAX = 0;                          // the works keep their own light: depth is scale, not shade
 const GAPMUL: Record<string, number> = { close: 0.72, normal: 1, wide: 1.42 };
 function buildCorridor(spacing?: string) {
     const m = GAPMUL[spacing || 'normal'] || 1;
     const out: number[] = [];
-    let d = 1600 + 1300 * m;
-    for (let k = 0; k < PAIRS; k++) { out.push(d); out.push(d); d += (GAPS[k] ?? 1300) * m; }
+    let d = CFG.corridor.firstDepth + 0 * m;
+    // a pair hung closer than 2.4 m to the one behind it overlaps it the moment you look down
+    // the passage: the works bunch into a clump at the vanishing point. So the hang never goes
+    // tighter than a real gallery's: 2.4 m between pairs, whatever the spacing sheet says.
+    for (let k = 0; k < PAIRS; k++) {
+        // the opening run is short: the first pair carries the frame and the passage opens up
+        // behind it, so the eye lands on a work instead of on a row of small ones
+        const gap = (k === 0 ? CFG.corridor.openingGap : Math.max(CFG.corridor.minGap, GAPS[k] ?? CFG.corridor.minGap)) * m;
+        out.push(d); out.push(d + gap * 0.5); d += gap;
+    }
     DEPTHS = out.slice(0, PIECES.length);
-    EXTRA = DEPTHS[DEPTHS.length - 1] - 7450;
+    // the door gets its own slot after the last work: clear passage between them, so the end
+    // of the corridor reads as a door you walk to, never as a panel behind the last piece
+    EXTRA = DEPTHS[DEPTHS.length - 1] - 7450 + CFG.corridor.doorClearancePx;
     ENDWALL = 7370 + EXTRA;
     MAXCAM = 7460 + EXTRA;
     DOORTRIG = 7170 + EXTRA;
     DOORZ = 7670 + EXTRA;
     DOORFLY = 7930 + EXTRA;
-    STOPS = [ENTRY, ...Array.from(new Set(DEPTHS.map((x) => x - 400))), 1600 - 400, DOORTRIG + 40, MAXCAM].sort((a, b) => a - b);
+    // the doorway has a stop of its own, so the walk comes on it instead of passing it
+    STOPS = Array.from(new Set([ENTRY, ARCHZ_STOP, ...DEPTHS.map((x) => x - STOPREL), DOORTRIG + 40, MAXCAM])).sort((a, b) => a - b);
 }
 buildCorridor('normal');
 
@@ -464,16 +488,44 @@ const archArt = (en: string, ar: string) => 'data:image/svg+xml;utf8,' + encodeU
 <path d="M44 124 H216 V500 H44 Z" fill="none" stroke="#b9b2a4" stroke-width="2"/>
 </svg>`);
 const ARCH_DEMO = [{ side: -1 as const, k: 0 }, { side: 1 as const, k: 4 }];
+// a doorway gets its own slot in the hang: it sits midway between two works, so there is a
+// clear gap of air on both sides of it and it never crowds a piece
+const ARCHZ = CFG.corridor.doorwayDepth;
+
+// a doorway on the side wall, drawn at its real size: the opening is archW wide and archH tall,
+// its centre sits on the wall plane, and the panel is turned flat into that plane so the opening
+// runs along the corridor the way a real one does
 const archTf = (side: number, z: number, c: number) => {
-    const iw = typeof window !== 'undefined' ? window.innerWidth : 390;
-    const wallX = Math.min(0.56 * iw, 540) + 90;
+    const { wallX, floorOff, S } = corridorGeom();
     const rel = Math.max(z - c, 40);
-    return `translate(-50%, -50%) translate3d(${side * (wallX - 44)}px, 20px, ${-rel}px) rotateY(${-side * 68}deg)`;
+    const h = ROOM.archH * S;
+    return `translate(-50%, -50%) translate3d(${(side * (wallX - 4)).toFixed(1)}px, ${(floorOff - h / 2).toFixed(1)}px, ${-rel}px) rotateY(${-side * 90}deg)`;
 };
 
 // curved-perspective wireframe (the bent hallway): every corridor line is a
 // smooth quadratic arc converging on the vanishing point
-const VP = { x: 500, y: 445 };
+const VP = { x: 500, y: 500 };
+// a shoe sole with tread, in a 90-wide, 200-long box pointing away from the walker.
+// The tread slots are subpaths, so one evenodd fill leaves the floor showing through
+// them exactly like a print in dust.
+const FOOT_D = (() => {
+    const rr = (x: number, y: number, w: number, h: number, r: number) =>
+        `M ${x + r} ${y} h ${w - 2 * r} a ${r} ${r} 0 0 1 ${r} ${r} v ${h - 2 * r} a ${r} ${r} 0 0 1 ${-r} ${r} h ${-(w - 2 * r)} a ${r} ${r} 0 0 1 ${-r} ${-r} v ${-(h - 2 * r)} a ${r} ${r} 0 0 1 ${r} ${-r} Z`;
+    const sole = 'M 0 -96 C 26 -96 44 -80 43 -58 C 42 -40 34 -30 32 -14 C 30 2 36 14 40 30 C 44 46 44 62 38 76 C 32 90 18 96 0 96 C -18 96 -32 90 -38 76 C -44 62 -44 46 -40 30 C -36 14 -30 2 -32 -14 C -34 -30 -42 -40 -43 -58 C -44 -80 -26 -96 0 -96 Z';
+    // a real sole: four rows of forefoot blocks, a wide waist block, and the heel split in two.
+    // The blocks are the floor showing through the print, so the tread reads as a pattern of
+    // slots rather than a solid mark.
+    const tread = [
+        rr(-34, -78, 18, 13, 3), rr(-9, -80, 18, 14, 3), rr(16, -78, 18, 13, 3),
+        rr(-36, -60, 19, 14, 3), rr(-9, -62, 19, 15, 3), rr(17, -60, 19, 14, 3),
+        rr(-35, -41, 18, 13, 3), rr(-9, -43, 19, 14, 3), rr(17, -41, 18, 13, 3),
+        rr(-31, -24, 16, 12, 3), rr(-8, -25, 16, 13, 3), rr(15, -24, 16, 12, 3),
+        rr(-14, -6, 28, 14, 4),
+        rr(-27, 48, 21, 24, 4), rr(6, 48, 21, 24, 4),
+        rr(-16, 78, 32, 9, 3),
+    ].join(' ');
+    return `${sole} ${tread}`;
+})();
 // plain rectangular hallway: every edge runs straight to the vanishing point
 const BEND_FANS: string[] = (() => {
     const out: string[] = [];
@@ -490,18 +542,86 @@ const BEND_FANS: string[] = (() => {
 // one true straight corridor: rings, walls, floor and pieces all share the
 // same world-space offsets, so everything hangs exactly on the wireframe
 const TILT = 0;
+// his walking pace down the corridor, metres per second: the ground and the trail move at this
+// speed, and the prints land one step apart in time because of it
+const WALK_SPEED = CFG.corridor.walkSpeed;
 const EDGE_LINES_ONLY = true;                                    // walls lean inward, degrees
-const HALFH = 270;                                  // half wall height, world px
-const corridorGeom = () => {
-    const iw = typeof window !== 'undefined' ? window.innerWidth : 390;
-    const persp = iw >= 768 ? 620 : 470;
-    const wallX = Math.min(0.56 * iw, 540) + 90;   // world px from center to wall (at mid height)
-    const k = 1000 / iw;                            // svg units per screen px (slice scale)
-    const inset = HALFH * Math.tan((TILT * Math.PI) / 180); // how far the top leans in
-    return { persp, wallX, k, inset };
+// The room, in real dimensions. Every plane of the corridor is derived from these
+// numbers and the viewport: nothing here is a tuned pixel value.
+import CFG from '../site.config.json';
+
+const ROOM = {
+    corridorW: CFG.room.corridorW,    // m, wall to wall: the passage dimensioned on his phone
+    ceilingH: CFG.room.ceilingH,
+    eyeH: CFG.room.eyeH,
+    // the lens: focal length in px against an 844-px-tall frame, so every screen sees the
+    // same vertical framing and a wider frame shows more of the room to the sides
+    refFocal: CFG.room.refFocal,
+    refH: CFG.room.refH,
+    pieceW: CFG.room.pieceW,
+    pieceHang: 1.34,    // m, the work's centre above the floor
+    doorW: CFG.room.doorW,
+    doorH: CFG.room.doorH,
+    archW: CFG.room.archW,
+    archH: CFG.room.archH,
+    stride: CFG.room.stride,
+    wallGap: CFG.room.wallGap,
 };
+let GEOM = { persp: 470, S: 470, halfW: 1.6, wallX: 308, floorOff: 270, ceilOff: 270, halfH: 270, k: 2.564, inset: 0 };
+let GEOMKEY = '';
+const measureGeom = (iw: number, ih: number) => {
+    if (!(iw > 0 && ih > 0)) return false;
+    const key = `${Math.round(iw)}x${Math.round(ih)}`;
+    if (key === GEOMKEY) return false;
+    GEOMKEY = key;
+    const persp = (ROOM.refFocal * ih) / ROOM.refH;
+    // px per metre at the plane one metre in front of the camera
+    const S = persp;
+    const floorOff = ROOM.eyeH * S;
+    const ceilOff = (ROOM.ceilingH - ROOM.eyeH) * S;
+    // the passage keeps its real width at every frame size, so a work fills the same share
+    // of the picture on a laptop as on his phone; the extra width of a wide frame goes to
+    // the room either side, never to shrinking what hangs in it
+    const halfW = ROOM.corridorW / 2;
+    const wallX = halfW * S;
+    const k = 1000 / iw;                            // svg units per screen px (slice scale)
+    const inset = floorOff * Math.tan((TILT * Math.PI) / 180); // how far the top leans in
+    GEOM = { persp, S, halfW, wallX, floorOff, ceilOff, halfH: floorOff, k, inset };
+    return true;
+};
+const corridorGeom = () => GEOM;
+if (typeof window !== 'undefined') measureGeom(window.innerWidth, window.innerHeight);
+// Room and camera presets. The geometry is still derived from real dimensions; a preset
+// only chooses which real dimensions, so every line, door, piece and print still falls out
+// of one set of numbers.
+const PRESETS: Record<string, { corridorW: number; refFocal: number; pieceHang: number; label: string; labelAr: string }> = {
+    passage: { corridorW: 1.48, refFocal: 500, pieceHang: 1.66, label: 'Passage', labelAr: 'ممر' },
+    hall:    { corridorW: 2.60, refFocal: 500, pieceHang: 1.45, label: 'Wide hall', labelAr: 'صالة واسعة' },
+    close:   { corridorW: 1.48, refFocal: 660, pieceHang: 1.66, label: 'Long lens', labelAr: 'عدسة طويلة' },
+    low:     { corridorW: 1.48, refFocal: 500, pieceHang: 1.15, label: 'Low hang', labelAr: 'تعليق منخفض' },
+};
+let ROOMPRESET = 'passage';
+const applyPreset = (k: string) => {
+    const p = PRESETS[k] || PRESETS.passage;
+    ROOMPRESET = PRESETS[k] ? k : 'passage';
+    ROOM.corridorW = p.corridorW;
+    ROOM.refFocal = p.refFocal;
+    ROOM.pieceHang = p.pieceHang;
+    GEOMKEY = '';                       // the next frame re-measures and re-lays the room
+};
+// ordering: one generated WhatsApp link per piece, built from the config, so a new piece gets a
+// working link with no hand-written text anywhere. The message names the piece, its number and
+// its price; the shop confirms every order by hand.
+const ORDER_PHONE = String(CFG.order.whatsappNumber).replace(/[^0-9]/g, '');
+const priceOf = (p: Piece) => (String(p.meta || '').match(/EGP\s*[\d,]+/) || [''])[0];
+const orderText = (p: Piece) => CFG.order.messageTemplate
+    .replace('{num}', p.num || p.n)
+    .replace('{name}', p.name)
+    .replace('{price}', priceOf(p) || 'price on request');
+const orderHref = (p: Piece) => `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(orderText(p))}`;
+const HALFH = 270;                                  // legacy room height, kept for the settings maths
 const bendRings = (cam: number): { d: string; o: number }[] => {
-    const { persp, wallX, k, inset } = corridorGeom();
+    const { persp, wallX, halfH, k, inset } = corridorGeom();
     const out: { d: string; o: number }[] = [];
     if (EDGE_LINES_ONLY) return out;   // four corner edges only, drawn by the wall borders
     for (let z = 620; z <= 7870 + EXTRA; z += 310) {
@@ -510,7 +630,7 @@ const bendRings = (cam: number): { d: string; o: number }[] => {
         const sc = (persp / (persp + rel)) * k;
         const hwt = (wallX - inset) * sc;   // top edge leans in
         const hwb = (wallX + inset) * sc;   // bottom edge flares out
-        const hh = HALFH * sc;
+        const hh = halfH * sc;
         const d = `M ${VP.x - hwt} ${VP.y - hh} L ${VP.x + hwt} ${VP.y - hh} L ${VP.x + hwb} ${VP.y + hh} L ${VP.x - hwb} ${VP.y + hh} L ${VP.x - hwt} ${VP.y - hh} Z`;
         out.push({ d, o });
     }
@@ -770,7 +890,11 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const sceneRef = useRef<HTMLDivElement>(null);
     const worldRef = useRef<HTMLDivElement>(null);
     const dragRef = useRef<{ x: number; y: number; cam: number; moved: boolean; el?: HTMLElement | null } | null>(null);
-    const [cam, setCam] = useState(-520);
+    // a frame can be opened straight at a stop (?stop=n), which is how the walk is checked
+    // without a finger: it changes nothing about the walk itself
+    const STOP0 = (() => { try { const m = /[?&]stop=(\d+)/.exec(window.location.href); return m ? (STOPS[+m[1]] ?? null) : null; } catch { return null; } })();
+    const CAM0 = STOP0 ?? -520;
+    const [cam, setCam] = useState(CAM0);
     const [open, setOpen] = useState<Piece | null>(null);
     const [room, setRoom] = useState<number | null>(() => { try { const nv = stGet().nav; if (nv && typeof nv.r === 'number') return nv.r; const m = /[?&]room=(\d)/.exec(window.location.href + "&" + window.name); return m ? +m[1] : null; } catch { return null; } });
     const roomRef = useRef<number | null>(room);
@@ -778,9 +902,9 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const [doorNear, setDoorNear] = useState(false);
     const doorNearRef = useRef(false);
     const keepDismissRef = useRef(false);
-    const targetRef = useRef(ENTRY);
-    const camRef = useRef(-520);
-    const prevCamRef = useRef(-520);
+    const targetRef = useRef(STOP0 ?? ENTRY);
+    const camRef = useRef(CAM0);
+    const prevCamRef = useRef(CAM0);
     const stepPhaseRef = useRef(0);
     const bobAmpRef = useRef(0);
     const speedSmRef = useRef(0);
@@ -793,6 +917,9 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const [archLeaving, setArchLeaving] = useState(false);
     const archSw = useRef<{ x: number; y: number } | null>(null);
     const [catalog, setCatalog] = useState(false);
+    const [allLeaving, setAllLeaving] = useState(false);
+    // the swipe hook must be called on every render, never inside the grid's conditional JSX
+    const swipeAll = useSwipeBack(() => { setAllLeaving(true); window.setTimeout(() => { setAllLeaving(false); setCatalog(false); }, 240); });
     const [catPage, setCatPage] = useState(0);
     const [doorOpen, setDoorOpen] = useState(false);
     const doorOpenRef = useRef(false);
@@ -821,15 +948,17 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const framesRef = useRef<HTMLElement[] | null>(null);
     const syncRef = useRef(0);
     const easeRef = useRef<(k: number, steps?: number) => void>(() => {});
-    const goalSRef = useRef(ENTRY);
+    const goalSRef = useRef(STOP0 ?? ENTRY);
     const lastWriteRef = useRef(-1);
-    const lastCamRef = useRef(ENTRY);
+    const lastCamRef = useRef(STOP0 ?? ENTRY);
     const lastTRef = useRef(0);
     const startLoop = () => {
         if (loopOnRef.current) return;
         loopOnRef.current = true;
         const viewW = sceneRef.current?.clientWidth || window.innerWidth;
         const viewH = sceneRef.current?.clientHeight || window.innerHeight;
+        let gDirty = measureGeom(viewW, viewH);
+        GEOMKEY = GEOMKEY || '';
         const ease = (k: number, steps = 1) => {
             for (let i = 0; i < steps; i++) {
                 const fly = flyingRef.current;
@@ -859,6 +988,11 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             const scene = sceneRef.current;
             if (!scene) return;
             const c = camRef.current;
+            // the corridor's own light: strongest at the entrance, easing out to the
+            // plain corridor the deeper he walks in. Depth drives it down, not up.
+            { const t = Math.min(1, Math.max(0, c / Math.max(1, MAXCAM))); const lv = Math.round((1 - Math.pow(t, 0.6)) * 100) / 100; const sc: any = scene; if (sc.__gl !== lv) { sc.__gl = lv; sc.style.setProperty('--gl-light', String(lv)); } }
+            { // the mid-corridor shadow: it drifts while he walks and fades out as he nears it
+            }
             if (Math.abs(c - lastWriteRef.current) < 0.02) return;   // idle: touch nothing
             lastWriteRef.current = c;
             { // footsteps follow real speed: one step per stride of distance, stride and loudness grow with speed, silence when still
@@ -880,40 +1014,204 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             // pure glide: no bob, no sway, no lens effects — just smooth
             // translation through the corridor
             prevCamRef.current = c;
+            if (measureGeom(viewW, viewH)) gDirty = true;
             if (!framesRef.current) framesRef.current = Array.from(scene.querySelectorAll<HTMLElement>('.gl-frame'));
+            // one static pass per viewport: the lens, the wall planes, the door and the
+            // hanging positions. Nothing here runs again until the frame size changes.
+            if (gDirty && framesRef.current.length) {
+                gDirty = false;
+                const { persp: gp, wallX: gw, floorOff: gf, ceilOff: gc } = corridorGeom();
+                (scene as HTMLElement).style.perspective = `${gp.toFixed(1)}px`;
+                const wl0 = scene.querySelector<HTMLElement>('.gl-wall-l');
+                const wr0 = scene.querySelector<HTMLElement>('.gl-wall-r');
+                [wl0, wr0].forEach((w) => { if (w) { w.style.height = `${(gf + gc).toFixed(1)}px`; w.style.top = '50%'; } });
+                const ew = scene.querySelector<HTMLElement>('.gl-endwall');
+                if (ew) { ew.style.setProperty('--gl-doorw', `${(ROOM.doorW * corridorGeom().S).toFixed(1)}px`); ew.style.setProperty('--gl-doorh', `${(ROOM.doorH * corridorGeom().S).toFixed(1)}px`); }
+                framesRef.current.forEach((el, i) => {
+                    const st = frameStatic(PIECES[i], i);
+                    el.style.width = `${st.fw.toFixed(1)}px`;
+                    el.style.transform = `translate(-50%, -50%) translate3d(${st.x.toFixed(1)}px, ${st.hang.toFixed(1)}px, ${-st.rel}px) rotateY(${st.rot}deg) scale(var(--gk, 1))`;
+                });
+                void gw;
+            }
+            { // a doorway is a moment of discovery: walking up to one, the passage breathes a warm
+              // light through it and a door creaks once. It happens once per visit, costs one CSS
+              // animation and one already-loaded sound, and nothing at the pieces ever does it.
+              const sa0: any = scene; if (!sa0.__a) sa0.__a = Array.from(scene.querySelectorAll<HTMLElement>('.gl-archdemo'));
+              (sa0.__a as HTMLElement[]).forEach((el) => {
+                  const relA = +(el.dataset.z || 0) - c;
+                  if (relA > -40 && relA < CFG.doorway.reach && el.dataset.met !== '1') {
+                      el.dataset.met = '1';
+                      el.classList.add('gl-arch-met');
+                      try { playCreak(1.1, 0.35); } catch { /* sound is a bonus */ }
+                  } else if (relA < -400 && el.dataset.met === '1') {
+                      el.dataset.met = '';
+                      el.classList.remove('gl-arch-met');
+                  }
+              });
+            }
             { const sa: any = scene; if (!sa.__a) sa.__a = Array.from(scene.querySelectorAll<HTMLElement>('.gl-archdemo')); (sa.__a as HTMLElement[]).forEach((el) => { const z = +(el.dataset.z || 0); const rel = z - c; el.style.transform = archTf(+(el.dataset.s || 1), z, c); el.style.visibility = rel < 30 || rel > 3600 ? 'hidden' : 'visible'; const op = Math.round(Math.max(0, Math.min(1, (950 - rel) / 650)) * 100) / 100; if ((el as any).__o !== op) { (el as any).__o = op; el.style.setProperty('--open', String(op)); } el.classList.toggle('near', rel > 60 && rel < 760); const sd = +(el.dataset.s || 1); el.style.setProperty('--ox', Math.max(-260, Math.min(430, 86 + sd * rel * 0.25)) + 'px'); }); }
-            { const inz = Math.abs(c - 1200) < 140; if (!inz) keepDismissRef.current = false; const dn = !EDIT_MODE && inz && !keepDismissRef.current; if (dn !== doorNearRef.current) { doorNearRef.current = dn; setDoorNear(dn); } }
+            { const inz = Math.abs(c - ARCHZ_STOP) < 160; if (!inz) keepDismissRef.current = false; const dn = !EDIT_MODE && inz && !keepDismissRef.current; if (dn !== doorNearRef.current) { doorNearRef.current = dn; setDoorNear(dn); } }
             // One composited camera layer moves every product together.
             const piecesLayer = cached<HTMLElement>(scene, 'pieces', () => scene.querySelector<HTMLElement>('.gl-pieces'));
             if (piecesLayer) piecesLayer.style.transform = `translateZ(${c}px)`;
             framesRef.current.forEach((el, i) => {
                 const rel = DEPTHS[i] - c;
                 const gone = rel < 24;
-                const near = rel > 40 && rel < 1500 ? '1' : '0';
-                if (el.dataset.near !== near) el.dataset.near = near;
                 if ((el.dataset.gone === '1') !== gone) {
                     el.dataset.gone = gone ? '1' : '0';
                     el.style.visibility = gone ? 'hidden' : 'visible';
                     el.style.pointerEvents = gone ? 'none' : 'auto';
                 }
+                // the corridor's own shade: the piece he stands at stays at normal light, the
+                // ones further in carry a light shadow, and the whole grade eases back toward
+                // normal as he walks deeper, so it never piles up down the hall. Quantised to
+                // 1/24 steps and written only when the step changes.
+                const dimEase = Math.max(0, 1 - c / (MAXCAM * 0.45));
+                const dim = Math.min(DIM_MAX, Math.max(0, (rel - DIM_NEAR) / DIM_SPAN)) * dimEase;
+                // nothing is ever half a piece: a work that would reach past the frame shrinks
+                // in its own plane just enough to sit inside it, so the edge never cuts it
+                if (rel > 0 && rel < 1500) {
+                    const g = corridorGeom();
+                    const st = frameStatic(PIECES[i], i);
+                    const sc = g.persp / (g.persp + Math.max(rel, 40));
+                    const lim = viewW / 2 - 6;
+                    const cx = Math.abs(st.x) * sc;
+                    const hw = st.fw * sc * 0.5 * Math.cos((st.rot * Math.PI) / 180);
+                    const k = cx + hw > lim ? Math.max(0.3, Math.min(1, (lim - cx) / Math.max(hw, 1))) : 1;
+                    const q = Math.round(k * 100) / 100;
+                    if (el.dataset.gk !== String(q)) { el.dataset.gk = String(q); el.style.setProperty('--gk', String(q)); }
+                }
+                const nearNow = rel > -60 && rel < 760;
+                if ((el.dataset.near === '1') !== nearNow) el.dataset.near = nearNow ? '1' : '0';
+                const q = Math.round(dim * 24) / 24;
+                if (el.dataset.dimv !== String(q)) {
+                    el.dataset.dimv = String(q);
+                    el.style.setProperty('--dim', q.toFixed(3));
+                    if (q > 0.02) el.dataset.dim = '1';
+                    else delete el.dataset.dim;
+                }
             });
+            // flat captions: one layer in screen space, pinned under the work he is nearest to,
+            // so the text never foreshortens with the wall and never sits on the artwork
+            {
+                const cap = cached<HTMLElement>(scene, 'cap', () => scene.querySelector<HTMLElement>('.gl-cap'));
+                let nearEl: HTMLElement | null = null;
+                for (const el of framesRef.current) if (el.dataset.near === '1') { nearEl = el; break; }
+                if (cap) {
+                    if (nearEl) {
+                        const pl = nearEl.querySelector<HTMLElement>('.gl-plaque');
+                        const key = nearEl.dataset.i || '';
+                        if (cap.dataset.k !== key) { cap.dataset.k = key; cap.innerHTML = pl ? pl.innerHTML : ''; capWRef.current = cap.offsetWidth || 0; }
+                        const r = nearEl.getBoundingClientRect();
+                        // the caption never leaves the margins: a work near the edge still gets its
+                        // text fully on screen, centred under it as far as the margin allows
+                        const cw = capWRef.current;
+                        const cx = Math.round(Math.max(CFG.captions.sideMargin, Math.min(viewW - CFG.captions.sideMargin - cw, r.left)));
+                        const cy = Math.round(r.bottom + CFG.captions.gapBelowPiece);
+                        if (cap.dataset.x !== String(cx) || cap.dataset.y !== String(cy)) {
+                            cap.dataset.x = String(cx); cap.dataset.y = String(cy);
+                            cap.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+                        }
+                        if (cap.dataset.on !== '1') { cap.dataset.on = '1'; cap.style.opacity = '1'; }
+                    } else if (cap.dataset.on !== '0') { cap.dataset.on = '0'; cap.dataset.k = ''; cap.style.opacity = '0'; }
+                    // the camera leans toward the work he has stopped at, so nothing he stands in
+                    // front of is cropped by the edge of the screen
+                    const side = nearEl ? (nearEl.classList.contains('gl-left') ? -1 : 1) : 0;
+                    const wantPO = side ? `${50 - side * 13}% 50%` : '50% 50%';
+                    if (scene.style.perspectiveOrigin !== wantPO) scene.style.perspectiveOrigin = wantPO;
+                }
+            }
             // Pure projection, no bounding-box or matrix layout reads mid-frame.
             {
                 const svg = cached(scene, 'svg', () => scene.querySelector('svg.gl-bend'));
                 if (svg && !doorBusyRef.current) {
-                    const { persp, wallX } = corridorGeom();
+                    const { persp, wallX, floorOff, ceilOff, S } = corridorGeom();
                     const iw = viewW, ih = viewH;
                     const relE = Math.max(80, DOORZ - 60 - c);
+                    // every plane of the room projects through this one function
                     const at = (side: number, floor: boolean, rel: number) => {
                         const sc = persp / (persp + rel);
-                        return `${(500 + side * wallX * sc * 1000 / iw).toFixed(2)} ${(440 + (ih * .01 + (floor ? HALFH : -HALFH)) * sc * 1000 / ih).toFixed(2)}`;
+                        return `${(VP.x + side * wallX * sc * 1000 / iw).toFixed(2)} ${(VP.y + (floor ? floorOff : -ceilOff) * sc * 1000 / ih).toFixed(2)}`;
                     };
+                    // the floor wash and the floor/wall corner lines run off the bottom of the screen
+                    // instead of stopping at the near plane, so nothing draws a hard edge under the
+                    // controls and the corridor keeps going behind them
+                    // the near end of the drawing sits just past the bottom corners, so the
+                    // floor and ceiling edges always run off the frame instead of stopping short
+                    const nearRel = -(persp * (wallX / (iw / 2) - 1) + 140);
                     const cp = cached(svg, 'corner', () => svg.querySelector('path.gl-corner'));
-                    cp?.setAttribute('d', [-1,1].map(sd => [false,true].map(fl => `M ${at(sd,fl,0)} L ${at(sd,fl,relE)}`).join(' ')).join(' '));
-                    cached(svg, 'fill', () => svg.querySelector('path.gl-floorfill'))?.setAttribute('d', `M ${at(-1,true,0)} L ${at(1,true,0)} L ${at(1,true,relE)} L ${at(-1,true,relE)} Z`);
-                    const z0 = Math.ceil((c + 120) / 420) * 420;
+                    cp?.setAttribute('d', [-1,1].map(sd => [false,true].map(fl => `M ${at(sd,fl,nearRel)} L ${at(sd,fl,relE)}`).join(' ')).join(' '));
+                    cached(svg, 'fill', () => svg.querySelector('path.gl-floorfill'))?.setAttribute('d', `M ${at(-1,true,nearRel)} L ${at(1,true,nearRel)} L ${at(1,true,relE)} L ${at(-1,true,relE)} Z`);
+                    cached(svg, 'cfill', () => svg.querySelector('path.gl-ceilfill'))?.setAttribute('d', `M ${at(-1,false,nearRel)} L ${at(1,false,nearRel)} L ${at(1,false,relE)} L ${at(-1,false,relE)} Z`);
+                    // footprints: one trail of steps on the floor plane, spaced by real depth,
+                    // alternating either side of the centre line, shrinking and fading as they
+                    // recede toward the vanishing point. Nothing else tells him to walk in.
+                    // one trail of footsteps on the floor plane: the same real stride every
+                    // step, so the gaps compress with depth, the shape foreshortening with it
+                    // one trail of footsteps on the floor plane: the same real stride every
+                    // step, so the gaps compress with depth; each foot is drawn in metres and
+                    // squashed by the floor's own foreshortening
+                    // the prints are the invitation, not the walk: they are there at the entrance
+                    // and they are gone the moment he takes his first step into the corridor
+                    { const g = cached<SVGGElement>(svg, 'stepsg', () => svg.querySelector('g.gl-steps'));
+                      const off = c > CFG.corridor.entry + 40;
+                      if (g && (g.dataset.off === '1') !== off) { g.dataset.off = off ? '1' : '0'; g.classList.toggle('gl-steps-off', off); } }
+                    const steps = cachedList(svg, 'steps', 'path.gl-step');
+                    if (iw > 0 && ih > 0) {
+                        // a steady stride walking away from him: each print enters at the bottom
+                        // edge under his feet, recedes one real stride at a time, shrinks with the
+                        // floor's own foreshortening and fades out before the vanishing point
+                        const n = steps.length;
+                        const span = n * ROOM.stride * S;              // the whole trail, in world px
+                        // a real walk at a real pace: the ground comes at him at his walking speed, so a
+                        // print takes (trail length / speed) seconds to travel the trail, and consecutive
+                        // prints land one step apart in time — left, then right — at a human cadence
+                        const travel = (n * ROOM.stride) / WALK_SPEED;         // seconds for one print to cross
+                        const drift = ((performance.now() / 1000) / travel) % 1;
+                        steps.forEach((el, i) => {
+                            // u runs 0 at his feet to 1 deep in the corridor
+                            // at the entrance the trail is still — a trail left for him, first print
+                            // the right foot — and it is gone the moment he steps in
+                            const started = c > CFG.corridor.entry + 40;
+                            const u = started ? (((i / n) + drift) % 1 + 1) % 1 : (i / n);
+                            const rel = 0.23 * S + u * span;
+                            const sc = persp / (persp + rel);
+                            const side = started ? (i % 2 ? 1 : -1) : (i % 2 ? -1 : 1);   // i = 0 is nearest: right foot
+                            // a trail that was made, not pasted: every print carries its own small
+                            // variation in weight, width, length, angle and where the foot landed.
+                            // The numbers are fixed per print, so it never shimmers while he walks.
+                            const hh = (k: number) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+                            const jOp = 0.84 + hh(1) * 0.16;                 // 0.84 – 1.00
+                            const jW = 0.93 + hh(2) * 0.14;                  // width, ±7%
+                            const jL = 0.94 + hh(3) * 0.12;                  // length, ±6%
+                            const jR = (hh(4) - 0.5) * 7;                    // ±3.5° off straight
+                            const jX = (hh(5) - 0.5) * 0.034;                // ±1.7 cm off the line
+                            // the trail is not scattered decoration: as it nears a doorway it leans
+                            // toward that opening, so following the prints ends at the door
+                            const worldZ = c + rel;
+                            const doorPull = -0.30 * Math.max(0, 1 - Math.abs(worldZ - ARCHZ) / 1500);
+                            const cx = VP.x + (side * 0.11 + jX + doorPull) * S * sc * 1000 / iw;
+                            const cy = VP.y + floorOff * sc * 1000 / ih;
+                            const fw = 0.072 * jW * S * sc * 1000 / iw / 90;                    // path is 90 units wide
+                            const fl = 0.190 * jL * S * sc * sc * (floorOff / persp) * 1000 / ih / 200; // 200 long, foreshortened by the floor
+                            el.setAttribute('transform', `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${(side * 5 + jR).toFixed(1)}) scale(${(side * fw).toFixed(3)} ${fl.toFixed(3)})`);
+                            // the trail recedes in value as well as in size: the print nearest him is
+                            // the darkest and clearest, and every step further in is lighter, so the
+                            // depth is carried by the ink as much as by the perspective
+                            // each print is transient: it is born at his feet, walks away from him into the
+                            // corridor, shrinks with the floor, and dissolves deep near the vanishing point.
+                            // Nothing is left lying on the floor behind it, and there is always a trail in motion.
+                            const enter = Math.min(1, u / 0.03);             // born at his feet
+                            const exit = Math.min(1, (0.42 - u) / 0.24);      // a short life: gone a few strides in
+                            const depth = 0.95 - 0.8 * u;                    // darkest at his feet, faint far in
+                            // a hint, not a feature: light enough that the pieces always carry the frame
+                            el.setAttribute('fill-opacity', (enter * exit * depth * 0.3 * jOp).toFixed(3));
+                        });
+                    }
+                    const z0 = Math.ceil((c + 100) / 360) * 360;
                     cachedList(svg, 'tlines', '.gl-tline').forEach((el,j) => {
-                        const rel = z0 + j * 420 - c;
+                        const rel = z0 + j * 360 - c;
                         const op = Math.max(0, Math.min(1, (rel - 100) / 180)) * Math.max(0, 1 - rel / 4000) * (rel < relE ? 1 : 0);
                         el.setAttribute('d', `M ${at(-1,true,rel)} L ${at(1,true,rel)} M ${at(-1,false,rel)} L ${at(1,false,rel)}`);
                         el.setAttribute('opacity', op.toFixed(2));
@@ -923,16 +1221,22 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             // walls start 60px ahead of the camera and run to the corridor end —
             // no surface ever crosses the camera plane (keeps the renderer sane)
             const wallStart = Math.max(c + 60, 60);
-            const wallLen = Math.max(7870 + EXTRA - wallStart, 300);
+            // the walls run into the door, so the passage visibly closes on it
+            const wallLen = Math.max(ENDWALL - wallStart, 300);
             const wz = -(wallStart + wallLen / 2);
             const wl = cached<HTMLElement>(scene, 'wl', () => scene.querySelector<HTMLElement>('.gl-wall-l'));
-            if (wl) { wl.style.transform = `translate(-50%, -50%) translate3d(calc(-1 * (min(56vw, 540px) + 90px)), 0px, ${wz}px) rotateY(90deg) scaleX(${wallLen / 1000})`; }
+            if (wl) { wl.style.transform = `translate(-50%, -50%) translate3d(${-corridorGeom().wallX.toFixed(1)}px, 0px, ${wz}px) rotateY(90deg) scaleX(${wallLen / 1000})`; }
             const wr = cached<HTMLElement>(scene, 'wr', () => scene.querySelector<HTMLElement>('.gl-wall-r'));
-            if (wr) { wr.style.transform = `translate(-50%, -50%) translate3d(calc(min(56vw, 540px) + 90px), 0px, ${wz}px) rotateY(-90deg) scaleX(${wallLen / 1000})`; }
+            if (wr) { wr.style.transform = `translate(-50%, -50%) translate3d(${corridorGeom().wallX.toFixed(1)}px, 0px, ${wz}px) rotateY(-90deg) scaleX(${wallLen / 1000})`; }
             const endwall = cached<HTMLElement>(scene, 'endwall', () => scene.querySelector<HTMLElement>('.gl-endwall'));
             if (endwall && !doorZoomRef.current) {
                 const relE = DOORZ - 60 - c;
-                endwall.style.transform = `translate(-50%, -50%) translate3d(0px, 0px, ${-relE}px)`;
+                const { floorOff: eh, S: es } = corridorGeom();
+                // the door hangs a touch high in the frame, and up close it takes the whole screen
+                // and centres itself, so the last state before entering is the door and nothing else
+                const lift = relE < 1600 ? viewH * 0.02 : viewH * 0.05;
+                endwall.style.transform = `translate(-50%, -50%) translate3d(0px, ${(eh - (ROOM.doorH * es) / 2 + lift).toFixed(1)}px, ${-relE}px)`;
+                if (relE < 1600 && scene.style.perspectiveOrigin !== '50% 50%') scene.style.perspectiveOrigin = '50% 50%';
                 endwall.style.opacity = '1';
             }
             // arrive at the end of the corridor: the door opens by itself
@@ -973,6 +1277,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const freeMoveRef = useRef(false);
     const momRef = useRef(0);          // inertia velocity, camera units per ms
     const vSampleRef = useRef({ t: 0, raw: 0, v: 0 });
+    const capWRef = useRef(0);   // the caption's measured width, read once per caption, never per frame
     const keepAtRef = useRef(0);
     const keepWalking = () => {
         const n = Date.now();
@@ -1348,6 +1653,18 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
 
     startLoop();
 
+    // where a work hangs, in one place: the loop writes it once per viewport and the
+    // first render uses the same numbers
+    const frameStatic = (p: Piece, i: number) => {
+        const { wallX, S } = corridorGeom();
+        const side = p.side === 'left' ? -1 : 1;
+        const TILT = 58;                                  // face turned into the corridor, toward the walker
+        const fw = ROOM.pieceW * S;                        // a real work, 66 cm on its long side
+        const xoff = wallX - ROOM.wallGap * S - (fw / 2) * Math.sin((TILT * Math.PI) / 180);
+        const hang = (ROOM.eyeH - ROOM.pieceHang) * S;     // world px below the horizon: the work hangs low
+        return { side, rot: side * -90 + side * TILT, fw, x: side * xoff, hang, rel: DEPTHS[i] };
+    };
+
     const frameStyleFor = (p: Piece, i: number, c: number): React.CSSProperties => {
         const rel = DEPTHS[i] - c;
         const side = p.side === 'left' ? -1 : 1;
@@ -1365,26 +1682,23 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
         // plane itself, so perspective foreshortens it exactly like the wall.
         // big, engineered hang: every pair at the same height, same size,
         // perfectly opposite. tapping a piece opens it; nothing else moves it.
-        const iw = typeof window !== 'undefined' ? window.innerWidth : 390;
-        const wallX = Math.min(0.56 * iw, 540) + 90;
-        const TILT = 58;                                  // face turned into the corridor, toward the walker
-        const rot = side * -90 + side * TILT;
-        const PS = 0.74;                                  // pieces a bit smaller so they can face the walker without crossing the middle
-        const fw = Math.min(0.8 * iw, iw >= 768 ? 420 : 400) * PS;
-        const xoff = wallX - 16 - (fw / 2) * Math.sin(TILT * Math.PI / 180);   // near edge stays off the wall
-        const x = side * xoff;
+        const st = frameStatic(p, i);
+        const { rot, fw, x, hang } = st;
         if (PED.has(p.n)) {
+            const { floorOff: floorOffPed } = corridorGeom();
             // stands on its statue next to the wall, facing the walker; the statue's base lands on the floor line
-            const px = side * (wallX - (fw / 2) - 14);
+            const px = side * (corridorGeom().wallX - (fw / 2) - 14);
             return {
-                transform: `translate(-50%, -100%) translate3d(${px}px, 20px, ${-relSafe}px) scale(${PS})`,
+                width: fw,
+                transform: `translate(-50%, -100%) translate3d(${px}px, ${(floorOffPed).toFixed(1)}px, ${-relSafe}px)`,
                 visibility: (gone ? 'hidden' : 'visible') as 'hidden' | 'visible',
                 opacity: gone ? 0 : 1,
                 pointerEvents: rel < 200 ? 'none' : 'auto',
             };
         }
         return {
-            transform: `translate(-50%, -50%) translate3d(${x}px, 0px, ${-relSafe}px) rotateY(${rot}deg) scale(${PS})`,
+            width: fw,
+            transform: `translate(-50%, -50%) translate3d(${x}px, ${hang.toFixed(1)}px, ${-relSafe}px) rotateY(${rot}deg) scale(var(--gk, 1))`,
             visibility: (gone ? 'hidden' : 'visible') as 'hidden' | 'visible',
             opacity: gone ? 0 : 1,
             pointerEvents: rel < 200 ? 'none' : 'auto',
@@ -1396,36 +1710,46 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             <div
                 ref={wireScene}
                 className="gl-scene"
+                style={{ perspective: `${corridorGeom().persp.toFixed(1)}px` }}
                 role="application"
                 aria-label="Gallery corridor. Drag or use the buttons to walk through the exhibition."
             >
                 <svg className="gl-bend" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
                     {(() => {
-                        const { persp, wallX, k } = corridorGeom();
-                        const x0 = wallX * k, y0 = HALFH * k;
+                        const { persp, wallX, halfH, k } = corridorGeom();
+                        const x0 = wallX * k, y0 = halfH * k;
                         const fl = `M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y + y0} L ${VP.x + x0} ${VP.y + y0} Z`;
-                        const tr: React.ReactNode[] = Array.from({ length: 10 }, (_, j) => <path key={`t${j}`} className="gl-tline" opacity={0} />);
+                        const cl = `M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y - y0} L ${VP.x + x0} ${VP.y - y0} Z`;
+                        const tr: React.ReactNode[] = Array.from({ length: 12 }, (_, j) => <path key={`t${j}`} className="gl-tline" opacity={0} />);
                         return (<>
                             <defs><linearGradient id="glFloorG" gradientUnits="userSpaceOnUse" x1="0" y1="445" x2="0" y2="860"><stop offset="0" stopColor="#efebe2" stopOpacity="0.25" /><stop offset="1" stopColor="#c9c2b4" stopOpacity="0.8" /></linearGradient></defs>
                             <path className="gl-floorfill" d={fl} />
+                            <path className="gl-ceilfill" d={cl} />
+                            <g className="gl-steps" aria-hidden="true">
+                                {Array.from({ length: 9 }, (_, i) => (
+                                    <path key={i} className="gl-step" fillRule="evenodd" d={FOOT_D} style={{ animationDelay: `${(i * 0.3).toFixed(2)}s` }} />
+                                ))}
+                            </g>
                             <g className="gl-tlines">{tr}</g>
                             <path className="gl-corner" d={`M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y + y0} M ${VP.x} ${VP.y} L ${VP.x + x0} ${VP.y + y0} M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y - y0} M ${VP.x} ${VP.y} L ${VP.x + x0} ${VP.y - y0}`} />
                         </>);
                     })()}
                 </svg>
                 <div className="gl-world" ref={worldRef}>
-                    <div className="gl-wallsurf gl-wall-l" style={{ width: 1000, transform: `translate(-50%, -50%) translate3d(calc(-1 * (min(56vw, 540px) + 90px)), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
-                    <div className="gl-wallsurf gl-wall-r" style={{ width: 1000, transform: `translate(-50%, -50%) translate3d(calc(min(56vw, 540px) + 90px), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(-90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
-                    {!EDIT_MODE && ARCH_DEMO.map((a) => { const cn = CATS[a.k]; const az = 1600; return <div key={a.k} className="gl-archdemo" role="button" aria-label={`ادخل ${cn.en}`} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoom(a.k); }} data-s={a.side} data-z={az} style={{ transform: archTf(a.side, az, cam), visibility: 'hidden' }}><span className="gl-room-recess" aria-hidden="true" /><span className="gl-room-leaf" aria-hidden="true"><img src={doorArt} alt="" draggable={false} /><em>69</em></span><span className="gl-room-name">{cn.en}<i>{cn.ar}</i><b>ادخل</b></span></div>; })}
+                    <div className="gl-wallsurf gl-wall-l" style={{ width: 1000, height: 2 * corridorGeom().halfH, top: '50%', transform: `translate(-50%, -50%) translate3d(calc(-1 * (min(56vw, 540px) + 90px)), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
+                    <div className="gl-wallsurf gl-wall-r" style={{ width: 1000, height: 2 * corridorGeom().halfH, top: '50%', transform: `translate(-50%, -50%) translate3d(calc(min(56vw, 540px) + 90px), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(-90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
+                    {!EDIT_MODE && ARCH_DEMO.map((a) => { const cn = CATS[a.k]; const az = ARCHZ; const g = corridorGeom(); return <div key={a.k} className="gl-archdemo" role="button" aria-label={`ادخل ${cn.en}`} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoom(a.k); }} data-s={a.side} data-z={az} style={{ transform: archTf(a.side, az, cam), visibility: 'hidden', width: `${(ROOM.archW * g.S).toFixed(1)}px`, height: `${(ROOM.archH * g.S).toFixed(1)}px` }}><span className="gl-room-recess" aria-hidden="true" /></div>; })}
+                    <div className="gl-cap" aria-hidden="true" />
                     <div className="gl-pieces" style={{ transform: `translateZ(${cam}px)` }}>
                     {PIECES.map((p, i) => (
                         <button key={p.n} type="button" data-i={i} className={`gl-frame gl-${p.side}${PED.has(p.n) ? " gl-hasped" : ""}`} style={frameStyleFor(p, i, 0)} onClick={() => { if (!suppressClick.current) { openPiece(p, i); try { easeRef.current(0.22, 64); } catch { /* loop finishes it */ } } }} onPointerEnter={() => hoverPiece(i)} onPointerLeave={() => hoverPiece(null)} aria-label={`${p.name} — open the piece`}>
-                            <span className="gl-art"><span className="gl-mat"><img src={p.img} alt="" aria-hidden="true" draggable={false} decoding="async" className="gl-shadow" /><img src={p.img} alt={p.alt} draggable={false} decoding="async" className={`gl-front${p.sold ? " gl-soldimg" : ""}`} /></span></span>
-                            <span className="gl-plaque"><b>{p.num} · {p.name}{p.sold ? ' · SOLD OUT' : ''}</b><br />{p.meta}</span>
+                            <span className="gl-halo" aria-hidden="true" />
+                            <span className="gl-art"><span className="gl-mat"><img src={p.img} alt={p.alt} draggable={false} decoding="async" className={`gl-front${p.sold ? " gl-soldimg" : ""}`} /></span></span>
+                            <span className="gl-plaque" style={{ marginTop: `calc(${CAP_PULL[p.n] ?? 0}% + 10px)` }}><b>{p.num} · {p.name}{p.sold ? ' · SOLD OUT' : ''}</b><br />{p.meta}</span>
                         </button>
                     ))}
                     </div>
-                    <div className="gl-endwall" style={{ transform: `translate(-50%, -50%) translate3d(0px, 0px, ${-(DOORZ - 60 - cam)}px)` }}>
+                    <div className="gl-endwall" style={{ transform: `translate(-50%, -50%) translate3d(0px, 0px, ${-(DOORZ - 60 - cam)}px)`, ['--gl-doorw' as any]: `${(ROOM.doorW * corridorGeom().S).toFixed(1)}px`, ['--gl-doorh' as any]: `${(ROOM.doorH * corridorGeom().S).toFixed(1)}px` }}>
                         <div className={`gl-doorvoid${doorOpen ? ' open' : ''}`}><Sky active={doorOpen && !archive && room === null && !open} /></div>
                         <div className={`gl-gatetext${doorOpen ? ' on' : doorHalf ? ' half' : ''}`} role="button" aria-label="Enter with your right foot" onClick={() => { if (suppressClick.current || doorOpenRef.current) return; if (camRef.current < MAXCAM - 150) { targetRef.current = MAXCAM; return; } openDoor(); }}><b lang="ar" dir="rtl">ادخل برجلك اليمين</b><i>Enter with your right foot</i></div>
                         <div className={`gl-beam${doorOpen ? ' on' : doorHalf ? ' peek' : ''}`} aria-hidden="true" />
@@ -1442,18 +1766,12 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         </button>
                     </div>
                 </div>
-                {hintOn && (
-                    <div className="gl-swipehint" aria-hidden="true">
-                        <svg viewBox="0 0 220 120" width="220" height="120"><g fill="none" stroke="#16130f" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M30 92 H190" opacity=".35" /><path d="M176 80 L190 92 L176 104" opacity=".6" /><path d="M44 80 L30 92 L44 104" opacity=".6" /></g><g className="gl-swipehand"><circle cx="0" cy="0" r="17" fill="#16130f" opacity=".12" /><circle cx="0" cy="0" r="9" fill="#16130f" opacity=".85" /></g></svg>
-                        <div className="gl-swipetxt"><span>swipe down · walk forward</span><span>swipe up · walk back</span><span>left / right · look around</span></div>
-                    </div>
-                )}
+                {/* no instructions in the corridor: it carries no hint text */}
                 <button type="button" className="gl-corner" style={{ left: 'auto', right: 16 }} onClick={onAbout} aria-label="About us">about us ›</button>
                 <button type="button" className="gl-corner gl-all-btn" onClick={() => setCatalog(true)} aria-label="All products">All</button>
                 <button type="button" className="gl-sound" onClick={toggleSound} aria-label={soundOn ? (muted ? 'Unmute ambient sound' : 'Mute ambient sound') : 'Tap for ambient sound'}>{soundOn ? (muted ? '♪ off' : '♪ on') : '♪ tap for sound'}</button>
                 <div className="gl-controls">
                     <button type="button" className="gl-btn" onClick={() => walk(-1)}>‹ Back</button>
-                    <span className="gl-hint">drag to walk the corridor · tap a piece to step closer</span>
                     <button type="button" className="gl-btn" onClick={() => walk(1)}>Walk in ›</button>
                 </div>
             </div>
@@ -1482,9 +1800,9 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             </div>
             )}
             {catalog && (
-                <div className="gl-all" role="dialog" aria-modal="true" aria-label="All pieces">
+                <div className={`gl-all${allLeaving ? ' leaving' : ''}`} role="dialog" aria-modal="true" aria-label="All pieces" {...swipeAll}>
                     <div className="gl-all-bar">
-                        <button type="button" className="gl-all-back" onClick={() => setCatalog(false)}>‹ gallery</button>
+                        <button type="button" className="gl-all-back" onClick={() => { setAllLeaving(true); window.setTimeout(() => { setAllLeaving(false); setCatalog(false); }, 340); }}>‹ gallery</button>
                         <div className="gl-all-title">All <span>{PIECES.length + 1} products</span></div>
                     </div>
                     <div className="gl-all-grid">
@@ -1498,13 +1816,11 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                             }}>
                                 <span className="gl-all-img"><img src={CATALOG_IMG[`./photos/c-${p.n}.webp`] || p.img} alt={p.alt} loading="lazy" decoding="async" draggable={false} />{p.sold && <em>sold out</em>}</span>
                                 <span className="gl-all-name">{p.name}</span>
-                                <span className="gl-all-meta">{p.meta.replace(/ · sold out$/, '')}</span>
                             </button>
                         ) : (
                             <div key="redcap" className="gl-all-card">
                                 <span className="gl-all-img"><img src={redCap} alt="Red Eyes Cap" loading="lazy" decoding="async" draggable={false} /></span>
                                 <span className="gl-all-name">Red Eyes Cap</span>
-                                <span className="gl-all-meta">EGP 1,500</span>
                             </div>
                         ))}
                     </div>
@@ -1598,12 +1914,46 @@ function Sky({ active = true, front = false }: { active?: boolean; front?: boole
 }
 
 // Swipe left-to-right anywhere on a page = go back out (one step). Only a mostly-horizontal, deliberate swipe counts.
+// A rightward swipe carries you out with the motion under your finger: the page follows the
+// drag, and on release it either finishes the journey or settles back. No cut, ever.
 const useSwipeBack = (onBack: () => void) => {
-    const st = useRef<{ x: number; y: number } | null>(null);
+    const st = useRef<{ x: number; y: number; el: HTMLElement | null } | null>(null);
+    const reset = (el: HTMLElement | null) => { if (!el) return; el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; el.style.animation = ''; };
     return {
-        onPointerDown: (e: React.PointerEvent) => { st.current = { x: e.clientX, y: e.clientY }; },
-        onPointerUp: (e: React.PointerEvent) => { const p = st.current; st.current = null; if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; if (dx > 90 && Math.abs(dy) < dx * 0.6) onBack(); },
-        onPointerCancel: () => { st.current = null; },
+        onPointerDown: (e: React.PointerEvent) => {
+            const el = e.currentTarget as HTMLElement;
+            st.current = { x: e.clientX, y: e.clientY, el };
+            el.style.animation = 'none';          // the drag owns the transform from here
+            el.style.transition = 'none';
+        },
+        onPointerMove: (e: React.PointerEvent) => {
+            const p = st.current; if (!p || !p.el) return;
+            const dx = e.clientX - p.x, dy = e.clientY - p.y;
+            if (dx < 10 || Math.abs(dy) > dx * 0.7) return;
+            p.el.style.transform = `translate3d(${dx.toFixed(1)}px, 0, 0)`;
+            p.el.style.opacity = String(Math.max(0.3, 1 - dx / 560));
+        },
+        onPointerUp: (e: React.PointerEvent) => {
+            const p = st.current; st.current = null; if (!p || !p.el) return;
+            const dx = e.clientX - p.x, dy = e.clientY - p.y;
+            const el = p.el;
+            if (dx > CFG.swipe.commitPx && Math.abs(dy) < dx * 0.6) {
+                el.style.transition = 'transform .34s cubic-bezier(.3,.7,.4,1), opacity .3s ease';
+                el.style.transform = 'translate3d(100%, 0, 0)';
+                el.style.opacity = '0';
+                // the release must not land as a tap on whatever was underneath
+                const block = (ev: Event) => { ev.stopPropagation(); ev.preventDefault(); };
+                document.addEventListener('click', block, true);
+                window.setTimeout(() => document.removeEventListener('click', block, true), CFG.swipe.suppressClickMs);
+                window.setTimeout(() => { onBack(); reset(el); }, 250);
+            } else {
+                el.style.transition = 'transform .32s cubic-bezier(.22,.61,.36,1), opacity .3s ease';
+                el.style.transform = 'translate3d(0, 0, 0)';
+                el.style.opacity = '1';
+                window.setTimeout(() => reset(el), 340);
+            }
+        },
+        onPointerCancel: () => { const p = st.current; st.current = null; reset(p?.el ?? null); },
     };
 };
 function About({ onBack }: { onBack: () => void }) {
@@ -1939,29 +2289,29 @@ function ProductView({ piece, onClose }: { piece: Piece; onClose: () => void }) 
                         <div className="gl-piece-text">
                             <div className="gl-piece-main">
                             <div className="gl-piece-no">Piece {piece.num || piece.n}</div>
-                            <h3>{piece.name}</h3>
+                            <h3>{piece.name.replace(/-/g, '\u2011')}</h3>
                             <div className="gl-piece-sub">{piece.sub}</div>
+                            <p className="gl-piece-desc">Handmade in Cairo. One of one.</p>
+                            <p className="gl-piece-desc-ar" lang="ar" dir="rtl">معمول في القاهرة. قطعة واحدة بس.</p>
                             </div>
                             <div className="gl-piece-buy">
                             {(() => {
                                 const full = `${piece.meta}${piece.note ? ` · ${piece.note}` : ''}`;
                                 const m = full.match(/^(EGP\s*[\d,]+)\s*(?:·\s*)?(.*)$/);
-                                if (!m) return (<><Paragraph>{full}</Paragraph><div className="gl-order-wrap"><TextLink href="https://www.instagram.com/69_r7r7a/">Order now ↗</TextLink></div></>);
+                                if (!m) return (<><Paragraph>{full}</Paragraph><div className="gl-order-wrap"><TextLink href={orderHref(piece)}>Order now</TextLink></div></>);
                                 return (
                                     <div className="gl-buy">
                                         <div className="gl-buy-l">
                                             <div className="gl-price">{m[1]}</div>
-                                            <div className="gl-order-wrap"><TextLink href="https://www.instagram.com/69_r7r7a/">Order now ↗</TextLink></div>
                                         </div>
-                                        <div className="gl-buy-r">{m[2]}</div>
+                                        <div className="gl-order-wrap"><TextLink href={orderHref(piece)}>Order now</TextLink></div>
                                     </div>
                                 );
                             })()}
                             </div>
                             <div className="gl-piece-side">
-                            <Paragraph>Handmade in the رحرحة workshop in Cairo. One of one. Ships worldwide.</Paragraph>
                             <div className="gl-piece-tag">1 / 1 ♻</div>
-                            <div className="gl-piece-note">Prices in EGP. To order, DM @69_r7r7a on Instagram.</div>
+                            <div className="gl-piece-note">{CFG.order.note}</div>
                             </div>
                         </div>
                     </div>
@@ -1974,9 +2324,10 @@ function ProductView({ piece, onClose }: { piece: Piece; onClose: () => void }) 
 function Hero({ onEnter, onAbout }: { onEnter: () => void; onAbout: () => void }) {
     return (
         <div className="gl-hero">
-            <video className="gl-hero-logo" src={heroVideo} poster={heroPoster} autoPlay muted loop playsInline preload="auto" aria-label="The 69 رحرحة logo, spinning in nickel" onClick={onEnter} style={{ cursor: "pointer" }} />
-            <button type="button" className="gl-shopnow" onClick={onEnter}>shop now</button>
-            <button type="button" className="gl-aboutlink" onClick={onAbout}>about us</button>
+            <div className="gl-hero-center">
+                <video className="gl-hero-logo" src={heroVideo} poster={heroPoster} autoPlay muted loop playsInline preload="auto" aria-label="The 69 رحرحة logo, spinning in nickel — tap to enter the corridor" onClick={onEnter} style={{ cursor: "pointer" }} />
+                <button type="button" className="gl-shopnow" onClick={onEnter}>shop now</button>
+            </div>
         </div>
     );
 }
@@ -2038,6 +2389,7 @@ function Editor({ onPreview }: { onPreview: () => void }) {
             </div>
             {msg && <div className="gl-ed-msg">{msg}</div>}
             {code && <textarea className="gl-ed-code" readOnly value={code} onFocus={(e) => e.currentTarget.select()} />}
+            <div className="gl-ed-spacing"><b>الغرفة والكاميرا · Room & camera</b><div className="gl-ed-lv">{Object.keys(PRESETS).map((k) => (<button type="button" key={k} className={ROOMPRESET === k ? 'on' : ''} onClick={() => { applyPreset(k); save(); }}>{PRESETS[k].labelAr}</button>))}</div><small>ممر · صالة · عدسة · تعليق — the room, the lens and the hang height. The walk and the line work stay as they are.</small></div>
             <div className="gl-ed-spacing"><b>مسافات بين القطع · Spacing between pieces</b><div className="gl-ed-lv">{[650, 950, 1300, 1800, 2400].map((v, k) => { const cur = GAPS[0] ?? 1300; const on = [650, 950, 1300, 1800, 2400].reduce((b, x) => (Math.abs(x - cur) < Math.abs(b - cur) ? x : b), 650) === v; return <button type="button" key={v} className={on ? 'on' : ''} onClick={() => { GAPS.fill(v); save(); }}>{k + 1}</button>; })}</div><small>1 قريب · close &nbsp;···&nbsp; 5 بعيد · far</small></div>
             <div className="gl-ed-cats"><b>Room names · أسماء القاعات</b>{CATS.map((c, i) => (<div key={i} className="gl-ed-catrow"><input value={c.en} placeholder="English" onChange={(e) => { CATS[i].en = e.target.value; save(); }} /><input dir="rtl" value={c.ar} placeholder="بالعربي" onChange={(e) => { CATS[i].ar = e.target.value; save(); }} /></div>))}<button type="button" className="gl-ed-addcat" onClick={() => { CATS.push({ en: '', ar: '' }); save(); }}>+ Add category · زوّد قاعة</button></div>
             {PIECES.map((p, i) => {
