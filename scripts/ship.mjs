@@ -26,9 +26,24 @@ run('npm', ['run', 'build']);
 const bundle = execSync("ls dist/assets/*.js | head -1").toString().trim().split('/').pop();
 console.log('ship: bundle', bundle);
 
-if (!existsSync(WORK)) {
-    console.log('ship: cloning gh-pages worktree');
+// .gh-pages must be its own git clone. If it is not (a checked-in folder, a broken clone),
+// `git -C .gh-pages commit` silently resolves to the project repo and force-pushes the source
+// tree onto gh-pages, which took the live site down once. Always prove the git dir first.
+const gitDirOk = () => {
+    if (!existsSync(join(WORK, '.git'))) return false;
+    try {
+        const gd = execFileSync('git', ['-C', WORK, 'rev-parse', '--git-dir']).toString().trim();
+        return /(^|\.\/)gh-pages\/\.git$/.test(gd) || gd === '.git';
+    } catch { return false; }
+};
+if (!gitDirOk()) {
+    console.log('ship: cloning gh-pages worktree fresh');
+    rmSync(WORK, { recursive: true, force: true });
     run('git', ['clone', '--branch', 'gh-pages', '--single-branch', REPO, WORK]);
+}
+if (!gitDirOk()) {
+    console.error('ship: .gh-pages is not its own git repo - refusing to commit');
+    process.exit(3);
 }
 // empty the worktree but keep its .git: deleting the clone would make git fall back to the
 // project repo and commit the source tree onto gh-pages

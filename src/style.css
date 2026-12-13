@@ -578,7 +578,7 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-frame[data-near="1"].gl-right .gl-mat img.gl-front { filter: brightness(calc(1 - var(--dim, 0) * .7)) saturate(calc(1 - var(--dim, 0) * .35)) drop-shadow(-7px 2px 3px rgba(40,30,20,.28)) drop-shadow(-20px 5px 16px rgba(40,30,20,.16)); }
 /* bright even corridor; only the pieces dim with distance and light up as he reaches them */
 .gl-scene::after { content: none !important; }
-.gl-scene { background: radial-gradient(ellipse 90% 62% at 50% 64%, var(--lk-w1, #fff) 0%, color-mix(in srgb, var(--lk-w1, #fff) 88%, transparent) 38%, color-mix(in srgb, var(--lk-w1, #fff) 0%, transparent) 100%), color-mix(in srgb, var(--lk-w1, #fff) calc(var(--lit) * 40%), #c6c1b8) !important; }
+.gl-scene { background: radial-gradient(ellipse 90% 62% at 50% 64%, var(--lk-w1, #fff) 0%, color-mix(in srgb, var(--lk-w1, #fff) 88%, transparent) 38%, color-mix(in srgb, var(--lk-w1, #fff) 0%, transparent) 100%), var(--lk-w1, #fff) !important; }
 .gl-frame .gl-mat img.gl-front, .gl-frame[data-near="1"] .gl-mat img.gl-front, .gl-frame:not([data-near="1"]) .gl-mat img.gl-front { filter: brightness(calc(1 - var(--dim, 0) * .7)) saturate(calc(1 - var(--dim, 0) * .4)) !important; }
 .gl-frame[data-near="1"].gl-left .gl-mat img.gl-front { filter: brightness(calc(1 - var(--dim, 0) * .7)) saturate(calc(1 - var(--dim, 0) * .4)) drop-shadow(7px 2px 3px rgba(40,30,20,.22)) drop-shadow(20px 5px 16px rgba(40,30,20,.12)) !important; }
 .gl-frame[data-near="1"].gl-right .gl-mat img.gl-front { filter: brightness(calc(1 - var(--dim, 0) * .7)) saturate(calc(1 - var(--dim, 0) * .4)) drop-shadow(-7px 2px 3px rgba(40,30,20,.22)) drop-shadow(-20px 5px 16px rgba(40,30,20,.12)) !important; }
