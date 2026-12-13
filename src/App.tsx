@@ -2448,6 +2448,12 @@ function Room({ k, onBack, onPiece }: { k: number; onBack: () => void; onPiece: 
 }
 
 function ProductView({ piece, onClose }: { piece: Piece; onClose: () => void }) {
+    // Escape closes it, like the close control: a page with a way out should answer the keyboard too
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [onClose]);
     const photos = PHOTOS[piece.n] || [piece.img];
     const [idx, setIdx] = useState(0);
     const idxRef = useRef(0);
@@ -2617,7 +2623,7 @@ function ProductView({ piece, onClose }: { piece: Piece; onClose: () => void }) 
                                     ))}
                                 </div>
                             </div>
-                            <img className="gl-piece-logo" src={logoClear} alt="Back to the gallery" role="button" draggable={false} decoding="async" onClick={onClose} />
+                            <img className="gl-piece-logo" src={logoWhite} alt="Back to the gallery" role="button" draggable={false} decoding="async" onClick={onClose} />
                             {photos.length > 1 && (
                                 <div className="gl-count">
                                     <button type="button" onClick={() => go(-1)} aria-label="Previous photo" disabled={idx === 0}>‹</button>

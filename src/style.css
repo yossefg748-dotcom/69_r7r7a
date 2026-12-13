@@ -1570,6 +1570,16 @@ svg.gl-bend { opacity: .62 !important; }
 
 /* the mark in the corner has presence, not a speck: the brand reads at a glance */
 .gl-pv .gl-piece-img img.gl-piece-logo, .gl-pv img.gl-piece-logo { width: 54px !important; height: 54px !important; left: 2px !important; top: 2px !important; opacity: 1 !important; }
+/* Jo, on the piece page: at 54px the spinning chrome collapses into a grey smudge - it reads as a
+   thumbprint on white, not his logo. The corner carries the line mark the About page draws instead,
+   which is his drawing and stays crisp at this size; the spinning chrome stays on the intro, where it
+   is large enough to read. */
+.gl-pv .gl-piece-img img.gl-piece-logo, .gl-pv img.gl-piece-logo {
+  mix-blend-mode: normal !important;
+  filter: invert(1) !important;
+  animation: none !important;
+  object-fit: contain !important;
+}
 /* ORDER NOW is the strongest thing on the page: heaviest weight, blackest block, room around it */
 .gl-pv .gl-order-wrap a, .gl-pv .gl-order-wrap button { font-weight: 800 !important; font-size: 12px !important;
     letter-spacing: .2em !important; padding: 18px 30px !important; }
