@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage'], defaultViewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true } });
+const p = await b.newPage();
+await p.goto(process.env.URL + '?v=' + Date.now(), { waitUntil: 'networkidle2', timeout: 60000 });
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+await sleep(2600);
+const shop = await p.$('.gl-shopnow'); if (shop) await shop.click();
+await sleep(2500);
+const info = await p.evaluate(() => [...document.querySelectorAll('.gl-corner')].map((el) => { const r = el.getBoundingClientRect(); return { tag: el.tagName, cls: el.className, aria: el.getAttribute('aria-label'), text: (el.textContent || '').trim().slice(0, 16), w: Math.round(r.width), l: Math.round(r.left), display: getComputedStyle(el).display, vis: getComputedStyle(el).visibility }; }));
+console.log(JSON.stringify(info));
+await b.close();

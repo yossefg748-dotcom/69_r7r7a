@@ -1,0 +1,23 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage'], defaultViewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } });
+const p = await b.newPage();
+const reqs = []; const errs = [];
+p.on('pageerror', e => errs.push(String(e).slice(0,140)));
+p.on('requestfinished', async (r) => { const u = r.url(); if (/logo/i.test(u)) { try { const res = await r.response(); const h = res ? res.headers() : {}; reqs.push({ url: u.split('/').pop(), len: h['content-length'] || null }); } catch(e){} } });
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+await p.goto(process.env.URL, { waitUntil: 'networkidle2', timeout: 60000 });
+await sleep(2600);
+const shop = await p.$('.gl-shopnow'); if (shop) await shop.click();
+await sleep(3000);
+const wheel = async (dy) => { await p.evaluate((dy) => { const el = document.querySelector('.gl-scene') || window; el.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true })); }, dy); await sleep(300); };
+for (let i = 0; i < 7; i++) await wheel(900);
+await sleep(2000);
+const before = reqs.length;
+const near = await p.$('.gl-frame[data-near="1"]');
+let opened = false;
+if (near) { await near.click(); opened = true; }
+await sleep(3000);
+await p.screenshot({ path: '/downloads/logo_piece.png' });
+const after = reqs.slice(before);
+console.log(JSON.stringify({ opened, openedReqs: after, allLogoReqs: reqs, errs }));
+await b.close();

@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage'], defaultViewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } });
+const p = await b.newPage();
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+await p.goto(process.env.URL, { waitUntil: 'networkidle2', timeout: 60000 });
+await sleep(2500);
+await p.evaluate(() => { const a = [...document.querySelectorAll('a,button')].find(e => /about/i.test(e.textContent || '')); if (a) a.click(); });
+await sleep(2200);
+const openBefore = await p.evaluate(() => !!document.querySelector('.gl-about'));
+await p.keyboard.press('Escape');
+await sleep(1800);
+const openAfter = await p.evaluate(() => !!document.querySelector('.gl-about'));
+console.log(JSON.stringify({ openBefore, openAfter }));
+await b.close();

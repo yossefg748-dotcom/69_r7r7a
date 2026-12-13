@@ -1,0 +1,17 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage'], defaultViewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } });
+const p = await b.newPage();
+const reqs = [];
+p.on('response', async (r) => { try { const h = r.headers()['content-length']; const u = r.url(); if (/\.(webp|jpg|png|js|css)$/.test(u.split('?')[0])) reqs.push({ u: u.split('/').pop(), s: h ? +h : null, t: r.request().resourceType() }); } catch {} });
+await p.goto(process.env.URL, { waitUntil: 'networkidle2', timeout: 60000 });
+await new Promise(r => setTimeout(r, 2500));
+const shop = await p.$('.gl-shopnow'); if (shop) await shop.click();
+await new Promise(r => setTimeout(r, 4000));
+const imgs = reqs.filter(r => /webp|jpg|png/.test(r.u));
+const bySize = {};
+imgs.forEach(r => { const m = r.u.match(/-(\d+)\.webp$/); const k = m ? m[1] : 'full'; bySize[k] = (bySize[k] || 0) + 1; });
+const total = reqs.reduce((a, r) => a + (r.s || 0), 0);
+const imgTotal = imgs.reduce((a, r) => a + (r.s || 0), 0);
+console.log(JSON.stringify({ files: reqs.length, totalKB: Math.round(total/1024), imageFiles: imgs.length, imageKB: Math.round(imgTotal/1024), bySize, sample: imgs.slice(0,6).map(r => r.u) }));
+await p.screenshot({ path: '/downloads/live_far_end.png' });
+await b.close();

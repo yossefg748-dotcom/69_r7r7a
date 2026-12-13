@@ -1,0 +1,17 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage'], defaultViewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } });
+const p = await b.newPage();
+await p.goto(process.env.URL, { waitUntil: 'networkidle2', timeout: 60000 });
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+await sleep(2600);
+const shop = await p.$('.gl-shopnow'); if (shop) await shop.click();
+await sleep(3000);
+const wheel = async (dy) => { await p.evaluate((dy) => { const el = document.querySelector('.gl-scene') || window; el.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true })); }, dy); await sleep(300); };
+for (let i = 0; i < 70; i++) await wheel(900);
+await sleep(2500);
+await p.screenshot({ path: '/downloads/x1_gate_now.png' });
+const d1 = await p.evaluate(() => (document.querySelector('path.gl-corner')?.getAttribute('d') || '').slice(0, 120));
+await p.evaluate(() => { const c = document.querySelector('path.gl-corner'); if (c) c.style.display = 'none'; });
+await p.screenshot({ path: '/downloads/x2_gate_nocorner.png' });
+console.log(JSON.stringify({ d1 }));
+await b.close();

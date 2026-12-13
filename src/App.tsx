@@ -514,6 +514,19 @@ function buildCorridor(spacing?: string) {
             for (let k = 1; k <= lastI; k++) DEPTHS[k] = DEPTHS[k - 1] + raw[k] * norm;
         }
     }
+    // Jo: "عايز المسافات أبعد بين كل قطعة والتانية" and then "أكتر من كدا" - the works want
+    // clearly more wall between them than the taper alone can give. The taper cannot do it on
+    // its own because it keeps the hall's length: it takes its air back from the far end, which
+    // is exactly where the works bunch into a clump. So the whole row is scaled out from the
+    // first work by one number, gaps and doorway together. The hall gets longer, every gap
+    // grows by the same share, and the far end stops bunching.
+    {
+        const SPACE = CFG.corridor.spaceOut ?? 1.7;
+        const base = DEPTHS[0];
+        for (let k = 1; k < DEPTHS.length; k++) DEPTHS[k] = base + (DEPTHS[k] - base) * SPACE;
+        ARCHZ = base + (ARCHZ - base) * SPACE;
+        ARCHZ_STOP = ARCHZ - CFG.corridor.doorwayStopBack;
+    }
     // the door gets its own slot after the last work: clear passage between them, so the end
     // of the corridor reads as a door you walk to, never as a panel behind the last piece
     EXTRA = DEPTHS[DEPTHS.length - 1] - 7450 + CFG.corridor.doorClearancePx;
@@ -1546,6 +1559,12 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
         const next = STOPS.find((st) => st > cur + 140);
         if (next != null) targetRef.current = Math.max(0, Math.min(MAXCAM, next));
     };
+    // press and hold walks on instead of stopping at one work: the whole corridor is one press
+    // away, and a single tap still moves exactly one work as it always did
+    const holdRef = useRef<number | null>(null);
+    const stopHold = useCallback(() => {
+        if (holdRef.current != null) { window.clearInterval(holdRef.current); holdRef.current = null; }
+    }, []);
     const walk = useCallback((dir: number) => {
         startLoop();
         setHintOn(false);
@@ -1554,6 +1573,10 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
         const next = dir > 0 ? STOPS.find((st) => st > cur + 40) : [...STOPS].reverse().find((st) => st < cur - 40);
         if (next != null) targetRef.current = Math.max(0, Math.min(MAXCAM, next));
     }, []);
+    const startHold = useCallback((dir: number) => {
+        stopHold();
+        holdRef.current = window.setInterval(() => walk(dir), 170);
+    }, [walk, stopHold]);
 
     // the host page can scroll around this frame; fit the app to the part of the frame
     // that is actually on screen, so nothing ever needs scrolling to reach
@@ -1851,6 +1874,9 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             setDoorOpen(true);
             doorOpenedAt.current = performance.now();   // the line is readable before the tap counts
             if (TEASER_ON) setDoorTeaser(true);
+            // the tap that opened the gate is the tap that goes through it: one tap, not two.
+            // The line still shows while the gate swings, then the archive surfaces behind it.
+            doorTimers.current.push(window.setTimeout(() => { if (doorOpenRef.current) enterArchive(); }, 1100));
         }, 1900));
     };
     // step through: the door plane glides toward you and the archive surfaces behind it
@@ -2121,8 +2147,8 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 <button type="button" className="gl-corner gl-all-btn" onClick={() => setCatalog(true)} aria-label="All products">All</button>
                 <button type="button" className="gl-sound" onClick={toggleSound} aria-label={soundOn ? (muted ? 'Unmute ambient sound' : 'Mute ambient sound') : 'Tap for ambient sound'}>{soundOn ? (muted ? 'sound off' : 'sound on') : 'tap for sound'}</button>
                 <div className="gl-controls">
-                    <button type="button" className="gl-btn" onClick={() => walk(-1)}>‹ Back</button>
-                    <button type="button" className="gl-btn" onClick={() => walk(1)}>Walk in ›</button>
+                    <button type="button" className="gl-btn" onClick={() => walk(-1)} onPointerDown={() => startHold(-1)} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}>‹ Back</button>
+                    <button type="button" className="gl-btn" onClick={() => walk(1)} onPointerDown={() => startHold(1)} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}>Walk in ›</button>
                 </div>
             </div>
 

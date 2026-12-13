@@ -1,0 +1,16 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage'], defaultViewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true } });
+const p = await b.newPage();
+await p.setCacheEnabled(false);
+await p.goto(process.env.URL + '?v=' + Date.now(), { waitUntil: 'networkidle2', timeout: 60000 });
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+await sleep(2500);
+const shop = await p.$('.gl-shopnow'); if (shop) await shop.click();
+await sleep(3000);
+await p.evaluate(() => { const d = [...document.querySelectorAll('.gl-archdemo')].find(e => /bags/i.test(e.getAttribute('aria-label') || '')); if (d) d.click(); });
+await sleep(3000);
+await p.addStyleTag({ content: '.rm-item{visibility:hidden!important}' });
+await sleep(800);
+await p.screenshot({ path: '/downloads/room_chrome_only.png' });
+console.log('ok');
+await b.close();

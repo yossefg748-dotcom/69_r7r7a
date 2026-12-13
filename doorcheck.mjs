@@ -1,0 +1,22 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage'], defaultViewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } });
+const p = await b.newPage();
+await p.goto(process.env.URL, { waitUntil: 'networkidle2', timeout: 60000 });
+await new Promise(r => setTimeout(r, 2400));
+const shop = await p.$('.gl-shopnow'); if (shop) await shop.click();
+await new Promise(r => setTimeout(r, 2800));
+const wheel = async (dy) => { await p.evaluate((dy) => { const el = document.querySelector('.gl-scene') || window; el.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true })); }, dy); await new Promise(r => setTimeout(r, 600)); };
+for (let i = 0; i < 45; i++) await wheel(400);
+await new Promise(r => setTimeout(r, 800));
+const probe = () => p.evaluate(() => {
+  const vis = (t) => { const els = [...document.querySelectorAll('button, a, div, span')].filter(e => e.textContent && e.textContent.trim() === t); if (!els.length) return 'absent'; const e = els[0]; const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); return `${cs.visibility}/${cs.opacity}/${Math.round(r.width)}x${Math.round(r.height)}`; };
+  return { back: vis('‹ Back') , walk: vis('Walk in ›'), body: document.body.innerText.replace(/\s+/g,' ').slice(0,80) };
+});
+const before = await probe();
+await p.touchscreen.tap(195, 430);
+ await new Promise(r => setTimeout(r, 1500));
+await new Promise(r => setTimeout(r, 3500));
+const after = await probe();
+await p.screenshot({ path: '/downloads/door_after.png' });
+console.log(JSON.stringify({ before, after }));
+await b.close();
