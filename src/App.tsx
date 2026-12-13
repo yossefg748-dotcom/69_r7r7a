@@ -1172,13 +1172,15 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                           const a = arches[i]; if (!a) return;
                           const op = +(a.style.getPropertyValue('--open') || '0');
                           const r = a.getBoundingClientRect();
-                          const show = op > 0.55 && r.width > 0;
+                          const sd = +(a.dataset.s || 1);
+                          // the label belongs inside the opening, so it is only drawn when its
+                          // own box lands wholly on screen: a doorway cut by the frame edge used
+                          // to leave a slice of the label floating there like a stray bracket
+                          const lx = Math.round(r.left + r.width / 2 + sd * 6);
+                          const ly = Math.round(r.top + r.height * 0.52);
+                          const show = op > 0.55 && r.width > 0 && lx > 34 && lx < innerWidth - 34 && ly > 18 && ly < innerHeight - 18;
                           lab.style.opacity = show ? String(Math.min(1, (op - 0.55) * 2.4)) : '0';
-                          if (show) {
-                              const sd = +(a.dataset.s || 1);
-                              lab.style.left = `${Math.round(r.left + r.width / 2 + sd * 6)}px`;
-                              lab.style.top = `${Math.round(r.top + r.height * 0.52)}px`;
-                          }
+                          if (show) { lab.style.left = `${lx}px`; lab.style.top = `${ly}px`; }
                       });
                   }
               }
