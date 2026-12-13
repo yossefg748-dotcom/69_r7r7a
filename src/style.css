@@ -1959,3 +1959,12 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
     .gl-pv .gl-order-wrap { min-width: 0; }
     .gl-pv .gl-order-wrap a, .gl-pv .gl-order { white-space: nowrap; width: max-content; max-width: 100%; }
 }
+
+
+/* the room is a white room again, so its own name, its arrows and the way out are written in the
+   room's ink: they were left white for the sky that used to be behind them, and on the white wall
+   the name of the room and the way back to the corridor could not be read at all */
+.rm .rm-title, .rm .rm-title i, .rm .rm-back, .rm .rm-turn, .rm .rm-walk button,
+.rm .rm-door, .rm .rm-door span, .rm .rm-door i {
+    color: #16130f !important; text-shadow: none !important; }
+.rm .rm-hint, .rm .rm-empty { color: #6b655b !important; text-shadow: none !important; }
