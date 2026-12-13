@@ -252,6 +252,10 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-about-lead { font-size: 17px; line-height: 1.85; margin: 0 0 8px; }
 .gl-about-sec { margin: 38px 0 12px; padding-top: 12px; border-top: 1px solid var(--ds-hairline, rgba(22,19,17,.16)); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--ds-ink-2); direction: ltr; text-align: left; }
 .gl-about-p { font-size: 15px; line-height: 1.9; margin: 0 0 12px; }
+/* the address line reads in one direction: his Arabic keeps its own order inside an LTR run,
+   and a break can only fall between the phrases, never inside one */
+.gl-about-addr { unicode-bidi: isolate; }
+.gl-addr-seg { white-space: nowrap; }
 .gl-about-card { margin: 0 0 14px; }
 .gl-about-card > div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(22,19,17,.08); }
 .gl-about-card dt { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ds-ink-2); direction: ltr; text-align: left; padding-top: 3px; }
