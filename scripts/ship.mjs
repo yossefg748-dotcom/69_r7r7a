@@ -3,7 +3,8 @@
 // Credentials come from the environment (GIT_USER, GIT_TOKEN) or from a token file whose path is in
 // GH_TOKEN_FILE. Nothing is ever printed from them.
 import { execFileSync, execSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, cpSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, cpSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
 const REPO = 'https://github.com/yossefg748-dotcom/69_r7r7a.git';
 const PAGES = 'https://yossefg748-dotcom.github.io/69_r7r7a/';
@@ -29,8 +30,9 @@ if (!existsSync(WORK)) {
     console.log('ship: cloning gh-pages worktree');
     run('git', ['clone', '--branch', 'gh-pages', '--single-branch', REPO, WORK]);
 }
-rmSync(WORK, { recursive: true, force: true });
-mkdirSync(WORK, { recursive: true });
+// empty the worktree but keep its .git: deleting the clone would make git fall back to the
+// project repo and commit the source tree onto gh-pages
+for (const f of readdirSync(WORK)) if (f !== '.git') rmSync(join(WORK, f), { recursive: true, force: true });
 cpSync('dist', WORK, { recursive: true });
 
 const cred = `credential.helper=!f() { echo username=${user}; echo password=${token}; }; f`;

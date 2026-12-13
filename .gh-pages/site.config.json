@@ -6,12 +6,12 @@
     "eyeH": 1.6,
     "refFocal": 500,
     "refH": 844,
-    "pieceW": 0.6,
-    "pieceHang": 1.66,
+    "pieceW": 0.88,
+    "pieceHang": 1.5,
     "doorW": 0.92,
     "doorH": 2.1,
     "archW": 0.62,
-    "archH": 1.95,
+    "archH": 1.55,
     "stride": 0.72,
     "wallGap": 0.05
   },
@@ -19,7 +19,7 @@
     "passage": {
       "corridorW": 1.48,
       "refFocal": 500,
-      "pieceHang": 1.66,
+      "pieceHang": 1.5,
       "label": "Passage",
       "labelAr": "ممر"
     },
@@ -33,7 +33,7 @@
     "close": {
       "corridorW": 1.48,
       "refFocal": 660,
-      "pieceHang": 1.66,
+      "pieceHang": 1.5,
       "label": "Long lens",
       "labelAr": "عدسة طويلة"
     },
@@ -58,9 +58,11 @@
       "lengthFactor": 0.19,
       "opacity": 0.3
     },
-    "doorwayDepth": 2350,
+    "doorwayDepth": 4150,
     "doorwayClearancePx": 900,
-    "doorClearancePx": 1400
+    "doorClearancePx": 1400,
+    "doorwayStopBack": 1400,
+    "doorAirPx": 1800
   },
   "captions": {
     "align": "left",
@@ -82,7 +84,11 @@
     "suppressClickMs": 420
   },
   "sound": {
-    "autoplay": false
+    "autoplay": false,
+    "bed": false,
+    "steps": true,
+    "toggleSounds": true,
+    "note": "One step sound per footprint, locked to the walk. One short sound when sound is turned on, one when it is turned off. No bed, no music."
   },
   "doorway": {
     "depth": 2350,

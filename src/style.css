@@ -1599,3 +1599,210 @@ g.gl-steps.gl-steps-off { opacity: 0 !important; }
    that (an arch outline with the art hidden) lost the doorway shape entirely, so it is reverted
    here rather than shipped broken. Next pass: draw the opening as wall geometry, jambs and a
    head in the same line work, with the room's light inside it. */
+
+/* the doorway is an opening in the wall, drawn in the room's own line work: jambs, an arched head,
+   and the wall's light inside it. It brightens when he comes on it. */
+.gl-archdemo .gl-room-recess { border: 1.5px solid rgba(24,20,18,.5); border-bottom: 0;
+    border-radius: 999px 999px 0 0; background: linear-gradient(180deg, rgba(255,246,224,.75) 0%, rgba(255,250,240,.35) 60%, rgba(255,255,255,0) 100%); }
+.gl-archdemo.gl-arch-met .gl-room-recess { animation: archMoment 3.2s cubic-bezier(.2,.6,.3,1) 1 both; }
+
+/* the doorway label is part of the opening, not a caption on the screen: small, quiet, inside it */
+.gl-archgo { font-size: 10px !important; letter-spacing: .2em !important; opacity: .32 !important;
+    top: 62% !important; color: #2a2521 !important; text-shadow: none !important; }
+.gl-archdemo.near .gl-archgo { opacity: .42 !important; }
+
+/* the door fills the frame without its dark sill showing, and the label sits inside the opening */
+.gl-endwall .gl-door img.gl-door-draw { object-fit: cover !important; object-position: 50% 0% !important; }
+.gl-archgo { top: 40% !important; }
+
+/* a doorway only names itself when he is at it: from anywhere else the label is noise */
+.gl-archgo { opacity: 0 !important; transition: opacity .9s ease !important; }
+.gl-archdemo.near .gl-archgo { opacity: .4 !important; }
+
+/* the doorway prompt is small and soft, never a banner */
+.gl-doorask-enter { font-size: 10px !important; letter-spacing: .18em !important; opacity: .38 !important;
+    padding: 4px 6px !important; border: 0 !important; background: none !important; }
+/* the door leaf sits in its frame without the dark sill showing at the bottom */
+.gl-endwall .gl-door { overflow: hidden !important; }
+.gl-endwall .gl-door img.gl-door-draw { height: 112% !important; transform: translateY(-7%) !important; }
+
+/* the room has to read as a space with a measurable width, a floor, a ceiling and walls. The line
+   work comes up enough to describe them, while the mask keeps it off the works. */
+svg.gl-bend { opacity: .92 !important; }
+.gl-bend path.gl-corner { stroke: rgba(24,20,18,.52) !important; stroke-width: .95 !important; }
+.gl-bend path.gl-step { opacity: .5 !important; }
+/* the door leaf without its dark sill */
+.gl-endwall .gl-door img.gl-door-draw { height: 120% !important; transform: translateY(-11%) !important; }
+/* the leaf is drawn whole: the sill is white in the art, so nothing is cropped away to hide it */
+.gl-endwall .gl-door { overflow: visible !important; }
+.gl-endwall .gl-door img.gl-door-draw { height: 100% !important; transform: none !important; object-fit: contain !important; object-position: 50% 50% !important; }
+/* the doorway prompt: one small word, only while he is standing at that doorway */
+.gl-doorask { bottom: 104px !important; }
+.gl-doorask-enter { font-size: 15px !important; color: rgba(22,19,15,.42) !important; padding: 6px 12px !important; letter-spacing: .02em; }
+.gl-doorask-enter:hover, .gl-doorask-enter:focus-visible { color: rgba(22,19,15,.8) !important; }
+/* the perspective has to read: the room's converging lines carry the depth, so the mask
+   that used to wipe them out in the middle of the frame now only softens them there */
+svg.gl-bend { opacity: .95 !important;
+    -webkit-mask-image: radial-gradient(ellipse 76% 62% at 50% 50%, rgba(0,0,0,.5) 0%, rgba(0,0,0,.82) 58%, #000 92%) !important;
+    mask-image: radial-gradient(ellipse 76% 62% at 50% 50%, rgba(0,0,0,.5) 0%, rgba(0,0,0,.82) 58%, #000 92%) !important; }
+.gl-bend path.gl-corner { stroke: rgba(24,20,18,.74) !important; stroke-width: 1.1 !important; }
+.gl-bend path.gl-tline { stroke: rgba(24,20,18,.58) !important; stroke-width: 1 !important; }
+/* the caption sits on the bare wall: no plate, no veil. The line work itself opens around
+   the words, so the corridor's lines fade out where the text is and nothing is drawn behind it */
+svg.gl-bend {
+    -webkit-mask-image:
+        radial-gradient(ellipse 76% 62% at 50% 50%, rgba(0,0,0,.5) 0%, rgba(0,0,0,.82) 58%, #000 92%),
+        radial-gradient(ellipse 50% 50% at 50% 50%, #000 0%, #000 80%, rgba(0,0,0,0) 100%);
+    -webkit-mask-size: 100% 100%, var(--capw, 0px) var(--caph, 0px);
+    -webkit-mask-position: 0 0, var(--caphx, -9999px) var(--caphy, -9999px);
+    -webkit-mask-repeat: no-repeat, no-repeat;
+    -webkit-mask-composite: xor;
+    mask-image:
+        radial-gradient(ellipse 76% 62% at 50% 50%, rgba(0,0,0,.5) 0%, rgba(0,0,0,.82) 58%, #000 92%),
+        radial-gradient(ellipse 50% 50% at 50% 50%, #000 0%, #000 80%, rgba(0,0,0,0) 100%);
+    mask-size: 100% 100%, var(--capw, 0px) var(--caph, 0px);
+    mask-position: 0 0, var(--caphx, -9999px) var(--caphy, -9999px);
+    mask-repeat: no-repeat, no-repeat;
+    mask-composite: exclude;
+}
+/* the gate turns on its hinges like a real one: it is slow to start because it has weight,
+   it swings through, and it eases to a stop instead of arriving. No slide, no fade. */
+.gl-door { transform-origin: 0% 50% !important;
+    transition: transform 1.7s cubic-bezier(.58,.03,.14,1.015) !important; }
+.gl-door.half { transform: translate(-50%, -50%) perspective(560px) rotateY(22deg) !important;
+    transition: transform 1.9s cubic-bezier(.58,.03,.14,1.015) !important; }
+.gl-door.open { transform: translate(-50%, -50%) perspective(560px) rotateY(86deg) !important;
+    transition: transform 1.7s cubic-bezier(.58,.03,.14,1.015) !important; }
+/* the invitation sits inside the opening, on the far side of the gate: small, on the wall
+   he can already see through, and it is the only thing in the doorway until he steps in */
+.gl-doorteaser { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%);
+    width: min(78%, 260px); text-align: center; color: #16130f; cursor: pointer; pointer-events: auto;
+    animation: teaserIn .9s ease-out both; }
+.gl-doorteaser b { display: block; font: 700 15px/1.65 'Aref Ruqaa', 'Noto Naskh Arabic', serif; letter-spacing: 0; }
+.gl-doorteaser i { display: block; font: italic 400 10.5px/1.45 Georgia, 'Times New Roman', serif;
+    letter-spacing: .04em; opacity: .66; margin-top: 4px; }
+@keyframes teaserIn { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+/* the line inside the opening must be readable the moment the gate is open */
+.gl-doorteaser { opacity: 1 !important; animation: teaserIn .9s ease-out both; }
+@keyframes teaserIn { from { opacity: 1; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+/* the corridor caption is off until it can be placed deterministically: a caption printed
+   across a piece is worse than no caption. The product page keeps its own caption. */
+.gl-scene .gl-cap { display: none !important; }
+svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
+/* the invitation sits inside the opening, on the far side of the gate, and it is the only
+   thing written there: his line, his English, nothing else */
+.gl-endwall .gl-gatetext, .gl-gatetext { top: 50% !important; transform: translate(-50%, -50%) !important;
+    width: min(78%, 250px) !important; }
+.gl-endwall .gl-gatetext b, .gl-gatetext b { font-size: 19px !important; line-height: 1.5 !important; }
+.gl-endwall .gl-gatetext i, .gl-gatetext i { font-size: 10.5px !important; opacity: .7; }
+.gl-gatetext.half { opacity: 0 !important; pointer-events: none !important; }
+.gl-gatetext.on { cursor: pointer; }
+/* no bright patch in the passage: the corridor is plain white, with no white bloom on the
+   floor or the wall around the middle of the walk */
+.gl-scene { background: #fff !important; }
+.gl-frame[data-near="1"]::before { display: none !important; }
+.gl-frame::before { display: none !important; }
+/* the about us line belongs under the shop now button on the landing page, as it was */
+.gl-hero-center .gl-aboutlink { margin-top: 6px !important; }
+/* no white light on the works. Each piece casts a real shadow onto the wall behind it,
+   which is what holds it there, and the shadow clears as he comes up to the piece. */
+.gl-mat img.gl-front, .gl-frame[data-near="1"] img.gl-front, .gl-frame[data-near="1"] .gl-mat img.gl-front {
+    filter: drop-shadow(-7px 11px 11px rgba(26,21,16,.30)) !important; }
+/* at the stop the piece still sits on the wall: a tight, dark contact shadow holds the silhouette
+   off the white so the work never dissolves into it, and nothing white touches the piece at all */
+/* Jo: "عايز المنتج row" - his photo renders exactly as shot. No filter, no blend mode,
+   no tint, no opacity trick, no grading on the product layer itself: the image is raw.
+   The cast shadow and the hairline edge live on the wrapper around it, outside the image,
+   so nothing is applied to his file. */
+.gl-mat img.gl-front,
+.gl-frame[data-near="1"] .gl-mat img.gl-front,
+.gl-frame[data-near="1"].gl-left .gl-mat img.gl-front,
+.gl-frame[data-near="1"].gl-right .gl-mat img.gl-front,
+.gl-frame[data-dim="1"] .gl-mat img.gl-front,
+.gl-frame[data-gk] .gl-mat img.gl-front {
+    filter: none !important; -webkit-filter: none !important;
+    opacity: 1 !important; mix-blend-mode: normal !important; }
+/* Jo's reference (his own phone, 02:49): the pieces sat flat on the white with nothing
+   under them and nothing around them. That is the target, so the product layer carries
+   no filter at all now - no cast shadow, no edge, no glow, no grading, on the image or
+   on the wrapper around it. The photo is exactly as he shot it. */
+.gl-mat, .gl-mat img.gl-front,
+.gl-frame[data-near="1"] .gl-mat, .gl-frame[data-near="1"] .gl-mat img.gl-front,
+.gl-frame[data-near="1"].gl-left .gl-mat img.gl-front,
+.gl-frame[data-near="1"].gl-right .gl-mat img.gl-front,
+.gl-frame[data-dim="1"] .gl-mat img.gl-front,
+.gl-frame[data-gk] .gl-mat img.gl-front {
+    filter: none !important; -webkit-filter: none !important;
+    opacity: 1 !important; mix-blend-mode: normal !important; }
+
+/* ---- no lighting in the corridor -------------------------------------------------
+   Jo: "مش عايز اي اضائه" - nothing that brightens. The corridor's own light column, the
+   warm wash on the floor, the fan of sunlight at the gate and its bloom are all gone.
+   What is left is the plain white room, its drawn lines, and the darkening at the edges
+   that keeps the depth. Every remaining layer here only darkens. */
+.gl-beam, .gl-bloom, .gl-endwall .gl-doorvoid::after { display: none !important; }
+.gl-frame[data-near="1"]::before, .gl-frame::before { display: none !important; }
+
+/* the pieces are hung on the wall: they hold still while the camera moves, the way a hung
+   painting does. No tilt as he comes up to one, no per-piece motion of any kind. */
+.gl-frame[data-near="1"] .gl-mat,
+.gl-frame.gl-left[data-near="1"] .gl-mat,
+.gl-frame.gl-right[data-near="1"] .gl-mat,
+.gl-frame .gl-mat { transform: none !important; transition: none !important; animation: none !important; }
+
+/* the prints are filled, not drawn: the corridor's line style (fill:none, thin stroke) is for
+   the wireframe and must not touch them. The tread is the floor showing through the slots. */
+.gl-bend g.gl-print path.gl-print-sole { fill: #000 !important; stroke: none !important; }
+.gl-bend g.gl-print ellipse.gl-print-shadow { fill: #16130f !important; stroke: none !important; }
+
+/* the door's own label: inside the opening, on the door plane, legible. It only exists once the
+   gate has swung (the same --open the swing uses drives it), so it is never drawn as a ghost on
+   the floor or on a closed door. Nothing else names a door. */
+.gl-archlabel {
+    position: fixed; transform: translate(-50%, -50%); z-index: 26;
+    font-size: 13px; font-weight: 700; letter-spacing: 0; line-height: 1; color: #16130f;
+    background: rgba(255,255,255,.9); padding: 5px 10px; border-radius: 3px;
+    border: 1.5px solid rgba(22,19,15,.5); white-space: nowrap; pointer-events: none;
+    opacity: 0; transition: opacity .4s ease;
+}
+
+/* Jo: each piece lights up as he comes near it, not the hall. It cannot be a light - he killed
+   the glow, the bloom, the pool and the halo - so it is the reverse: the wall around the piece
+   sits in a soft shade while he is away from it, and that shade clears as he closes in, which is
+   what makes the piece read clearer. The photo itself is never touched: no filter, no overlay,
+   no tint. Nothing here is lighter than the wall; the only thing that moves is dark. */
+.gl-frame .gl-shade {
+    position: absolute; left: 50%; top: 50%; width: 186%; height: 152%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%; pointer-events: none; z-index: 0;
+    /* Jo: "الهاله دي عايزها ضلمه" - the halo stays but it is darkness, not light. It sits
+       directly behind the piece, centred on it, and it is neutral black, so every channel of
+       the wall drops together: no warmth, no amber, no tint. The falloff runs the whole way
+       to nothing at the rim, so there is no edge and it never spills onto the corridor or the
+       floor. It clears as he comes up to the piece and comes back when he backs away. */
+    background: radial-gradient(closest-side,
+        rgba(0,0,0, calc((1 - var(--ap, 0)) * .215)) 0%,
+        rgba(0,0,0, calc((1 - var(--ap, 0)) * .170)) 38%,
+        rgba(0,0,0, calc((1 - var(--ap, 0)) * .080)) 66%,
+        rgba(0,0,0, calc((1 - var(--ap, 0)) * .022)) 86%,
+        rgba(0,0,0, 0) 100%);}
+.gl-frame .gl-art { position: relative; z-index: 1; }
+.gl-frame .gl-plaque { position: relative; z-index: 2; }
+
+/* Jo: the shade must be neutral and must only darken. Two rules here. First the print's tread
+   is the same black as the sole, a shade lighter, so the foot reads as a foot and the print
+   stays black. Second: no warm or white light around a work. Every drop-shadow that used to
+   sit on the artwork (amber at 0.8, white at 0.3) is gone; the only filter left on a work is
+   the neutral brightness that carries the corridor's shade, and it can only darken. */
+.gl-bend g.gl-print path.gl-print-tread { fill: #3b332c !important; stroke: none !important; }
+.gl-frame .gl-mat img.gl-front,
+.gl-frame[data-near="1"] .gl-mat img.gl-front,
+.gl-frame[data-near="1"] img.gl-front { filter: brightness(calc(1 - var(--dim, 0) * .42)) !important; }
+
+/* Jo: "لا تكون في اضائه المنر نفسه" - there is no lighting in the corridor itself. This was the
+   last one: a warm cream glow (255,246,226 at half strength) painted on the middle of the frame,
+   which is the warm haze he and Main both saw sitting behind whichever work was nearest the
+   centre. It is not a shade and it is not part of the room, so it goes entirely. What is left in
+   the hall is the white, the drawn lines, and the dark: the shade behind each work and the
+   prints. */
+.gl-scene::after { content: none !important; }
