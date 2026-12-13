@@ -1302,21 +1302,29 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             framesRef.current.forEach((el, i) => {
                 const rel = DEPTHS[i] - c;
                 const st0 = statics[i] || (statics[i] = frameStatic(PIECES[i], i));
-                // the photo this piece draws, at the size its distance deserves: 64 at the far
-                // end, 128 through the middle, 256 up close, and 384 only where the piece is
-                // drawn past 300 device px, so a DPR-3 phone still gets a sharp file. Each
-                // threshold carries a dead band, so a piece resting on one cannot flip between
-                // two files. Nothing here touches the opened view, which keeps the full photo.
+                // The photo this piece draws: one image pixel per device pixel, at every
+                // distance, so each work reads as a photograph. It used to change file only
+                // when the piece became the nearest one, which left the other thirty-five on
+                // the 64-px thumbnail they start with: at 199 device px wide that is a 3x
+                // upscale, and that softness is what he called an ugly focus on the products.
+                // Each threshold carries a dead band, so a piece resting on one cannot flip
+                // between two files. Nothing here touches the opened view, which keeps the
+                // full photo.
                 { const im = cached<HTMLImageElement>(el, 'front', () => el.querySelector<HTMLImageElement>('img.gl-front'));
-                  if (im && im.dataset.key && im.dataset.fallback !== '1' && i === liveI) {
+                  if (im && im.dataset.key && im.dataset.fallback !== '1') {
                       const cur = +(im.dataset.q || 64);
-                      const g = G0;
-                      const sc = g.persp / (g.persp + Math.max(rel, 40));
-                      const devPx = st0.fw * sc * DPR;
-                      let want: number;
-                      if (rel > 2400) want = cur > 64 && rel < 2550 ? cur : 64;
-                      else if (rel > 900) want = cur === 64 && rel > 2250 ? 64 : (cur === 384 && rel < 1050 ? 384 : 128);
-                      else want = (cur === 384 ? devPx > 270 : devPx > 300) ? 384 : 256;
+                      const sc0 = G0.persp / (G0.persp + Math.max(rel, 40));
+                      const devPx = st0.fw * sc0 * DPR;
+                      // the smallest file that still covers the drawn size, in three steps
+                      // rather than four: a piece 2000 px away is a few dozen device pixels
+                      // and 64 is enough, everything he can actually read gets 256, and the
+                      // ones that fill a good part of the screen get 384. Three steps means
+                      // three files fetched per work over a walk instead of four.
+                      let want = devPx > 256 ? 384 : devPx > 96 ? 256 : 64;
+                      const upAt = want === 384 ? 256 : want === 256 ? 96 : 0;
+                      const dnAt = cur === 384 ? 256 : cur === 256 ? 96 : 0;
+                      if (want > cur && devPx < upAt * 1.06) want = cur;
+                      if (want < cur && devPx > dnAt * 0.94) want = cur;
                       if (want !== cur) { im.dataset.q = String(want); im.src = variantUrl(im.dataset.key, want) || im.dataset.full || ''; }
                   } }
                 // which cut-down photo this piece should be drawing: 64 for the far end, 128 in
@@ -1356,6 +1364,11 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 }
                 const nearNow = rel > -60 && rel < 760;
                 if ((el.dataset.near === '1') !== nearNow) el.dataset.near = nearNow ? '1' : '0';
+                // He walks, the corridor does not: the work he has come level with is the one
+                // that moves, and everything behind him and everything further down the hall
+                // stays still. liveI is the single nearest work inside his reach.
+                const liveNow = i === liveI;
+                if ((el.dataset.live === '1') !== liveNow) el.dataset.live = liveNow ? '1' : '0';
                 // the piece comes up to light as he gets to it: the shade the wall carries around
                 // it clears as he closes in, and comes back if he backs away. Nothing is drawn on
                 // the photo and nothing gets brighter than the wall - the wall simply stops being

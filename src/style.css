@@ -791,7 +791,10 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 /* One moving product layer; no independent idle sway or duplicate depth images. */
 .gl-pieces { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
 .gl-frame { transform-style: flat; }
-.gl-frame .gl-art { animation: none !important; will-change: auto !important; transform: none !important; }
+.gl-frame .gl-art { animation: none !important; will-change: auto !important; }
+/* Jo, on the corridor: "انا البتحرك" - the walk is the only motion. Every work stands still
+   except the single one he has come level with, which sways as it always did. */
+.gl-frame[data-live="1"] .gl-art { animation: glSway var(--sd, 6s) ease-in-out var(--dl, 0s) infinite alternate !important; will-change: transform !important; }
 .gl-frame .gl-mat img.gl-front { opacity: 1 !important; }
 .rm-wall, .rm-floor, .rm-ceil, .gl-door { will-change: auto; }
 .rm-world { will-change: transform; }
@@ -2188,3 +2191,8 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
     transform: translate(-50%, -50%);
     width: max(100%, 44px); height: max(100%, 44px);
 }
+
+/* Jo, on the corridor: "ميكونش في ضل ورا" - no shadow behind the work. The dark pool that sat
+   behind every photo, and the blur pass that softened its edge, are gone: the photograph sits
+   on the white wall on its own. */
+.gl-frame .gl-shade { display: none !important; }
