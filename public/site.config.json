@@ -1,7 +1,7 @@
 {
   "_comment": "Every setting settled for the gallery, in one place. The site reads this file; the settings/editor page opens from it. Values are real units (metres, px at a 844-px frame) unless the key says otherwise.",
   "room": {
-    "corridorW": 1.48,
+    "corridorW": 2.00,
     "ceilingH": 3.2,
     "eyeH": 1.6,
     "refFocal": 500,

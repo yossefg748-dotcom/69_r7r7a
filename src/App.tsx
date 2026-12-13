@@ -2011,7 +2011,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const frameStatic = (p: Piece, i: number) => {
         const { wallX, S } = corridorGeom();
         const side = p.side === 'left' ? -1 : 1;
-        const TILT = 58;                                  // face turned into the corridor, toward the walker
+        const TILT = 50;                                  // face turned into the corridor, toward the walker
         const fw = ROOM.pieceW * S;                        // a real work, 66 cm on its long side
         const xoff = wallX - ROOM.wallGap * S - (fw / 2) * Math.sin((TILT * Math.PI) / 180);
         const hang = (ROOM.eyeH - ROOM.pieceHang) * S;     // world px below the horizon: the work hangs low
