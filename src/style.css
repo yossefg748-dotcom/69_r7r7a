@@ -337,9 +337,6 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-frame .gl-slice { filter: brightness(calc(0.94 * (1 - var(--dim, 0) * 0.42))) !important; }
 
 .gl-bend path.gl-corner { stroke: rgba(24,20,18,.62); stroke-width: 1.05; }
-/* the corner lines stop at the far wall now, and the only thing left of them at the arrival stop
-   was a sliver in each top corner: keep them inside the frame. */
-.gl-bend path.gl-corner { clip-path: inset(26px); }
 .gl-bend path.gl-tline { stroke: rgba(24,20,18,.40); stroke-width: 0.95; }
 .gl-bend path.gl-floorfill { fill: url(#glFloorG); stroke: none; }
 

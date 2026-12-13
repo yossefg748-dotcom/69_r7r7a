@@ -1346,7 +1346,17 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     // near end in front of the eye: past that it only has to leave the frame.
                     const nearRel = Math.max(-(persp * (wallX / (iw / 2) - 1) + 140), -persp * 0.9);
                     const cp = cached(svg, 'corner', () => svg.querySelector('path.gl-corner'));
-                    cp?.setAttribute('d', [-1,1].map(sd => [false,true].map(fl => `M ${at(sd,fl,nearRel)} L ${at(sd,fl,relE)}`).join(' ')).join(' '));
+                    // the room has to read as a room at the arrival stop, and the far wall fills the
+                    // frame there, so the corridor's own corners project to the frame's corners and the
+                    // lines would have nowhere to go. End each one on the wall that carries the gate:
+                    // it leaves the frame on its own side, runs to the door plane's corner and stops
+                    // there, and because they meet the door plane and not the vanishing point, they
+                    // never cross each other.
+                    const scE = persp / (persp + relE);
+                    const hxE = (ROOM.doorW * S / 2) * scE * 1000 / iw;
+                    const hyE = (ROOM.doorH * S / 2) * scE * 1000 / ih;
+                    const atWall = (sd: number, fl: boolean) => `${(VP.x + sd * hxE).toFixed(2)} ${(VP.y + (fl ? hyE : -hyE)).toFixed(2)}`;
+                    cp?.setAttribute('d', [-1,1].map(sd => [false,true].map(fl => `M ${at(sd,fl,nearRel)} L ${atWall(sd,fl)}`).join(' ')).join(' '));
                     cached(svg, 'fill', () => svg.querySelector('path.gl-floorfill'))?.setAttribute('d', `M ${at(-1,true,nearRel)} L ${at(1,true,nearRel)} L ${at(1,true,relE)} L ${at(-1,true,relE)} Z`);
                     cached(svg, 'cfill', () => svg.querySelector('path.gl-ceilfill'))?.setAttribute('d', `M ${at(-1,false,nearRel)} L ${at(1,false,nearRel)} L ${at(1,false,relE)} L ${at(-1,false,relE)} Z`);
                     // ---- the run ---------------------------------------------------------
