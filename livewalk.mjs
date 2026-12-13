@@ -1,0 +1,18 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required'], defaultViewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } });
+const p = await b.newPage();
+await p.goto(process.env.URL, { waitUntil: 'networkidle2', timeout: 60000 });
+await new Promise(r => setTimeout(r, 2500));
+const shop = await p.$('.gl-shopnow');
+if (shop) await shop.click();
+await new Promise(r => setTimeout(r, 3000));
+await p.screenshot({ path: '/downloads/live_walk_rest.png' });
+const wheel = async (dy) => { await p.evaluate((dy) => { const el = document.querySelector('.gl-scene') || window; el.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true })); }, dy); await new Promise(r => setTimeout(r, 900)); };
+for (let i = 0; i < 4; i++) await wheel(140);
+await new Promise(r => setTimeout(r, 1500));
+await p.screenshot({ path: '/downloads/live_walk_scrolled.png' });
+for (let i = 0; i < 10; i++) await wheel(150);
+await new Promise(r => setTimeout(r, 8000));
+const st = await p.evaluate(() => ({ steps: window.__steps || 0, birds: window.__birds || 0 }));
+console.log(JSON.stringify(st));
+await b.close();

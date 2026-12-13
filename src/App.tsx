@@ -1329,7 +1329,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                             };
                             // no print is ever cut by the bottom of the frame: find the nearest
                             // distance whose heel still sits above the edge, and start there
-                            const scMax = ((1000 - 46) - VP.y) * ih / (1000 * floorOff);
+                            const scMax = ((1000 - 96) - VP.y) * ih / (1000 * floorOff);
                             const minD = scMax > 0.02 ? persp * (1 / scMax - 1) : 0;
                             // they start just ahead of him, not up by the first work: they are there
                             // to say "this way" from where he is standing
@@ -1352,7 +1352,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                                 // the stride breathes - no two steps the same length - and the line
                                 // wanders across the hall instead of running down a centre rule
                                 const wob = Math.sin(i * 2.31 + 0.7) * 0.10 + Math.sin(i * 0.63) * 0.05;
-                                const drift = Math.sin(i * 0.42 + 0.4) * 0.050 + (h1(i, 3) - 0.5) * 0.028;
+                                const drift = Math.sin(i * 0.55 + 0.35) * 0.085 + (h1(i, 3) - 0.5) * 0.030;
                                 const rel = Math.max(24, zNear - c + (i + wob * 0.5) * STEP);
                                 const xFoot = (side * 0.068 + drift) * S;
                                 const turn = side * 0.050 + (h1(i, 4) - 0.5) * 0.090;   // each step turned a little

@@ -6,10 +6,10 @@ const browser = await puppeteer.launch({
 });
 const page = await browser.newPage();
 page.on('console', m => { const t = m.text(); if (/error/i.test(t)) console.log('PAGE:', t.slice(0,160)); });
-await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle2' });
-await new Promise(r => setTimeout(r, 1200));
-const shop = await page.$('.gl-shopnow'); if (shop) { await shop.click(); }
-await new Promise(r => setTimeout(r, 2000));
+await page.goto(process.env.URL || 'http://127.0.0.1:4173/', { waitUntil: 'networkidle2' });
+await new Promise(r => setTimeout(r, 2600));
+const shop = await page.$('.gl-shopnow'); console.log('shopbtn', !!shop); if (shop) { await shop.click(); }
+await new Promise(r => setTimeout(r, 2600)); console.log('scene', !!(await page.$('.gl-scene')));
 for (let i = 0; i < 22; i++) {
   await page.evaluate(() => { const el = document.querySelector('.gl-scene') || window; el.dispatchEvent(new WheelEvent('wheel', { deltaY: 130, bubbles: true })); });
   await new Promise(r => setTimeout(r, 170));

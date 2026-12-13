@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage'], defaultViewport: { width: 390, height: 844, isMobile: true, hasTouch: true } });
+const p = await b.newPage();
+const errs = [];
+p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0,200)); });
+p.on('pageerror', e => errs.push('PAGEERROR ' + String(e).slice(0,300)));
+await p.goto(process.env.URL, { waitUntil: 'networkidle2', timeout: 60000 });
+await new Promise(r => setTimeout(r, 3500));
+const info = await p.evaluate(() => ({ text: document.body.innerText.slice(0,120), kids: document.querySelectorAll('*').length, scene: !!document.querySelector('.gl-scene'), shop: !!document.querySelector('.gl-shopnow') }));
+console.log(JSON.stringify({ errs, info }));
+await p.screenshot({ path: '/downloads/live_check.png' });
+await b.close();
