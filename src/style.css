@@ -1991,3 +1991,8 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
     .rm .rm-item b { max-width: 44vw; white-space: normal; }
     .rm .rm-item em { max-width: 44vw; white-space: normal; }
 }
+
+/* a caption is for a work you can see whole: when the work runs past the edge of the frame its
+   label goes with it, instead of being sliced mid-word by the screen edge */
+.rm .rm-item b, .rm .rm-item em { transition: opacity .3s ease; }
+.rm .rm-item[data-cut="1"] b, .rm .rm-item[data-cut="1"] em { opacity: 0 !important; }

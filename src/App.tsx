@@ -2386,8 +2386,31 @@ function Room({ k, onBack, onPiece }: { k: number; onBack: () => void; onPiece: 
         rmRaf.current = requestAnimationFrame(run);
     };
     useEffect(() => () => cancelAnimationFrame(rmRaf.current), []);
+    useEffect(() => { markCut(); const t = window.setTimeout(markCut, 60); const on = () => markCut(); window.addEventListener('resize', on); return () => { window.clearTimeout(t); window.removeEventListener('resize', on); }; }, []);
     const tf = () => `translateZ(310px) rotateY(${yaw.current}deg) translate3d(${-pos.current.x}px, 0, ${-pos.current.z}px)`;
-    const apply = (anim: boolean) => { const w = world.current; if (!w) return; w.style.transition = anim ? 'transform .7s cubic-bezier(.3,.1,.2,1)' : 'none'; w.style.transform = tf(); };
+    // A label belongs to a work you can see whole. When a work runs past the edge of the frame -
+    // which happens the moment the room is turned - its caption used to be sliced with it and read
+    // "ck of Cigarettes Bag". The caption is taken away instead, and comes back when the work does.
+    const markCut = () => {
+        const w = world.current; if (!w) return;
+        w.querySelectorAll<HTMLElement>('.rm-item').forEach((el) => {
+            const img = el.querySelector('img'); if (!img) return;
+            const r = img.getBoundingClientRect();
+            const whole = r.width > 1 && r.left >= -1 && r.right <= window.innerWidth + 1 && r.top >= -1 && r.bottom <= window.innerHeight + 1;
+            const cut = whole ? '0' : '1';
+            if (el.dataset.cut !== cut) el.dataset.cut = cut;
+        });
+    };
+    const cutTimer = useRef(0);
+    const apply = (anim: boolean) => {
+        const w = world.current; if (!w) return;
+        w.style.transition = anim ? 'transform .7s cubic-bezier(.3,.1,.2,1)' : 'none';
+        w.style.transform = tf();
+        // the room may still be travelling, so the labels are judged again when it has arrived
+        markCut();
+        window.clearTimeout(cutTimer.current);
+        if (anim) cutTimer.current = window.setTimeout(markCut, 760);
+    };
     const step = (d: number) => {
         const r = (yaw.current * Math.PI) / 180;
         const p = pos.current;
