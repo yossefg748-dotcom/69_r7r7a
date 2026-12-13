@@ -923,6 +923,8 @@ const AMB_LEVEL = 0;
 let stepFlip = false;
 let lastStepAt = 0;
 let lastPrintStep = -1;   // which stride of the walk the last print landed on
+let printsStart = 0;      // when the run began printing itself into the floor
+let printsSpent = false;  // the run has done its job this visit: never drawn again
 const stepT = { t: 0, spd: 0, acc: 0 };
 let heelBufs: AudioBuffer[] | null = null;
 let heelLoading = false;
@@ -1414,7 +1416,13 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         // the run is one and a half strides long and it has faded to nothing by
                         // the time he is past it, so once he is there is nothing left to draw:
                         // rebuilding seven prints a frame behind him was 56 attribute writes
-                        const runOn = prints.length > 0 && iw > 0 && ih > 0 && walkedNow < 1.45 * ROOM.stride * S;
+                        // one visit, one run: once the prints have faded out behind him they
+                        // are spent, and walking back to the entrance does not print them again
+                        // a fresh entry into the corridor is a fresh visit: the cue plays again
+                        if (printsSpent && walkedNow < 1) { printsSpent = false; printsStart = 0; prints.forEach((el) => { el.style.opacity = '0'; }); }
+                        if (!printsSpent && walkedNow > 1.45 * ROOM.stride * S) printsSpent = true;
+                        if (printsStart && walkedNow > 3 * ROOM.stride * S) printsStart = 0;
+                        const runOn = !printsSpent && prints.length > 0 && iw > 0 && ih > 0 && walkedNow < 1.45 * ROOM.stride * S;
                         // and with nothing left to draw the layer itself goes: a full-screen svg
                         // of invisible paths is still a surface the compositor redraws on every
                         // frame of the walk, which measured at half the frame on a slow renderer
@@ -1423,6 +1431,17 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                             if (stepSvg.style.display !== want) stepSvg.style.display = want;
                         }
                         if (runOn) {
+                            // the clock starts when the corridor opens: the run prints itself
+                            // into the floor in front of him, one foot then the other
+                            // one foot placed, then the other: each print is turned on 170 ms
+                            // after the one before it. It is a timer, not a frame of the render
+                            // loop, because that loop sleeps while the camera is still - and this
+                            // is the one moment in the corridor when nothing is moving yet.
+                            if (!printsStart) {
+                                printsStart = performance.now();
+                                prints.forEach((el, i) => { window.setTimeout(() => { el.style.opacity = '1'; }, i * 170); });
+                            }
+                            const since = (performance.now() - printsStart) / 1000;
                             const walked = walkedNow;
                             const STEP = ROOM.stride * S;                       // one stride, in world px
                             const TRAIL = prints.length * STEP;                 // the whole visible run
@@ -1478,6 +1497,8 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                                 // the trail thins out at its far end, so it ends in the floor and
                                 // not on a line
                                 const tail = 1 - smooth(Math.max(0, (i - 2.6) / 4.0));
+                                // placed one at a time, alternating: a foot lands, the next lands
+                                // after it, and the trail reads as someone who just walked in
                                 // light: a dusty impression, lighter still as it goes away
                                 const ink = gone * tail * (0.38 + 0.10 * (1 - i / prints.length));
                                 sole.setAttribute('opacity', ink.toFixed(3));

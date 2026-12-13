@@ -2138,3 +2138,8 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
    blur stays on the piece he is at and the other thirty-five carry the same gradient
    without a blur pass. Same shade, thirty-five fewer surfaces a frame. */
 .gl-frame:not([data-near="1"]) .gl-shade { filter: none; }
+
+/* the run is placed one foot at a time when the corridor opens: the loop sleeps while
+   the camera is still, so the stagger is a CSS animation on each print, 170 ms apart,
+   left, right, left. The ink of each print is written by the walk itself. */
+.gl-stepsvg g.gl-print { opacity: 0; transition: opacity .22s ease; }
