@@ -429,7 +429,11 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 
 /* while the door swings, everything except the door plane fades out (opacity only, composited) */
 .gl-scene .gl-frame, .gl-scene .gl-wallsurf, .gl-scene svg.gl-bend, .gl-scene .gl-swipehint, .gl-scene .gl-controls, .gl-scene .gl-corner, .gl-scene .gl-sound { transition: opacity .35s ease; }
-.gl-dooropening .gl-frame, .gl-dooropening .gl-wallsurf, .gl-dooropening svg.gl-bend, .gl-dooropening .gl-swipehint, .gl-dooropening .gl-controls, .gl-dooropening .gl-corner, .gl-dooropening .gl-sound { opacity: 0 !important; pointer-events: none; }
+.gl-dooropening .gl-frame, .gl-dooropening .gl-wallsurf, .gl-dooropening svg.gl-bend, .gl-dooropening .gl-swipehint { opacity: 0 !important; pointer-events: none; }
+/* the controls and the corner buttons stay: if the gate sequence ever leaves the room blank,
+   the visitor is never stranded on a white screen with nothing to press. Nothing else about
+   the opening changes - the room, the pieces and the wireframe still clear for the gate. */
+.gl-dooropening .gl-controls, .gl-dooropening .gl-corner, .gl-dooropening .gl-sound { opacity: 1 !important; }
 
 .gl-ed{max-width:560px;margin:0 auto;padding:16px 14px 80px;background:#fff;color:#111;font:15px/1.4 system-ui,sans-serif;min-height:100vh}
 .gl-ed-top b{display:block;font-size:20px}.gl-ed-top span{display:block;color:#666;font-size:13px;margin:4px 0 12px}
