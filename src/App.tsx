@@ -1458,7 +1458,14 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                                         g.style.opacity = String(land * (1 - away));
                                     });
                                     if (t < 3.9) requestAnimationFrame(tick);
-                                    else { printsSpent = true; }
+                                    else {
+                                        printsSpent = true;
+                                        // and the layer goes with it: the scene's loop sleeps while
+                                        // the camera is still, so it would never reach the display:none
+                                        // and an invisible full-screen svg would keep compositing
+                                        const svgEl = document.querySelector<SVGElement>('svg.gl-stepsvg');
+                                        if (svgEl) svgEl.style.display = 'none';
+                                    }
                                 };
                                 requestAnimationFrame(tick);
                             }
