@@ -1172,8 +1172,19 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const addToCart = (p: Piece) => { if (!cart.includes(p.n)) putCart([...cart, p.n]); };
     const removeFromCart = (n: string) => putCart(cart.filter((x) => x !== n));
     const [allLeaving, setAllLeaving] = useState(false);
+    // one way out of the grid, so the back control, the keyboard and the swipe all leave the same
+    // way, through the 340ms exit the animation actually runs
+    const closeAll = useCallback(() => { setAllLeaving(true); window.setTimeout(() => { setAllLeaving(false); setCatalog(false); }, 340); }, []);
     // the swipe hook must be called on every render, never inside the grid's conditional JSX
-    const swipeAll = useSwipeBack(() => { setAllLeaving(true); window.setTimeout(() => { setAllLeaving(false); setCatalog(false); }, 240); });
+    const swipeAll = useSwipeBack(closeAll);
+    // Escape closes the grid the way the back control does: it is a page with a way out, and a laptop
+    // has a keyboard. It stays quiet while a piece is open over the grid, so one Escape closes one page.
+    useEffect(() => {
+        if (!catalog || open) return;
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); closeAll(); } };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [catalog, open, closeAll]);
     const [catPage, setCatPage] = useState(0);
     const [doorOpen, setDoorOpen] = useState(false);
     const doorOpenRef = useRef(false);
@@ -2613,7 +2624,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             {catalog && (
                 <div className={`gl-all${allLeaving ? ' leaving' : ''}`} role="dialog" aria-modal="true" aria-label="All pieces" {...swipeAll}>
                     <div className="gl-all-bar">
-                        <button type="button" className="gl-all-back" onClick={() => { setAllLeaving(true); window.setTimeout(() => { setAllLeaving(false); setCatalog(false); }, 340); }}>‹ gallery</button>
+                        <button type="button" className="gl-all-back" onClick={closeAll}>‹ gallery</button>
                         <div className="gl-all-title">All <span>{PIECES.length + 1} products</span></div>
                     </div>
                     <div className="gl-all-grid">
