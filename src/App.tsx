@@ -974,7 +974,7 @@ const STEP_S = 0.46;
 // sole settling a moment after it. Each is a resonant ring rather than a recorded click, so it
 // can be tuned and it costs nothing to ship. Three takes of one shoe, picked at random.
 // where the last frame left the camera, so the walk knows how fast he is going
-const walkSteps = { prev: NaN, v: 0, at: 0 };
+const walkSteps = { prev: NaN, v: 0, at: 0, t: 0 };
 // ---- the walk: the recording itself, running forward with him and holding when he stops ----
 // Not single hits fired one by one: one real continuous walk, played as it was recorded. Its
 // speed follows his movement and it freezes where it is the moment he stops, so the feet and the
@@ -1021,17 +1021,20 @@ const ensureWalk = (ctx: AudioContext) => {
 };
 // one frame of movement, in world px: any movement is a walk at her own pace, no movement is a
 // standstill. Speed never becomes tempo.
-const driveWalk = (moved: number) => {
+const driveWalk = (speed: number) => {
     const rig = audioRig;
     if (!rig || audioMuted || rig.ctx.state !== 'running' || !CFG.sound.steps) return;
     ensureWalk(rig.ctx);
     if (!walkSrc || !walkGain) return;
-    if (moved > 0.5) lastMoveAt = performance.now();
+    if (speed > 0.02) lastMoveAt = performance.now();
     // A gentle scroll is her own pace, about 1x. A hard flick takes her up into a run, about 2.6x,
     // because that is what he is doing in the corridor. It follows him smoothly both ways, and
     // stopping takes her to a standstill.
-    const target = moved > 0.5 ? Math.max(1, Math.min(2.6, 1 + (moved - 26) * 0.00584)) : 0;
-    walkRate = walkRate * 0.7 + target * 0.3;
+    const target = speed > 0.02 ? Math.max(1, Math.min(2.6, 1 + speed * 2.2)) : 0;
+    // attack faster than it lets go: a flick of the thumb is over in a tenth of a second, and
+    // the run has to be there before it ends, while a stop still settles rather than cuts
+    walkRate = walkRate + (target - walkRate) * (target > walkRate ? 0.55 : 0.3);
+    { const dbg = (window as any).__drive || ((window as any).__drive = []); if (dbg.length < 200) dbg.push({ v: Math.round(speed * 1000) / 1000, t: Math.round(target * 100) / 100, r: Math.round(walkRate * 100) / 100 }); }
     const now = rig.ctx.currentTime;
     try {
         walkSrc.playbackRate.setTargetAtTime(Math.max(0.0001, walkRate), now, 0.08);
@@ -1183,7 +1186,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
 
     useEffect(() => {
         const unlock = () => { ensureAudio(); };
-        startLoop();
+    startLoop();
         document.addEventListener('pointerdown', unlock);
         document.addEventListener('touchend', unlock);
         document.addEventListener('click', unlock);
@@ -1199,7 +1202,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const framesRef = useRef<HTMLElement[] | null>(null);
     // where each work hangs, worked out once per viewport instead of once per work per frame
     const staticsRef = useRef<{ side: number; rot: number; fw: number; fh: number; x: number; hang: number; rel: number; tf: string }[]>([]);
-    const nearRef = useRef<{ i: number; tf: string }>({ i: -1, tf: '' });
+    const nearRef = useRef<{ i: number; tf: string; at: number }>({ i: -1, tf: '', at: 0 });
     const syncRef = useRef(0);
     const easeRef = useRef<(k: number, steps?: number) => void>(() => {});
     const goalSRef = useRef(STOP0 ?? ENTRY);
@@ -1308,7 +1311,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 // how tall each work actually is, read once per viewport after the writes above
                 // (one layout pass, never in the frame loop): the fit needs the real height
                 framesRef.current.forEach((el, i) => { if (statics[i]) statics[i].fh = el.offsetHeight || statics[i].fh; });
-                nearRef.current.i = -1; nearRef.current.tf = '';
+                nearRef.current.tf = '';
                 void gw;
             }
             { // the one work he has come level with is brought inside the frame: it turns to face
@@ -1318,6 +1321,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
               const sts = staticsRef.current;
               const fr = framesRef.current;
               if (sts.length && fr && fr.length === sts.length) {
+                const now = performance.now();
                 let ni = -1, nr = Infinity;
                 for (let i = 0; i < sts.length; i++) {
                   const r = DEPTHS[i] - c;
@@ -1326,13 +1330,22 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 const ns = nearRef.current;
                 if (ni !== ns.i) {
                   if (ns.i >= 0 && ns.i < sts.length && fr[ns.i]) fr[ns.i].style.transform = sts[ns.i].tf;
-                  ns.i = ni; ns.tf = '';
+                  ns.i = ni; ns.tf = ''; ns.at = now;
                 }
                 if (ni >= 0) {
                   const st = sts[ni];
-                  const persp = corridorGeom().persp;
                   const rel = Math.max(nr, 1);
-                  const f = Math.max(0, Math.min(1, (760 - rel) / 760));
+                  // the placement follows the walk, not the run: while he is running the whole
+                  // wall holds still and no work is picked out, and the moment he slows to look
+                  // the one he is beside comes in and faces him. walkRate is the speed the feet
+                  // are already following, so this reads the same thing he hears.
+                  const calm = Math.max(0, Math.min(1, (2.35 - walkRate) / 0.5));
+                  const f = Math.max(0, Math.min(1, (760 - rel) / 640)) * calm;
+                  if (f < 0.002) {
+                    // nothing to place: the wall keeps every work exactly where it hangs
+                    if (ns.tf !== '') { ns.tf = ''; fr[ni].style.transform = st.tf; }
+                  } else {
+                  const persp = corridorGeom().persp;
                   const yaw = st.rot * (1 - 0.9 * f);
                   const rad = (yaw * Math.PI) / 180;
                   const cw = Math.abs(Math.cos(rad)), sw = Math.sin(rad);
@@ -1368,6 +1381,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                   const xEff = xPull + (shift * (persp + rel)) / persp;
                   const tf = `translate(-50%, -50%) translate3d(${xEff.toFixed(1)}px, ${st.hang.toFixed(1)}px, ${-st.rel}px) rotateY(${yaw.toFixed(1)}deg) scale(${kk.toFixed(3)})`;
                   if (tf !== ns.tf) { ns.tf = tf; fr[ni].style.transform = tf; }
+                  }
                 }
               }
             }
@@ -1432,10 +1446,19 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             // hall far faster than a person walks, so speed quickens the feet a little and then
             // stops mattering, instead of turning the walk into a run.
             { const nowMs = performance.now();
-              if (!Number.isFinite(walkSteps.prev)) walkSteps.prev = c;
-              const moved = Math.abs(c - walkSteps.prev);
-              walkSteps.prev = c;
-              walkSteps.v = walkSteps.v * 0.82 + moved * 0.18;
+              if (!Number.isFinite(walkSteps.prev)) { walkSteps.prev = c; walkSteps.t = nowMs; }
+              const dC = Math.abs(c - walkSteps.prev);
+              const dT = Math.max(4, nowMs - walkSteps.t);
+              walkSteps.prev = c; walkSteps.t = nowMs;
+              // speed, not distance per frame: a phone that draws at 120 Hz takes half the step
+              // per frame of one at 60 for the same flick of the thumb, so anything keyed to the
+              // per-frame distance reads a fast swipe as a stroll. World px per millisecond is
+              // the same number on every screen, and it is the number the walk should follow.
+              const speed = dC / dT;
+              // up fast, down gently: a flick has to be in the run band inside the first tenth of
+              // a second, and letting go should settle rather than cut
+              const tau = speed > walkSteps.v ? 70 : 150;
+              walkSteps.v += (speed - walkSteps.v) * (1 - Math.exp(-dT / tau));
               if (nowMs - walkSteps.at >= 33) { walkSteps.at = nowMs; driveWalk(walkSteps.v); } }
             const DPR = window.devicePixelRatio || 2;
             const statics = staticsRef.current;
