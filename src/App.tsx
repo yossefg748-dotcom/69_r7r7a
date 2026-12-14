@@ -1198,7 +1198,8 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const loopOnRef = useRef(false);
     const framesRef = useRef<HTMLElement[] | null>(null);
     // where each work hangs, worked out once per viewport instead of once per work per frame
-    const staticsRef = useRef<{ side: number; rot: number; fw: number; x: number; hang: number; rel: number }[]>([]);
+    const staticsRef = useRef<{ side: number; rot: number; fw: number; fh: number; x: number; hang: number; rel: number; tf: string }[]>([]);
+    const nearRef = useRef<{ i: number; tf: string }>({ i: -1, tf: '' });
     const syncRef = useRef(0);
     const easeRef = useRef<(k: number, steps?: number) => void>(() => {});
     const goalSRef = useRef(STOP0 ?? ENTRY);
@@ -1283,7 +1284,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             if (!framesRef.current) framesRef.current = Array.from(scene.querySelectorAll<HTMLElement>('.gl-frame'));
             // one static pass per viewport: the lens, the wall planes, the door and the
             // hanging positions. Nothing here runs again until the frame size changes.
-            if (gDirty && framesRef.current.length) {
+            if ((gDirty || !staticsRef.current.length) && framesRef.current.length) {
                 gDirty = false;
                 const { persp: gp, wallX: gw, floorOff: gf, ceilOff: gc } = corridorGeom();
                 (scene as HTMLElement).style.perspective = `${gp.toFixed(1)}px`;
@@ -1294,12 +1295,81 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 if (ew) { ew.style.setProperty('--gl-doorw', `${(ROOM.doorW * corridorGeom().S * gateFit()).toFixed(1)}px`); ew.style.setProperty('--gl-doorh', `${(ROOM.doorH * corridorGeom().S * gateFit()).toFixed(1)}px`); }
                 const statics = staticsRef.current;
                 statics.length = 0;
+                // Every work is written exactly once here, at the position it has always had.
+                // The single work he comes level with is placed by the loop below; every other
+                // work is never written again, so nothing else on the walls can move at all.
                 framesRef.current.forEach((el, i) => {
-                    const st = statics[i] = frameStatic(PIECES[i], i);
+                    const st = frameStatic(PIECES[i], i);
+                    const tf = `translate(-50%, -50%) translate3d(${st.x.toFixed(1)}px, ${st.hang.toFixed(1)}px, ${-st.rel}px) rotateY(${st.rot}deg)`;
+                    statics[i] = { ...st, fh: st.fw * 1.25, tf };
                     el.style.width = `${st.fw.toFixed(1)}px`;
-                    el.style.transform = `translate(-50%, -50%) translate3d(${st.x.toFixed(1)}px, ${st.hang.toFixed(1)}px, ${-st.rel}px) rotateY(${st.rot}deg)`;
+                    el.style.transform = tf;
                 });
+                // how tall each work actually is, read once per viewport after the writes above
+                // (one layout pass, never in the frame loop): the fit needs the real height
+                framesRef.current.forEach((el, i) => { if (statics[i]) statics[i].fh = el.offsetHeight || statics[i].fh; });
+                nearRef.current.i = -1; nearRef.current.tf = '';
                 void gw;
+            }
+            { // the one work he has come level with is brought inside the frame: it turns to face
+              // him, comes in from its wall and is scaled to fit with air around it. Only that
+              // single work is ever written here, and only arithmetic on numbers already held -
+              // no layout is read, so the frame costs the same as it did before.
+              const sts = staticsRef.current;
+              const fr = framesRef.current;
+              if (sts.length && fr && fr.length === sts.length) {
+                let ni = -1, nr = Infinity;
+                for (let i = 0; i < sts.length; i++) {
+                  const r = DEPTHS[i] - c;
+                  if (r > -60 && r < 760 && r < nr) { nr = r; ni = i; }
+                }
+                const ns = nearRef.current;
+                if (ni !== ns.i) {
+                  if (ns.i >= 0 && ns.i < sts.length && fr[ns.i]) fr[ns.i].style.transform = sts[ns.i].tf;
+                  ns.i = ni; ns.tf = '';
+                }
+                if (ni >= 0) {
+                  const st = sts[ni];
+                  const persp = corridorGeom().persp;
+                  const rel = Math.max(nr, 1);
+                  const f = Math.max(0, Math.min(1, (760 - rel) / 760));
+                  const yaw = st.rot * (1 - 0.9 * f);
+                  const rad = (yaw * Math.PI) / 180;
+                  const cw = Math.abs(Math.cos(rad)), sw = Math.sin(rad);
+                  const hw = st.fw / 2;
+                  const iw = innerWidth;
+                  const margin = iw < 640 ? 14 : 44;
+                  // the projected width is measured a little wide on purpose: the drawn work then
+                  // always lands inside the frame with air, never a hair over the edge
+                  const CAL = 1.1;
+                  const xPull = st.x * (1 - 0.75 * f);
+                  const span = (kk: number): [number, number] => {
+                    const dx = hw * kk * cw * CAL, dz = -hw * kk * sw;
+                    const dA = Math.max(40, rel - dz);
+                    const dB = Math.max(40, rel + dz);
+                    const a = iw / 2 + ((xPull + dx) * persp) / (persp + dA);
+                    const b = iw / 2 + ((xPull - dx) * persp) / (persp + dB);
+                    return [Math.min(a, b), Math.max(a, b)];
+                  };
+                  const [l1, r1] = span(1);
+                  // the same fit vertically: the work hangs a little below the eye line, so the
+                  // room above and below its centre are counted separately
+                  const ih = innerHeight;
+                  const vm = iw < 640 ? 8 : 24;
+                  const sc = persp / (persp + rel);
+                  const cy = ih / 2 + st.hang * sc;
+                  const halfH = (((st.fh || st.fw * 1.3) / 2) * persp) / (persp + Math.max(40, rel - hw * Math.abs(sw)));
+                  const kV = Math.min(1, Math.max(40, Math.min(cy - vm, ih - vm - cy)) / Math.max(halfH, 1));
+                  const kk = Math.max(0.3, Math.min(1, kV, (iw - margin * 2) / Math.max(r1 - l1, 1)));
+                  const [l2, r2] = span(kk);
+                  let shift = 0;
+                  if (l2 < margin) shift = margin - l2;
+                  else if (r2 > iw - margin) shift = iw - margin - r2;
+                  const xEff = xPull + (shift * (persp + rel)) / persp;
+                  const tf = `translate(-50%, -50%) translate3d(${xEff.toFixed(1)}px, ${st.hang.toFixed(1)}px, ${-st.rel}px) rotateY(${yaw.toFixed(1)}deg) scale(${kk.toFixed(3)})`;
+                  if (tf !== ns.tf) { ns.tf = tf; fr[ni].style.transform = tf; }
+                }
+              }
             }
             { // a doorway is a moment of discovery: walking up to one, the passage breathes a warm
               // light through it and a door creaks once. It happens once per visit, costs one CSS
