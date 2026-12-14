@@ -2053,7 +2053,12 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             if (at?.closest?.('.gl-gatetext')) {
                 suppressClick.current = true;
                 window.setTimeout(() => { suppressClick.current = false; }, 400);
-                if (doorOpenRef.current && performance.now() - doorOpenedAt.current > 900) enterArchive();
+                // the invitation is the door's own handle: pressing the words opens the gate the
+                // first time and takes him through it the second, exactly like pressing the gate.
+                // Swallowing the tap when the gate was still shut left the words dead and the
+                // archive unreachable from the corridor.
+                if (doorOpenRef.current) { if (performance.now() - doorOpenedAt.current > 900) enterArchive(); }
+                else openDoor();
                 return;
             }
         }
