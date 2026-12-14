@@ -349,7 +349,8 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
   filter: brightness(0) blur(10px); opacity: .22; transform: translate3d(7px, 13px, -48px) scale(1.015); }
 .gl-mat img.gl-front { position: relative; }
 
-.gl-art { transform-origin: 50% 0%; animation: glSway var(--sd, 6s) ease-in-out var(--dl, 0s) infinite alternate; will-change: transform; backface-visibility: hidden; }
+.gl-art { transform-origin: 50% 0%; animation: none; will-change: transform; backface-visibility: hidden;
+  transform: translate3d(0, 0, var(--out, 0px)); transition: transform 260ms ease-out; }
 @keyframes glSway {
   0%   { transform: rotateY(calc(var(--amp,1) * -2.2deg)) rotateZ(calc(var(--amp,1) * -.5deg)) skewY(calc(var(--amp,1) * -.7deg)) translateZ(0); }
   50%  { transform: rotateY(calc(var(--amp,1) * .6deg)) rotateZ(calc(var(--amp,1) * .15deg)) skewY(calc(var(--amp,1) * .2deg)) translateZ(2px); }
@@ -796,9 +797,10 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-pieces { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
 .gl-frame { transform-style: flat; }
 .gl-frame .gl-art { animation: none !important; will-change: auto !important; }
-/* Jo, on the corridor: "انا البتحرك" - the walk is the only motion. Every work stands still
-   except the single one he has come level with, which sways as it always did. */
-.gl-frame[data-live="1"] .gl-art { animation: glSway var(--sd, 6s) ease-in-out var(--dl, 0s) infinite alternate !important; will-change: transform !important; }
+/* Jo, on the corridor: "و المنتجات متتحركش من مكنها علي الحيطه" - nothing displaces a work.
+   Each one hangs exactly where it hangs: no sway, no drift, no scale, no rotation, the one he has
+   come level with included. Only light changes, and only on that one. */
+.gl-frame[data-live="1"] .gl-art { animation: none !important; will-change: auto; }
 .gl-frame .gl-mat img.gl-front { opacity: 1 !important; }
 .rm-wall, .rm-floor, .rm-ceil, .gl-door { will-change: auto; }
 .rm-world { will-change: transform; }
@@ -2263,3 +2265,52 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 .gl-press-go { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 13px; color: rgba(22,19,17,.55); }
 .gl-press-row:hover .gl-press-title { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 420px) { .gl-arch-statement p { font-size: 17px; line-height: 1.9; } .gl-press-title { font-size: 15.5px; } }
+
+/* ---- the piece page ---- */
+/* Jo, on the piece page: the work should dominate, and everything written belongs in one block low
+   down the screen. The two actions are words only - no filled rectangles - stacked evenly with a
+   clear gap, the same width and the same edges as the price above them. */
+.gl-pv .gl-dialog { display: flex !important; flex-direction: column !important; height: 100% !important; max-height: none !important; }
+.gl-pv .gl-piece { display: flex !important; flex-direction: column !important; height: 100% !important; min-height: 0 !important; }
+.gl-pv .gl-piece-img { flex: 1 1 auto !important; min-height: 0 !important; }
+.gl-pv .gl-piece-text { margin-top: auto !important; flex: 0 0 auto !important; display: block !important;
+  padding: 12px 20px 20px !important; }
+.gl-pv .gl-piece-main { display: block !important; }
+.gl-pv .gl-piece-buy { margin-top: 10px !important; }
+.gl-pv .gl-buy { display: block !important; }
+.gl-pv .gl-buy > .gl-order-wrap {
+  display: flex !important; flex-direction: column !important; align-items: stretch !important;
+  gap: 16px !important; width: 100% !important; margin: 0 !important; padding: 14px 0 0 !important;
+}
+/* words, not blocks */
+.gl-pv .gl-order-wrap > a, .gl-pv .gl-order-wrap > button {
+  display: block !important; width: 100% !important; box-sizing: border-box !important;
+  margin: 0 !important; float: none !important; text-align: left !important;
+  padding: 0 0 10px !important; line-height: 1.1 !important;
+  background: none !important; color: #16130f !important; border: 0 !important;
+  border-bottom: 1px solid rgba(22, 19, 15, .22) !important;
+  box-shadow: none !important; font-size: 12px !important; font-weight: 800 !important;
+  letter-spacing: .2em !important; text-transform: uppercase !important;
+}
+.gl-pv .gl-order-wrap > a:last-child, .gl-pv .gl-order-wrap > button:last-child { border-bottom: 0 !important; }
+@media (min-width: 900px) {
+  .gl-pv .gl-piece-text { padding: 16px 32px 26px !important; }
+}
+
+/* the work never runs off the screen on its own page, and the words keep a readable measure */
+.gl-pv .gl-stage, .gl-pv .gl-track { max-width: 100% !important; }
+.gl-pv .gl-track img { max-width: 100% !important; object-fit: contain !important; }
+.gl-pv .gl-piece-img { min-height: 44vh !important; }
+.gl-pv .gl-piece-text > .gl-piece-main,
+.gl-pv .gl-piece-text > .gl-piece-buy { max-width: 100% !important; }
+@media (min-width: 900px) {
+  .gl-pv .gl-piece-text { max-width: 560px !important; }
+}
+/* the work is centred in its own page, never shifted off the left edge */
+.gl-pv .gl-piece-img { display: flex !important; align-items: center !important; justify-content: center !important; }
+.gl-pv .gl-stage, .gl-pv .gl-track { margin: 0 auto !important; display: block !important; }
+.gl-pv .gl-track img { margin: 0 auto !important; }
+/* on a wide screen the work takes the room it deserves instead of floating small in it */
+@media (min-width: 900px) {
+  .gl-pv .gl-track img { max-width: 44vw !important; max-height: 64vh !important; }
+}

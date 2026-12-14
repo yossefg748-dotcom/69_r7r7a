@@ -1,6 +1,6 @@
-import { HEEL_STEPS } from './heelSteps';
 import { FOOT_RIGHT, FOOT_LEFT, footPath } from './footprint';
 import { SPARROW_SOUND } from './sparrowSound';
+import { WALK_SOUND } from './walkSound';
 import { DOOR_CREAK } from './doorCreak';
 import skyArt from './photos/sky.webp';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -847,7 +847,7 @@ const buildAudio = (): AudioRig | null => {
                 for (let i = 0; i < n; i++) playBird(ctx, birdOut, birdWet, t + i * (0.5 + Math.random() * 1.1), Math.random());
             }
         } catch { /* keep the morning going */ }
-        window.setTimeout(chirp, 3000 + Math.random() * 9500 + (Math.random() < 0.22 ? 7000 : 0));
+        window.setTimeout(chirp, 2200 + Math.random() * 5200 + (Math.random() < 0.22 ? 3400 : 0));
     };
     window.setTimeout(chirp, 1200 + Math.random() * 2200);
     // deep space: no melody, no beat. A sub drone, a slow cosmic wind, and faint distant shimmer.
@@ -966,118 +966,100 @@ let printsTicking = false; // one run clock at a time: two of them doubled every
 
 let printsLeft = false;   // he has walked on past the run, so a return to the entrance is a new visit
 const stepT = { t: 0, spd: 0, acc: 0 };
-let heelBufs: AudioBuffer[] | null = null;
-// read through an object so the build cannot decide for us that there are no samples yet
-const heelState = { ready: false };
-let heelLoading = false;
-let heelLast = -1;
 // one stride, in seconds. A calm walk lands a foot every ~460 ms, and both the marks and the
 // sound read off this one number, so they cannot drift apart.
 const STEP_S = 0.46;
-// the two recordings the feet use: one for the right foot, one for the left, chosen as the
-// closest pair by length so the two feet sound like the same pair of shoes.
-let heelPair: [number, number] = [0, 0];
-// The room's tail: a small convolution reverb built from a noise impulse, once, in code. No
-// file, no library. It is what makes a tap on a hard floor read as a large empty white room
-// instead of a click in a vacuum.
-let roomVerbNode: ConvolverNode | null = null;
-const roomVerb = (ctx: AudioContext) => {
-    if (roomVerbNode) return roomVerbNode;
-    const len = Math.max(1, Math.floor(ctx.sampleRate * 0.85));
-    const ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-        const d = ir.getChannelData(ch);
-        for (let i = 0; i < len; i++) {
-            const t = i / len;
-            d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 3.4) * 0.55;
-        }
-    }
-    const conv = ctx.createConvolver();
-    conv.buffer = ir;
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 2400;   // a gallery tail, not a cathedral
-    lp.connect(conv);
-    (conv as unknown as { __in?: AudioNode }).__in = lp;
-    roomVerbNode = conv;
-    return conv;
-};
-const roomVerbIn = (ctx: AudioContext) => {
-    const conv = roomVerb(ctx);
-    return (conv as unknown as { __in?: AudioNode }).__in || conv;
-};
-const pickHeelPair = (bufs: AudioBuffer[]) => {
-    let best: [number, number] = [0, Math.max(0, Math.min(1, bufs.length - 1))];
-    let bestD = Infinity;
-    for (let a = 0; a < bufs.length; a++) for (let b = a + 1; b < bufs.length; b++) {
-        const d = Math.abs(bufs[a].duration - bufs[b].duration);
-        if (d < bestD) { bestD = d; best = [a, b]; }
-    }
-    heelPair = best;
-};
-const loadHeels = (ctx: AudioContext) => {
-    if (heelBufs || heelLoading) return;
-    heelLoading = true;
-    const out: AudioBuffer[] = [];
-    const jobs = HEEL_STEPS.map((u) => {
-        const bin = atob(u.split(',')[1]); const ab = new Uint8Array(bin.length);
-        for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
-        return new Promise<void>((res) => { try { ctx.decodeAudioData(ab.buffer, (b) => { out.push(b); res(); }, () => res()); } catch { res(); } });
-    });
-    void Promise.all(jobs).then(() => { if (out.length) { heelBufs = out; heelState.ready = true; pickHeelPair(out); } heelLoading = false; });
-};
-// read through a call so nothing can fold the check away at build time
-const strideState = { next: 0, side: 0 };
-// where the last footstep landed, in world px, so the next one is a stride further on
-const walkSteps = { prev: NaN, d: 0, side: 1, at: 0 };
-// put the stride on the audio clock a little ahead of the frame: a stalled frame would land two
-// heels in the same instant and read as a stumble, and the gaps would follow the renderer
-// instead of the walk. Side effects live in here so the build cannot fold the call away.
-const scheduleStride = (count: number) => {
-    const ctx = audioRig ? audioRig.ctx : null;
-    const nowA = ctx ? ctx.currentTime : 0;
-    if (!nowA) return;                      // nothing to put a sound on yet
-    if (!strideState.next) strideState.next = nowA + 0.05;
-    while (strideState.next < nowA + 0.3 && strideState.side < count) {
-        playStep(0.5, strideState.side % 2, strideState.next);
-        strideState.next += STEP_S; strideState.side++;
-    }
-};
-const playStep = (spd = 0.6, side = -1, when = 0) => {
+// ---- the step: a fine classic heel on stone, made in code ----
+// Two events, the way a heeled shoe actually lands: the small hard heel strike first, then the
+// sole settling a moment after it. Each is a resonant ring rather than a recorded click, so it
+// can be tuned and it costs nothing to ship. Three takes of one shoe, picked at random.
+// where the last frame left the camera, so the walk knows how fast he is going
+const walkSteps = { prev: NaN, v: 0, at: 0 };
+// ---- the walk: the recording itself, running forward with him and holding when he stops ----
+// Not single hits fired one by one: one real continuous walk, played as it was recorded. Its
+// speed follows his movement and it freezes where it is the moment he stops, so the feet and the
+// ground he covers are the same event.
+let walkBuf: AudioBuffer | null = null;
+let walkSrc: AudioBufferSourceNode | null = null;
+let walkGain: GainNode | null = null;
+let walkLoading = false;
+let walkRate = 0;
+let lastMoveAt = 0;
+const loadWalk = (ctx: AudioContext) => {
+    if (walkBuf || walkLoading) return;
+    walkLoading = true;
     try {
-        if (!CFG.sound.steps || !audioRig || audioMuted || audioRig.ctx.state !== 'running') return;
-        const ctx = audioRig.ctx, t = ctx.currentTime;
-        loadHeels(ctx); setTimeout(() => loadCreak(ctx), 2500);
-        if (!heelBufs) return;   // real recorded heel clicks (CC0, BigSoundBank); silent until they decode
-        // side 0 is the right foot and 1 the left: the same foot always sounds the same, so a
-        // stride is even and only the alternation between the two feet is heard. No random
-        // sample, no random pitch, no random level - those were what made an even walk sound
-        // like an uneven one.
-        const k = side >= 0 ? heelPair[side % 2] : Math.floor(Math.random() * heelBufs.length);
-        heelLast = k;
-        const src = ctx.createBufferSource(); src.buffer = heelBufs[k];
-        src.playbackRate.value = side >= 0 ? 1 : (0.96 + Math.random() * 0.09) * (1 + Math.min(0.12, spd * 0.04));
-        // a soft step, quiet enough to sit under everything: the dry tap he hears, then a
-        // little of the same tap into the room so it has a tail behind it
-        // These recordings peak at -17 dBFS, so a gain near unity is what makes them a quiet
-        // step rather than nothing at all: at 0.2 the feet were inaudible on a phone speaker.
-        const g = ctx.createGain(); g.gain.value = 1.15 + Math.min(0.35, Math.min(1.4, spd) * 0.12);
-        const send = ctx.createGain(); send.gain.value = 0.45;
-        const at = when > 0 ? when : t;
-        src.connect(g);
-        if (ctx.createStereoPanner) {
-            // the feet are a little apart: right foot right of centre, left foot left of it
-            const pan = ctx.createStereoPanner();
-            pan.pan.value = side === 0 ? 0.16 : side === 1 ? -0.16 : 0;
-            g.connect(pan); pan.connect(ctx.destination);
-        } else {
-            g.connect(ctx.destination);
-        }
-        src.connect(send); send.connect(roomVerbIn(ctx));
-        roomVerb(ctx).connect(ctx.destination);
-        src.start(at);
-        (window as unknown as { __steps?: number }).__steps = ((window as unknown as { __steps?: number }).__steps || 0) + 1;
-    } catch { /* silent */ }
+        const bin = atob(WALK_SOUND.split(',')[1]);
+        const ab = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) ab[i] = bin.charCodeAt(i);
+        ctx.decodeAudioData(ab.buffer, (b) => { walkBuf = b; walkLoading = false; }, () => { walkLoading = false; });
+    } catch { walkLoading = false; }
 };
+const ensureWalk = (ctx: AudioContext) => {
+    loadWalk(ctx);
+    if (!walkBuf || walkSrc) return;
+    const g = ctx.createGain(); g.gain.value = 0; g.connect(ctx.destination);
+    const src = ctx.createBufferSource();
+    src.buffer = walkBuf; src.loop = true;
+    src.connect(g);
+    try { src.start(0); } catch { return; }
+    walkGain = g; walkSrc = src;
+    // The render loop sleeps the moment the camera is still, so nothing would tell the walk to
+    // stop. This keeps its own clock and puts her down when the movement has actually ended.
+    window.setInterval(() => {
+        const rig = audioRig;
+        if (!rig || !walkGain || !walkSrc || audioMuted) return;
+        if (performance.now() - lastMoveAt < 180 || walkRate === 0) return;
+        walkRate = 0;
+        try {
+            const now = rig.ctx.currentTime;
+            walkSrc.playbackRate.setTargetAtTime(0.0001, now, 0.06);
+            walkGain.gain.setTargetAtTime(0, now, 0.06);
+        } catch { /* it is already quiet */ }
+        (window as unknown as { __walkRate?: number }).__walkRate = 0;
+    }, 100);
+};
+// one frame of movement, in world px: any movement is a walk at her own pace, no movement is a
+// standstill. Speed never becomes tempo.
+const driveWalk = (moved: number) => {
+    const rig = audioRig;
+    if (!rig || audioMuted || rig.ctx.state !== 'running' || !CFG.sound.steps) return;
+    ensureWalk(rig.ctx);
+    if (!walkSrc || !walkGain) return;
+    if (moved > 0.5) lastMoveAt = performance.now();
+    // A gentle scroll is her own pace, about 1x. A hard flick takes her up into a run, about 2.6x,
+    // because that is what he is doing in the corridor. It follows him smoothly both ways, and
+    // stopping takes her to a standstill.
+    const target = moved > 0.5 ? Math.max(1, Math.min(2.6, 1 + (moved - 26) * 0.00584)) : 0;
+    walkRate = walkRate * 0.7 + target * 0.3;
+    const now = rig.ctx.currentTime;
+    try {
+        walkSrc.playbackRate.setTargetAtTime(Math.max(0.0001, walkRate), now, 0.08);
+        // at a standstill the recording holds its place, so it is faded out rather than left
+        // sitting on one frozen sample
+        walkGain.gain.setTargetAtTime(walkRate > 0.02 ? 0.9 : 0, now, walkRate > 0.02 ? 0.04 : 0.09);
+    } catch { /* the walk keeps its place */ }
+    (window as unknown as { __walkRate?: number }).__walkRate = Math.round(walkRate * 100) / 100;
+};
+const silenceWalk = () => {
+    walkRate = 0;
+    const rig = audioRig;
+    if (rig && walkGain) { try { walkGain.gain.setTargetAtTime(0, rig.ctx.currentTime, 0.03); } catch { /* already silent */ } }
+};
+
+
+let lastResumeAt = 0;
+// A phone parks the audio context when the page is scrolled, and it does not always wake on its
+// own: the steps then stop dead mid-walk. Ask for it back, at most twice a second.
+const keepAudioAwake = () => {
+    const rig = audioRig;
+    if (!rig || audioMuted) return;
+    const now = performance.now();
+    if (now - lastResumeAt < 500) return;
+    lastResumeAt = now;
+    try { if (rig.ctx.state !== 'running') void rig.ctx.resume().catch(() => {}); } catch { /* the next gesture will */ }
+};
+
 let silentEl: HTMLAudioElement | null = null;
 // iOS mutes Web Audio while the ring/silent switch is on, unless a media element is
 // playing: a tiny silent loop started inside a gesture moves the page to "playback".
@@ -1099,7 +1081,7 @@ const ensureAudio = (): AudioRig | null => {
             audioRig = buildAudio(); audioStartedAt = Date.now();
             // decode the heels on the tap, not on the first step: the stride starts the moment the
             // corridor opens, and a step whose recording is still decoding is a step he never hears
-            if (audioRig) { loadHeels(audioRig.ctx); audioRig.ctx.onstatechange = () => { soundUI?.(!!audioRig && audioRig.ctx.state === 'running' && !audioMuted); }; }
+            if (audioRig) { loadWalk(audioRig.ctx); audioRig.ctx.onstatechange = () => { soundUI?.(!!audioRig && audioRig.ctx.state === 'running' && !audioMuted); }; }
         }
         const fadeIn = () => {
             soundUI?.(true);
@@ -1373,22 +1355,18 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             // rather than once per work per frame, which was 36 querySelector calls a frame
             const G0 = corridorGeom();
             // The feet are paced by the ground he covers, not by a clock: one step every stride
-            // of the walk. Faster scroll, quicker steps; he stops, they stop. playStep itself
+            // of the walk. Faster scroll, a quicker walk; he stops, she stops.
             // refuses while sound is off, muted, or the context is not running.
-            { const stridePx = CFG.room.stride * G0.S;
-              const nowMs = performance.now();
+            // The walk is paced by the ground he covers, not by a clock: the recording runs
+            // forward while he moves and holds where it is when he stops. The camera crosses the
+            // hall far faster than a person walks, so speed quickens the feet a little and then
+            // stops mattering, instead of turning the walk into a run.
+            { const nowMs = performance.now();
               if (!Number.isFinite(walkSteps.prev)) walkSteps.prev = c;
-              // ground covered since the last foot landed. A step fires when that reaches one
-              // stride, and the counter starts again from zero, so nothing queues up behind him
-              // while he moves fast and nothing fires after he has stopped.
-              walkSteps.d += Math.abs(c - walkSteps.prev);
+              const moved = Math.abs(c - walkSteps.prev);
               walkSteps.prev = c;
-              if (walkSteps.d >= stridePx && nowMs - walkSteps.at >= 460) {
-                  walkSteps.d = 0;
-                  walkSteps.at = nowMs;
-                  walkSteps.side = walkSteps.side ? 0 : 1;
-                  playStep(0.55, walkSteps.side, 0);
-              } }
+              walkSteps.v = walkSteps.v * 0.82 + moved * 0.18;
+              if (nowMs - walkSteps.at >= 33) { walkSteps.at = nowMs; driveWalk(walkSteps.v); } }
             const DPR = window.devicePixelRatio || 2;
             const statics = staticsRef.current;
             // Only the work he is passing may change the file its photo draws: the neighbours
@@ -1483,7 +1461,18 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 // the photo and nothing gets brighter than the wall - the wall simply stops being
                 // in shade, which is what makes the piece read clearer.
                 const ap = Math.max(0, Math.min(1, (3600 - rel) / 2400));
-                const qa = Math.round(ap * 24) / 24;
+                // The one piece he is level with comes up a little more into the light the faster
+                // the walk is going. It is light, not movement: the work never leaves the wall.
+                const glow = liveNow ? Math.min(0.2, Math.max(0, walkRate - 0.9) * 0.11) : 0;
+                // The one work he has come to steps out of the wall towards him, and settles back
+                // when he has passed it. Every other work hangs fixed, exactly where it hangs.
+                const level = liveNow ? Math.max(0, 1 - Math.abs(rel) / 520) : 0;
+                const outPx = Math.round(level * (0.55 + 0.45 * Math.min(1, walkRate / 1.6)) * 30);
+                if (el.dataset.outv !== String(outPx)) {
+                    el.dataset.outv = String(outPx);
+                    el.style.setProperty('--out', outPx.toFixed(0) + 'px');
+                }
+                const qa = Math.round(Math.min(1, ap + glow) * 24) / 24;
                 if (el.dataset.apv !== String(qa)) {
                     el.dataset.apv = String(qa);
                     el.style.setProperty('--ap', qa.toFixed(3));
@@ -1644,7 +1633,6 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                                 // stalled frame (the entry transition is heavy) would otherwise
                                 // land two heels in the same instant and read as a stumble, and
                                 // the intervals would follow the renderer instead of the walk
-                                strideState.next = 0; strideState.side = 0;
                                 if (printsTicking) return;
                                 printsTicking = true;
                                 const tick = () => {
@@ -1904,8 +1892,8 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
         if (Date.now() - audioStartedAt < 600) return;
         // the whole audio behaviour: one short sound turning it on, one turning it off, and
         // nothing in between. There is no bed and no music under the walk.
-        if (muted) { audioMuted = false; walkSteps.prev = NaN; walkSteps.d = 0; playCreak(0.5, 0.4); setMuted(false); }
-        else { playCreak(0.34, 0.4); audioMuted = true; setMuted(true); }
+        if (muted) { audioMuted = false; walkSteps.prev = NaN; walkSteps.v = 0; walkRate = 0; playCreak(0.5, 0.4); setMuted(false); }
+        else { playCreak(0.34, 0.4); silenceWalk(); audioMuted = true; setMuted(true); }
         rig.gain.gain.setTargetAtTime(0.0001, rig.ctx.currentTime, 0.05);
     };
     // the view is bolted in place: no head-turn, no drift — only translation
