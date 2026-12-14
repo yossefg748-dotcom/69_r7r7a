@@ -341,12 +341,6 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 
 .gl-art, .gl-mat { transform-style: preserve-3d; }
 .gl-mat { position: relative; }
-.gl-mat img.gl-slice { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; filter: brightness(.38) contrast(1.1); }
-/* the product's shadow is a second copy of the cutout, parked behind it in 3D.
-   Because it sits at a different depth, walking the corridor slides it against
-   the product instead of moving with it — that is what reads as depth. */
-.gl-mat img.gl-shadow { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none;
-  filter: brightness(0) blur(10px); opacity: .22; transform: translate3d(7px, 13px, -48px) scale(1.015); }
 .gl-mat img.gl-front { position: relative; }
 
 .gl-art { transform-origin: 50% 0%; animation: none; will-change: transform; backface-visibility: hidden;
@@ -358,12 +352,8 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 }
 @media (prefers-reduced-motion: reduce) { .gl-art { animation: none; } }
 
-.gl-mat img.gl-slice { filter: none; }
-
-
 /* performance: far pieces are flat, still and filter-free */
 .gl-frame:not([data-near="1"]) .gl-art { animation: none; }
-.gl-frame:not([data-near="1"]) img.gl-slice, .gl-frame:not([data-near="1"]) img.gl-shadow { display: none; }
 .gl-frame[data-near="1"] .gl-art { will-change: transform; }
 /* edge glow hugging each cutout's silhouette (warm light, visible on the white wall) */
 .gl-mat img.gl-front { filter: drop-shadow(0 0 3px rgba(255,205,110,.95)) drop-shadow(0 0 13px rgba(255,195,90,.6)); }
@@ -372,8 +362,6 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 /* focus depth: pieces behind the front pair sit in their shade (real shading on the product itself, no overlay) */
 .gl-mat img.gl-front { filter: brightness(calc(1 - var(--dim, 0) * 0.42)) drop-shadow(0 0 3px rgba(255,205,110,.95)) drop-shadow(0 0 13px rgba(255,195,90,.6)); }
 .gl-frame:not([data-near="1"]) .gl-mat img.gl-front { filter: brightness(calc(1 - var(--dim, 0) * 0.42)) drop-shadow(0 0 4px rgba(255,205,110,.8)); }
-.gl-frame .gl-slice { filter: brightness(calc(0.94 * (1 - var(--dim, 0) * 0.42))) !important; }
-
 .gl-bend path.gl-corner { stroke: rgba(24,20,18,.62); stroke-width: 1.05; }
 .gl-bend path.gl-tline { stroke: rgba(24,20,18,.40); stroke-width: 0.95; }
 /* the far wall is a surface, so it is drawn: four edges at the door plane's depth, a touch lighter
@@ -527,12 +515,11 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-ed{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;box-sizing:border-box}
 
 /* natural look: no dark backing layers, no halos, no black under pieces */
-.gl-frame .gl-slice { filter: brightness(calc(0.94 * (1 - var(--dim, 0) * 0.42))) !important; }
 .gl-mat img.gl-front,
 .gl-frame[data-near="1"] .gl-mat img.gl-front,
 .gl-frame:not([data-near="1"]) .gl-mat img.gl-front { filter: brightness(calc(1 - var(--dim, 0) * 0.42)); }
 /* no drop shadow under any product, anywhere; only the walk-up lighting (--dim) stays */
-.gl-mat img.gl-shadow, .gl-frame[data-near="1"] .gl-corner, .gl-btn, .gl-sound, .gl-hint, .gl-controls, .gl-mute { text-shadow: none !important; }
+.gl-frame[data-near="1"] .gl-corner, .gl-btn, .gl-sound, .gl-hint, .gl-controls, .gl-mute { text-shadow: none !important; }
 .gl-app:not(:has(.gl-pv)) .gl-all-btn { text-shadow: none !important; }
 @keyframes glRim { 0% { filter: drop-shadow(0 0 4px rgba(255,255,255,.22)); } 100% { filter: drop-shadow(0 0 8px rgba(255,255,255,.14)); } }
 .gl-stage img { filter: none; }
@@ -555,10 +542,6 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-pv-back { position: absolute; top: 8px; left: 8px; z-index: 80; appearance: none; border: none; background: none; color: #16130f; font: inherit; font-size: 15px; font-weight: 600; letter-spacing: .03em; padding: 12px 14px; min-height: 44px; cursor: pointer; }
 .gl-piece-img img.gl-piece-logo { left: 18px !important; margin-left: 0 !important; transform: none !important; }
 .gl-piece-img img.gl-piece-logo { pointer-events: auto !important; cursor: pointer; width: 52px !important; height: 52px !important; padding: 3px !important; box-sizing: border-box; }
-.gl-mat img.gl-slice, .gl-frame .gl-slice, 
-/* corridor only: a soft shadow centered under/behind each near piece (no sideways offset, so no grey side strip) */
-.gl-mat img.gl-slice { display: none !important; }
-.gl-frame[data-near="1"] .gl-mat img.gl-shadow, .gl-left .gl-mat img.gl-shadow, .gl-right .gl-mat img.gl-shadow { display: block !important; transform: translate3d(0, 12px, -18px) scale(0.96, 0.98) !important; filter: brightness(0) blur(15px) !important; opacity: calc(0.26 * (1 - var(--dim, 0) * 0.5)) !important; }
 .gl-frame:not([data-near="1"]) .gl-hero-logo { pointer-events: auto !important; cursor: pointer; }
 .gl-pv .gl-piece-img img:not(.gl-piece-logo) { width: 102% !important; max-width: none; margin-left: -1% !important; margin-right: -1% !important; }
 
@@ -632,12 +615,11 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
   color-mix(in srgb, #ffffff calc(var(--lit) * 70%), #aea89c) !important; }
 .gl-mat img.gl-front, .gl-frame[data-near="1"] .gl-mat img.gl-front, .gl-frame:not([data-near="1"]) .gl-mat img.gl-front { filter: brightness(calc(1 - var(--dim, 0) * .6)) saturate(calc(1 - var(--dim, 0) * .3)); }
 .gl-frame[data-near="1"] .gl-mat img.gl-front { filter: brightness(calc(1 - var(--dim, 0) * .6)) saturate(calc(1 - var(--dim, 0) * .3)) drop-shadow(0 16px 14px rgba(0,0,0,.34)); }
-.gl-frame[data-near="1"] .gl-mat img.gl-shadow, .gl-left .gl-mat img.gl-shadow, .gl-right .gl-mat img.gl-shadow { transform: translate3d(0, 20px, -22px) scale(0.96, 0.98) !important; filter: brightness(0) blur(20px) !important; opacity: calc(.46 * (1 - var(--dim, 0) * .5)) !important; }
 .gl-frame[data-near="1"]::before { content: ''; position: absolute; left: -28%; right: -28%; top: -34%; bottom: -26%; background: radial-gradient(ellipse at 50% 42%, rgba(255,243,208,.85) 0%, rgba(255,243,208,.38) 38%, rgba(255,243,208,0) 70%); opacity: calc(1 - var(--dim, 0)); transform: translateZ(-6px); pointer-events: none; }
 .gl-frame[data-near="1"]::before { top: -18%; bottom: -22%; left: -30%; right: -30%; background: radial-gradient(ellipse at 50% 50%, rgba(255,243,208,.6) 0%, rgba(255,243,208,.25) 40%, rgba(255,243,208,0) 68%); }
 .gl-ed-addcat{margin-top:8px;padding:8px 12px;border:1px dashed #999;background:#fff;border-radius:8px;font:inherit;cursor:pointer}
 /* realistic shadow: tight contact shadow + soft ambient falloff, warm-tinted, silhouette-shaped; no blob */
-.gl-frame[data-near="1"] .gl-mat img.gl-shadow, .gl-left .gl-mat img.gl-shadow, .gl-right .gl-frame[data-near="1"] .gl-mat img.gl-front { filter: brightness(calc(1 - var(--dim, 0) * .6)) saturate(calc(1 - var(--dim, 0) * .3)) drop-shadow(0 3px 3px rgba(48,36,24,.26)) drop-shadow(0 12px 14px rgba(48,36,24,.14)); }
+.gl-right .gl-frame[data-near="1"] .gl-mat img.gl-front { filter: brightness(calc(1 - var(--dim, 0) * .6)) saturate(calc(1 - var(--dim, 0) * .3)) drop-shadow(0 3px 3px rgba(48,36,24,.26)) drop-shadow(0 12px 14px rgba(48,36,24,.14)); }
 /* vanishing point = darkest point: layered falloff, stays dark even when walking */
 .gl-scene::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; background:
   radial-gradient(ellipse 7% 6% at 50% 44.5%, rgba(8,6,4,calc(.95 - var(--lit) * .2)) 0%, rgba(8,6,4,0) 100%),
@@ -731,7 +713,6 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 /* PERF: no per-frame filters/shadows on walking layers; slight distance dim via cheap opacity */
 .gl-frame .gl-mat img.gl-front, .gl-frame[data-near="1"] .gl-mat img.gl-front, .gl-frame:not([data-near="1"]) .gl-mat img.gl-front,
 .gl-frame[data-near="1"].gl-left .gl-mat img.gl-front, .gl-frame[data-near="1"].gl-right .gl-mat img.gl-front { filter: none !important; opacity: calc(1 - var(--dim, 0) * .18); }
-.gl-mat img.gl-shadow, .gl-mat img.gl-slice { display: none !important; }
 .rm-item img { filter: none !important; }
 .rm-item, .rm-item img { backface-visibility: hidden; }
 .gl-stage img { filter: none !important; animation: none !important; }
@@ -1539,8 +1520,6 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-frame.gl-right[data-near="1"] .gl-mat { transform: rotateY(-11deg); }
 
 /* light and shade together on the pair he has stopped at */
-.gl-frame[data-near="1"] .gl-mat img.gl-shadow { display: block !important; opacity: .42 !important;
-    transform: translate3d(0, 18px, -22px) scale(.96, .99) !important; filter: brightness(0) blur(18px) !important; }
 
 /* the captions under the works are back, in solid black, legible at the new size */
 .gl-frame[data-near="1"] .gl-plaque { opacity: 1 !important; font-size: 10px !important; line-height: 16px !important; }
