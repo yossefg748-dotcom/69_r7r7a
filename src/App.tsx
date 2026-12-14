@@ -977,6 +977,34 @@ const STEP_S = 0.46;
 // the two recordings the feet use: one for the right foot, one for the left, chosen as the
 // closest pair by length so the two feet sound like the same pair of shoes.
 let heelPair: [number, number] = [0, 0];
+// The room's tail: a small convolution reverb built from a noise impulse, once, in code. No
+// file, no library. It is what makes a tap on a hard floor read as a large empty white room
+// instead of a click in a vacuum.
+let roomVerbNode: ConvolverNode | null = null;
+const roomVerb = (ctx: AudioContext) => {
+    if (roomVerbNode) return roomVerbNode;
+    const len = Math.max(1, Math.floor(ctx.sampleRate * 0.85));
+    const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+            const t = i / len;
+            d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 3.4) * 0.55;
+        }
+    }
+    const conv = ctx.createConvolver();
+    conv.buffer = ir;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 2400;   // a gallery tail, not a cathedral
+    lp.connect(conv);
+    (conv as unknown as { __in?: AudioNode }).__in = lp;
+    roomVerbNode = conv;
+    return conv;
+};
+const roomVerbIn = (ctx: AudioContext) => {
+    const conv = roomVerb(ctx);
+    return (conv as unknown as { __in?: AudioNode }).__in || conv;
+};
 const pickHeelPair = (bufs: AudioBuffer[]) => {
     let best: [number, number] = [0, Math.max(0, Math.min(1, bufs.length - 1))];
     let bestD = Infinity;
@@ -999,6 +1027,8 @@ const loadHeels = (ctx: AudioContext) => {
 };
 // read through a call so nothing can fold the check away at build time
 const strideState = { next: 0, side: 0 };
+// where the last footstep landed, in world px, so the next one is a stride further on
+const walkSteps = { prev: NaN, d: 0, side: 1, at: 0 };
 // put the stride on the audio clock a little ahead of the frame: a stalled frame would land two
 // heels in the same instant and read as a stumble, and the gaps would follow the renderer
 // instead of the walk. Side effects live in here so the build cannot fold the call away.
@@ -1026,8 +1056,25 @@ const playStep = (spd = 0.6, side = -1, when = 0) => {
         heelLast = k;
         const src = ctx.createBufferSource(); src.buffer = heelBufs[k];
         src.playbackRate.value = side >= 0 ? 1 : (0.96 + Math.random() * 0.09) * (1 + Math.min(0.12, spd * 0.04));
-        const g = ctx.createGain(); g.gain.value = Math.min(0.74, 0.30 + Math.min(1.4, spd) * 0.22);
-        src.connect(g); g.connect(ctx.destination); src.start(when > 0 ? when : t);
+        // a soft step, quiet enough to sit under everything: the dry tap he hears, then a
+        // little of the same tap into the room so it has a tail behind it
+        // These recordings peak at -17 dBFS, so a gain near unity is what makes them a quiet
+        // step rather than nothing at all: at 0.2 the feet were inaudible on a phone speaker.
+        const g = ctx.createGain(); g.gain.value = 1.15 + Math.min(0.35, Math.min(1.4, spd) * 0.12);
+        const send = ctx.createGain(); send.gain.value = 0.45;
+        const at = when > 0 ? when : t;
+        src.connect(g);
+        if (ctx.createStereoPanner) {
+            // the feet are a little apart: right foot right of centre, left foot left of it
+            const pan = ctx.createStereoPanner();
+            pan.pan.value = side === 0 ? 0.16 : side === 1 ? -0.16 : 0;
+            g.connect(pan); pan.connect(ctx.destination);
+        } else {
+            g.connect(ctx.destination);
+        }
+        src.connect(send); send.connect(roomVerbIn(ctx));
+        roomVerb(ctx).connect(ctx.destination);
+        src.start(at);
         (window as unknown as { __steps?: number }).__steps = ((window as unknown as { __steps?: number }).__steps || 0) + 1;
     } catch { /* silent */ }
 };
@@ -1325,6 +1372,23 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             // the front photo of each work is the same node every frame: look both up once here
             // rather than once per work per frame, which was 36 querySelector calls a frame
             const G0 = corridorGeom();
+            // The feet are paced by the ground he covers, not by a clock: one step every stride
+            // of the walk. Faster scroll, quicker steps; he stops, they stop. playStep itself
+            // refuses while sound is off, muted, or the context is not running.
+            { const stridePx = CFG.room.stride * G0.S;
+              const nowMs = performance.now();
+              if (!Number.isFinite(walkSteps.prev)) walkSteps.prev = c;
+              // ground covered since the last foot landed. A step fires when that reaches one
+              // stride, and the counter starts again from zero, so nothing queues up behind him
+              // while he moves fast and nothing fires after he has stopped.
+              walkSteps.d += Math.abs(c - walkSteps.prev);
+              walkSteps.prev = c;
+              if (walkSteps.d >= stridePx && nowMs - walkSteps.at >= 460) {
+                  walkSteps.d = 0;
+                  walkSteps.at = nowMs;
+                  walkSteps.side = walkSteps.side ? 0 : 1;
+                  playStep(0.55, walkSteps.side, 0);
+              } }
             const DPR = window.devicePixelRatio || 2;
             const statics = staticsRef.current;
             // Only the work he is passing may change the file its photo draws: the neighbours
@@ -1589,7 +1653,9 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                                     // one print lands per stride of the clock, and the heel sounds
                                     // on that same landing: the mark and the sound are one event,
                                     // and the feet alternate right, left, right, left
-                                    scheduleStride(gs.length);
+                                    // the feet are not scheduled here any more: the walk itself
+                                    // paces them one stride at a time, so a step is never heard
+                                    // twice for the same ground covered
                                     gs.forEach((g, i) => {
                                         const land = Math.max(0, Math.min(1, (t - i * STEP_S) / 0.22));
                                         const away = Math.max(0, Math.min(1, (t - STEP_S * 1.5 - i * STEP_S) / 1.9));
@@ -1838,7 +1904,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
         if (Date.now() - audioStartedAt < 600) return;
         // the whole audio behaviour: one short sound turning it on, one turning it off, and
         // nothing in between. There is no bed and no music under the walk.
-        if (muted) { audioMuted = false; playCreak(0.5, 0.4); setMuted(false); }
+        if (muted) { audioMuted = false; walkSteps.prev = NaN; walkSteps.d = 0; playCreak(0.5, 0.4); setMuted(false); }
         else { playCreak(0.34, 0.4); audioMuted = true; setMuted(true); }
         rig.gain.gain.setTargetAtTime(0.0001, rig.ctx.currentTime, 0.05);
     };
