@@ -1129,6 +1129,13 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     // hooks, so they are declared here and not inside the overlays they belong to
     const swipeSearch = useSwipeBack(() => setSearchOpen(false));
     const swipeCart = useSwipeBack(() => setCartOpen(false));
+    // Escape closes them, the way it closes the About page and a piece page: a laptop has a keyboard
+    useEffect(() => {
+        if (!searchOpen && !cartOpen) return;
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); setSearchOpen(false); setCartOpen(false); } };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [searchOpen, cartOpen]);
     const inCart = (p: Piece) => cart.includes(p.n);
     const addToCart = (p: Piece) => { if (!cart.includes(p.n)) putCart([...cart, p.n]); };
     const removeFromCart = (n: string) => putCart(cart.filter((x) => x !== n));
