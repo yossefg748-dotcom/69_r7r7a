@@ -1772,7 +1772,18 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                                 // wanders across the hall instead of running down a centre rule
                                 const wob = Math.sin(i * 2.31 + 0.7) * 0.10 + Math.sin(i * 0.63) * 0.05;
                                 const drift = Math.sin(i * 0.55 + 0.35) * 0.085 + (h1(i, 3) - 0.5) * 0.030;
-                                const rel = Math.max(24, zNear - c + (i + wob * 0.5) * STEP);
+                                const relRaw = zNear - c + (i + wob * 0.5) * STEP;
+                                const rel = Math.max(24, relRaw);
+                                // a print he has walked past is not drawn at all. Clamped to 24 it
+                                // used to sit against the camera plane and stretch into a tall
+                                // speckled strip at the frame edge - a smudge on the white wall,
+                                // which is the one thing the room must never have.
+                                const behind = Math.max(0, Math.min(1, (relRaw - 30) / 120));
+                                // the run is the entrance cue and nothing else: it is gone once he
+                                // has taken a step in. Drawn deeper, a print sits at the camera
+                                // plane and stretches into a tall speckled strip at the frame
+                                // edge - a smudge on a white wall, which the room never has.
+                                const walkedOff = Math.max(0, Math.min(1, 1 - walkedNow / (0.9 * S)));
                                 const xFoot = (side * 0.068 + drift) * S;
                                 const turn = side * 0.050 + (h1(i, 4) - 0.5) * 0.090;   // each step turned a little
                                 const len = L * (0.93 + h1(i, 2) * 0.13);
@@ -1801,7 +1812,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                                 // and while the run is being laid, each print gives up a little of
                                 // itself as the next one lands ahead of it
                                 const handed = 1 - 0.42 * Math.min(1, Math.max(0, (since - (i + 1) * STEP_S) / 0.20));
-                                const ink = gone * tail * handed * (0.38 + 0.10 * (1 - i / prints.length));
+                                const ink = gone * behind * walkedOff * tail * handed * (0.38 + 0.10 * (1 - i / prints.length));
                                 sole.setAttribute('opacity', ink.toFixed(3));
                                 bars.setAttribute('opacity', (ink * 0.62).toFixed(3));
                                 lines.setAttribute('opacity', (ink * 0.72).toFixed(3));
