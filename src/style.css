@@ -2207,13 +2207,15 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 @media (max-width: 420px) { .gl-topright { gap: 0; } .gl-topbtn { padding: 10px 8px; } }
 
 .gl-search, .gl-cart { position: fixed; inset: 0; z-index: 60; background: #fff !important; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 0 48px !important; display: block !important; }
-.gl-search-bar, .gl-cart-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 44px 18px 12px; background: rgba(255,255,255,.96); border-bottom: 1px solid rgba(24,20,18,.1); }
+/* one centred column on a laptop: the field, the rows and the total share the same measure, so
+   nothing sits on a different axis from the thing it belongs to */
+.gl-search-bar, .gl-cart-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 44px 18px 12px; background: rgba(255,255,255,.96); border-bottom: 1px solid rgba(24,20,18,.1); max-width: 760px; width: 100%; box-sizing: border-box; margin: 0 auto; }
 .gl-search-input { flex: 1 1 auto; min-width: 0; appearance: none; border: 0; border-bottom: 1px solid rgba(24,20,18,.35); background: none; font: inherit; font-size: 17px; color: var(--ds-ink); padding: 8px 2px; outline: none; }
 .gl-search-input::placeholder { color: var(--ds-ink-2); opacity: .7; }
 .gl-search-close, .gl-cart-close { appearance: none; border: 0; background: none; font: inherit; font-size: 22px; line-height: 1; color: var(--ds-ink); padding: 10px 12px; min-width: 44px; min-height: 44px; cursor: pointer; }
 .gl-cart-title { flex: 1 1 auto; font-size: 15px; font-weight: 600; color: var(--ds-ink); letter-spacing: .02em; }
 .gl-cart-title span { font-size: 12px; font-weight: 500; color: var(--ds-ink-2); margin-left: 8px; }
-.gl-search-list, .gl-cart-list { list-style: none; margin: 0; padding: 6px 18px 0; max-width: 760px; }
+.gl-search-list, .gl-cart-list { list-style: none; margin: 0 auto; padding: 6px 18px 0; max-width: 760px; width: 100%; box-sizing: border-box; }
 .gl-search-hit { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; width: 100%; text-align: left; appearance: none; border: 0; border-bottom: 1px solid rgba(24,20,18,.1); background: none; font: inherit; color: var(--ds-ink); padding: 14px 2px; cursor: pointer; min-height: 56px; }
 .gl-search-hit:active { opacity: .6; }
 .gl-search-name { font-size: 15px; font-weight: 600; }
@@ -2226,7 +2228,7 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 .gl-cart-name i { font-style: normal; font-size: 12.5px; font-weight: 400; color: var(--ds-ink-2); direction: rtl; }
 .gl-cart-price { font-size: 12px; letter-spacing: .08em; color: var(--ds-ink-2); white-space: nowrap; }
 .gl-cart-remove { appearance: none; border: 0; background: none; font: inherit; font-size: 18px; color: var(--ds-ink-2); padding: 8px; min-width: 44px; min-height: 44px; cursor: pointer; }
-.gl-cart-foot { max-width: 760px; margin: 0 auto; padding: 18px 18px 0; }
+.gl-cart-foot { max-width: 760px; margin: 0 auto; padding: 18px 18px 0; box-sizing: border-box; width: 100%; }
 .gl-cart-total { display: flex; align-items: baseline; justify-content: space-between; border-top: 1px solid rgba(24,20,18,.16); padding-top: 14px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--ds-ink-2); }
 .gl-cart-total b { font-size: 19px; letter-spacing: .04em; color: var(--ds-ink); }
 .gl-cart-order { box-sizing: border-box !important; display: inline-block !important; margin-top: 18px; font-size: 11.5px !important; font-weight: 700 !important; letter-spacing: .2em !important; line-height: 1.2 !important; text-transform: uppercase !important; color: #fff !important; background: var(--lk-ink, #16130f) !important; text-decoration: none !important; padding: 15px 24px !important; min-height: 44px; width: auto !important; }
