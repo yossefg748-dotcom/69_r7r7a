@@ -2475,11 +2475,34 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         <div className="gl-piece-sub">أرشيف رحرحة — who we are, why we upcycle, where we stand</div>
                     </div>
                     <div className="gl-arch-grid">
-                        <div className="gl-arch-cell"><h4>Who we are · مين إحنا</h4><Paragraph>69 R7R7A is an Egyptian upcycling studio, founded in Cairo in 2018 by Youssef Gamal and Jomana El Bendary, who met at Helwan University's Faculty of Fine Arts. The name is the idea: "r7r7a" from freedom, ease and lightness of spirit, and "69" two mirrored numbers holding each other, like yin and yang.</Paragraph><Paragraph><span className="gl-ar" lang="ar" dir="rtl">٦٩ رحرحة ستوديو مصري لإعادة التدوير، اتأسس في القاهرة سنة ٢٠١٨ على إيد يوسف جمال وجمانة البنداري، اللي اتقابلوا في كلية الفنون الجميلة، جامعة حلوان. الاسم هو الفكرة: «رحرحة» من الحرية والراحة وخفة الروح، و«٦٩» رقمين متعاكسين ماسكين في بعض، زي الين واليانج.</span></Paragraph></div>
-                        <div className="gl-arch-cell"><h4>Why upcycling · ليه التدوير</h4><Paragraph>Fashion is one of the most polluting industries on earth. Every year, tons of clothing are burned or buried while new garments are made from scratch. Upcycling breaks that cycle: it takes what already exists and gives it a second life of higher value - no new raw material, no mass production, less waste in the ground and less carbon in the air. Circular clothing is not a trend; it is how dressing survives this century.</Paragraph><Paragraph><span className="gl-ar" lang="ar" dir="rtl">الموضة من أكتر الصناعات تلويثًا للعالم. كل سنة، هدوم بتتحرق أو تتدفن، وفي نفس الوقت هدوم جديدة بتتعمل من الصفر. إعادة التدوير بتكسر الدورة دي: بتاخد الموجود أصلًا وبتديله حياة تانية أغلى - من غير خامات جديدة، ومن غير إنتاج ضخم، وزبالة أقل في الأرض وكربون أقل في الهوا. التدوير مش موضة عابرة، دي الطريقة اللي اللبس هيعيش بيها القرن ده.</span></Paragraph></div>
-                        <div className="gl-arch-cell"><h4>Our place in Egypt · مكاننا في مصر</h4><Paragraph>In Egypt, we work from the street's own memory: a grandmother's blanket (koffertit teta), a traffic sign, a car license banner, old denim. We sew them back into the culture as one-of-one pieces, fully handmade in our Cairo studio - so the world reads Egyptian everyday life as luxury, in our own Arabic tongue.</Paragraph><Paragraph><span className="gl-ar" lang="ar" dir="rtl">في مصر، إحنا شغالين من ذاكرة الشارع نفسه: كوفرتة تيتا، علامة مرور، بنر لوحات العربيات، وجينز قديم. بنرجّعهم للثقافة تاني قطع ماتتكررش، كلها شغل إيد في ورشتنا في القاهرة - عشان العالم يقرا حياتنا اليومية المصرية كرفاهية، وبلغتنا العربية.</span></Paragraph></div>
+                        {/* The statement leads, Arabic first, and the English mirrors it the way
+                            the rest of the site does. It says what the label is for, what it
+                            makes, and why it matters, which is what he asked the page to do. */}
+                        <div className="gl-arch-statement" lang="ar" dir="rtl">
+                            <p>٦٩ رحرحة فكرة قبل ما تكون حاجة تتشترى. إحنا بنفكر في اللي حوالينا: الحاجة اللي الناس شايفينها زبالة أو خلص دورها، إحنا شايفينها خامة وذاكرة وفرصة. البراند مساحة نعمل فيها فن ليه هدف، والفن ده بيوصل لوحده للملابس.</p>
+                            <p>والحاجات المادية هي الدليل على الفكرة، مش العرض: قطع واحدة من واحدة، بشغل إيد في ورشتنا في القاهرة، من كوفرتة تيتا، لوحة عربية، جينز خلص دوره. مفيش نسخة تانية، ومفيش إنتاج بالجملة، وكل قطعة معمولة تعيش وتتورّث، مش تترمي.</p>
+                            <p>وده كمان اللي بيفرق على الكوكب: كل قطعة من غير خامات جديدة، فبتقلل الهدوم اللي بتتحرق وتتدفن، وبتوفّر الموارد والكربون اللي كانوا هيصرفوا على قطعة جديدة. عشان كده هي مستدامة بطبيعتها.</p>
+                        </div>
+                        <div className="gl-arch-mirror" lang="en" dir="ltr">
+                            <p>69 R7R7A is an idea before it is a thing you buy. We think about what is already around us: what most people call waste, or finished, we see as material, memory and a chance. The brand is a space to make art with a purpose, and that art makes its way, on its own, to clothes.</p>
+                            <p>The material side is the proof of the idea, not the pitch: one-of-one pieces, made by hand in our workshop in Cairo, from a grandmother's coverlet, an Egyptian car plate, a pair of jeans at the end of their life. No second copy, no mass production, and every piece is made to last and be passed down rather than thrown away.</p>
+                            <p>That is also what it means for the planet. Every piece uses no new material, so it keeps clothes out of burning and landfill and saves the resources and carbon a new garment would cost. That is why it is sustainable by nature.</p>
+                        </div>
+
+                        <div className="gl-arch-sec">Press · الصحافة</div>
+                        <ul className="gl-press-list">
+                            {ARCH_PRESS.map((a) => (
+                                <li key={a.url}>
+                                    <a className="gl-press-row" href={a.url} target="_blank" rel="noopener noreferrer">
+                                        <span className="gl-press-meta"><b>{a.pub}</b><i>{a.date}</i></span>
+                                        <span className="gl-press-title">{a.title}</span>
+                                        <span className="gl-press-go" aria-hidden="true">↗</span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+
                         <div className="gl-arch-cell"><h4>What we've made · اللي عملناه</h4><Paragraph>El Kofferta (2024), a full coat from a grandmother's blanket · El Mahrousa (Oct 2026), the Monday drop of Oct 19 · Fall 2026 collection, limited quantity · the Egyptian Car Banner bag (Oct 2026), limited edition. Every piece one-of-one, fully handmade in the Cairo studio.</Paragraph><Paragraph><span className="gl-ar" lang="ar" dir="rtl">الكوفرتة (٢٠٢٤): بالطو كامل من بطانية تيتا · المحروسة (أكتوبر ٢٠٢٦): دروب يوم ١٩ أكتوبر · مجموعة خريف ٢٠٢٦ بكمية محدودة · شنطة بنر اللوحات المصرية (أكتوبر ٢٠٢٦) إصدار محدود. كل قطعة ماتتكررش، وكلها شغل إيد من الأول للآخر في ورشة القاهرة.</span></Paragraph></div>
-                        <div className="gl-arch-cell"><h4>Press · الصحافة</h4><Paragraph>Al-Masry Al-Youm (May 2024) · CairoScene profile (Jul 2025) · MILLE WORLD (Aug 2025) · CairoScene flea market (Oct 2025) · CairoScene / SceneNow on the car banner bag (Oct 2026) · Complex MENA (Oct 2026).</Paragraph></div>
                     </div>
                     <div className="gl-arch-foot">
                         <TextLink className="gl-order" href="https://www.instagram.com/69_r7r7a/" target="_blank" rel="noopener noreferrer"><span>@69_r7r7a ↗</span></TextLink>
@@ -2626,6 +2649,15 @@ const ABOUT_LOOK: [string, string][] = [
     ['الشكل', 'قطع واسعة (أوفرسايز)، طبقات، باتشوورك، وحواف سايبة من غير تشطيب زيادة.'],
     ['التوقيع', 'رقم ٦٩ و«1 of 69» على القطع والشنط، والهاشتاج #69upcycle على كل بوست.'],
     ['التصوير', 'الشارع المصري: عمارة قديمة، أتوبيسات، إشارات مرور، كورنيش، ورصيف.'],
+];
+// The press written about the label, in the order it was published. Every URL opened and read
+// on 14 Dec 2026 before it went in here.
+const ARCH_PRESS: { pub: string; title: string; date: string; url: string }[] = [
+    { pub: 'المصري اليوم', title: '«رحرحة 69».. كيف تحولت «الكوفرتة» إلى ملابس؟', date: '14 May 2024', url: 'https://www.almasryalyoum.com/news/details/3168507' },
+    { pub: 'CairoScene', title: 'Egyptian Label 69-R7r7a Intends to Stay Slow & Locally Rooted', date: '29 Jul 2025', url: 'https://cairoscene.com/Styled/Egyptian-Label-69-R7r7a-Intends-to-Stay-Slow-Locally-Rooted' },
+    { pub: 'MILLE WORLD', title: '10 Arab Brands That Deserve a Spot in Your Wardrobe', date: '6 Aug 2025', url: 'https://www.milleworld.com/10-arab-brands-that-deserve-a-spot-in-your-wardrobe/' },
+    { pub: 'CairoScene', title: "A Firsthand Look at the Theater Of Rewears at Cairo's Flea Market", date: '3 Oct 2025', url: 'https://cairoscene.com/Styled/A-Firsthand-Look-at-the-Theater-Of-Rewears-at-Cairo-s-Flea-Market' },
+    { pub: 'CairoScene', title: 'This Designer Made a Bag That Looks Like an Egyptian Car License Plate', date: '26 Oct 2026', url: 'https://cairoscene.com/Society/This-Designer-Made-a-Bag-That-Looks-Like-an-Egyptian-Car-License-Plate' },
 ];
 const ABOUT_QUOTES: [string, string][] = [
     ['أنا بشوف ٦٩ رحرحة مش براند قد ما هي مساحة نعمل فيها فن، ونرجّع الحياة لهدوم وأشياء كان مصيرها الزبالة. والفن ده وصل لوحده للملابس.', 'يوسف جمال — CairoScene'],
