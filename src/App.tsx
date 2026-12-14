@@ -2160,9 +2160,11 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
         el.addEventListener('pointerdown', (e) => {
             if (e.pointerType === 'touch') return; // touch path below
             dragStart(e.clientX, e.clientY, e.target);
-            // never capture from a button: capture retargets the click to the
-            // scene and the button would never fire
-            if (!(e.target as HTMLElement)?.closest?.('button')) {
+            // never capture from a control: capture retargets the click to the
+            // scene and the control would never fire. The doorways are divs with
+            // role="button", so a plain 'button' test let them through and a mouse
+            // could not open a room at all.
+            if (!(e.target as HTMLElement)?.closest?.('button, [role="button"], a, input, select, textarea, label')) {
                 try { try { el.setPointerCapture(e.pointerId); } catch { /* ignore */ } } catch { /* older browsers */ }
             }
         });
