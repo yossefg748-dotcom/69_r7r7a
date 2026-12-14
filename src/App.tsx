@@ -1460,7 +1460,10 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 // it clears as he closes in, and comes back if he backs away. Nothing is drawn on
                 // the photo and nothing gets brighter than the wall - the wall simply stops being
                 // in shade, which is what makes the piece read clearer.
-                const ap = Math.max(0, Math.min(1, (3600 - rel) / 2400));
+                // The light belongs to the work he has walked up to. Everything ahead sits in
+                // shade and lifts over the last few strides as he closes in, then falls back as
+                // he leaves it. At arm's length it is full light.
+                const ap = Math.max(0, Math.min(1, (900 - rel) / 700));
                 // The one piece he is level with comes up a little more into the light the faster
                 // the walk is going. It is light, not movement: the work never leaves the wall.
                 const glow = liveNow ? Math.min(0.2, Math.max(0, walkRate - 0.9) * 0.11) : 0;

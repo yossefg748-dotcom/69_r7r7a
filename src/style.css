@@ -1923,10 +1923,10 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
        to nothing at the rim, so there is no edge and it never spills onto the corridor or the
        floor. It clears as he comes up to the piece and comes back when he backs away. */
     background: radial-gradient(closest-side,
-        rgba(0,0,0, calc((1 - var(--ap, 0)) * .215)) 0%,
-        rgba(0,0,0, calc((1 - var(--ap, 0)) * .170)) 38%,
-        rgba(0,0,0, calc((1 - var(--ap, 0)) * .080)) 66%,
-        rgba(0,0,0, calc((1 - var(--ap, 0)) * .022)) 86%,
+        rgba(0,0,0, calc((1 - var(--ap, 0)) * .34)) 0%,
+        rgba(0,0,0, calc((1 - var(--ap, 0)) * .27)) 38%,
+        rgba(0,0,0, calc((1 - var(--ap, 0)) * .13)) 66%,
+        rgba(0,0,0, calc((1 - var(--ap, 0)) * .04)) 86%,
         rgba(0,0,0, 0) 100%);}
 .gl-frame .gl-art { position: relative; z-index: 1; }
 .gl-frame .gl-plaque { position: relative; z-index: 2; }
