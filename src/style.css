@@ -2196,3 +2196,39 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
    behind every photo, and the blur pass that softened its edge, are gone: the photograph sits
    on the white wall on its own. */
 .gl-frame .gl-shade { display: none !important; }
+
+/* ---- search and cart: the two icons sit with the other top-bar controls, plain text and line
+   work like the rest of the site, with a thumb-sized hit area and no box anywhere ---- */
+.gl-topright { position: absolute; top: 44px; right: 16px; z-index: 6; display: flex; align-items: center; gap: 2px; }
+.gl-topright .gl-corner { position: static; top: auto; left: auto; right: auto; }
+.gl-topbtn { padding: 10px 12px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.gl-iconbtn svg { width: 17px; height: 17px; display: block; }
+.gl-cart-count { font-size: 10px; letter-spacing: .04em; color: var(--ds-ink-2); }
+@media (max-width: 420px) { .gl-topright { gap: 0; } .gl-topbtn { padding: 10px 8px; } }
+
+.gl-search, .gl-cart { position: fixed; inset: 0; z-index: 60; background: #fff !important; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 0 48px !important; display: block !important; }
+.gl-search-bar, .gl-cart-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 44px 18px 12px; background: rgba(255,255,255,.96); border-bottom: 1px solid rgba(24,20,18,.1); }
+.gl-search-input { flex: 1 1 auto; min-width: 0; appearance: none; border: 0; border-bottom: 1px solid rgba(24,20,18,.35); background: none; font: inherit; font-size: 17px; color: var(--ds-ink); padding: 8px 2px; outline: none; }
+.gl-search-input::placeholder { color: var(--ds-ink-2); opacity: .7; }
+.gl-search-close, .gl-cart-close { appearance: none; border: 0; background: none; font: inherit; font-size: 22px; line-height: 1; color: var(--ds-ink); padding: 10px 12px; min-width: 44px; min-height: 44px; cursor: pointer; }
+.gl-cart-title { flex: 1 1 auto; font-size: 15px; font-weight: 600; color: var(--ds-ink); letter-spacing: .02em; }
+.gl-cart-title span { font-size: 12px; font-weight: 500; color: var(--ds-ink-2); margin-left: 8px; }
+.gl-search-list, .gl-cart-list { list-style: none; margin: 0; padding: 6px 18px 0; max-width: 760px; }
+.gl-search-hit { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; width: 100%; text-align: left; appearance: none; border: 0; border-bottom: 1px solid rgba(24,20,18,.1); background: none; font: inherit; color: var(--ds-ink); padding: 14px 2px; cursor: pointer; min-height: 56px; }
+.gl-search-hit:active { opacity: .6; }
+.gl-search-name { font-size: 15px; font-weight: 600; }
+.gl-search-sub { grid-row: 2; grid-column: 1; font-size: 12.5px; color: var(--ds-ink-2); direction: rtl; }
+.gl-search-price { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: 12px; letter-spacing: .08em; color: var(--ds-ink-2); white-space: nowrap; }
+.gl-search-hint, .gl-search-none, .gl-cart-empty { margin: 22px 18px; font-size: 14px; color: var(--ds-ink-2); }
+.gl-cart-row { display: grid; grid-template-columns: 56px 1fr auto auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(24,20,18,.1); }
+.gl-cart-row img { width: 56px; height: 70px; object-fit: contain; }
+.gl-cart-name { font-size: 14.5px; font-weight: 600; display: flex; flex-direction: column; gap: 2px; }
+.gl-cart-name i { font-style: normal; font-size: 12.5px; font-weight: 400; color: var(--ds-ink-2); direction: rtl; }
+.gl-cart-price { font-size: 12px; letter-spacing: .08em; color: var(--ds-ink-2); white-space: nowrap; }
+.gl-cart-remove { appearance: none; border: 0; background: none; font: inherit; font-size: 18px; color: var(--ds-ink-2); padding: 8px; min-width: 44px; min-height: 44px; cursor: pointer; }
+.gl-cart-foot { max-width: 760px; margin: 0 auto; padding: 18px 18px 0; }
+.gl-cart-total { display: flex; align-items: baseline; justify-content: space-between; border-top: 1px solid rgba(24,20,18,.16); padding-top: 14px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--ds-ink-2); }
+.gl-cart-total b { font-size: 19px; letter-spacing: .04em; color: var(--ds-ink); }
+.gl-cart-order { box-sizing: border-box !important; display: inline-block !important; margin-top: 18px; font-size: 11.5px !important; font-weight: 700 !important; letter-spacing: .2em !important; line-height: 1.2 !important; text-transform: uppercase !important; color: #fff !important; background: var(--lk-ink, #16130f) !important; text-decoration: none !important; padding: 15px 24px !important; min-height: 44px; width: auto !important; }
+.gl-cart-note { margin-top: 14px; font-size: 12px; line-height: 1.6; color: var(--ds-ink-2); }
+.gl-addcart { appearance: none; border: 0; background: none; font: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--ds-ink); padding: 16px 6px; margin-left: 14px; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }

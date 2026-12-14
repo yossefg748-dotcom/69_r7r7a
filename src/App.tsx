@@ -373,8 +373,8 @@ const CATS: { en: string; ar: string }[] = [{ en: 'Bags', ar: 'الشنط' }, { 
 const BAKED: Layout = {"order": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36"], "gaps": [1000, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300], "edits": {"10": {"price": "EGP 2,800", "name": "69 Jeans Skirt", "sub": "جيبة جينز ٦٩", "desc": "Upcycled · handmade", "sold": false}, "11": {"price": "EGP 690", "name": "Long Sleeve Black Mahroussa", "sub": "لونج سليف محروسة", "desc": "Upcycled · handmade", "sold": false}, "12": {"price": "EGP 750", "name": "Black Long Sleeve Guard", "sub": "لونج سليف جارد أسود", "desc": "Upcycled · handmade", "sold": false}, "13": {"price": "EGP 750", "name": "White Guard Sleeved T-shirt", "sub": "تيشيرت جارد أبيض", "desc": "Upcycled · handmade", "sold": false}, "14": {"price": "EGP 1,500", "name": "Green Guard T-shirt", "sub": "تيشيرت جارد أخضر", "desc": "Upcycled · handmade", "sold": false}, "15": {"price": "EGP 1,500", "name": "Mr. Tshirt", "sub": "مستر تيشيرت", "desc": "Upcycled · handmade", "sold": false}, "16": {"price": "EGP 1,500", "name": "Back To School T-shirt", "sub": "باك تو سكول", "desc": "Upcycled · handmade", "sold": false}, "17": {"price": "EGP 450", "name": "Oceanduntelle Lighter Case", "sub": "جراب ولاعة", "desc": "Upcycled · handmade", "sold": false}, "18": {"price": "EGP 1,500", "name": "Glitch T-shirt", "sub": "تيشيرت جلتش", "desc": "Upcycled · handmade", "sold": true}, "19": {"price": "EGP 1,500", "name": "Red Pop Guard T-shirt", "sub": "ريد بوب جارد", "desc": "Upcycled · handmade", "sold": true}, "20": {"price": "EGP 1,500", "name": "Red Graph T-shirt", "sub": "ريد جراف", "desc": "Upcycled · handmade", "sold": true}, "21": {"price": "EGP 1,500", "name": "Mr. Sayed The Cool Sleeved", "sub": "مستر سيد", "desc": "Black tee with printed cream sleeves · handmade", "sold": false}, "22": {"price": "EGP 3,200", "name": "The Garden Hoodie", "sub": "هودي الجاردن", "desc": "Blanket fabric · handmade", "sold": false}, "23": {"price": "EGP 1,500", "name": "Lines Guard T-shirt", "sub": "تيشيرت لاينز جارد", "desc": "Layered long-sleeve, printed guard graphic · handmade", "sold": false}, "24": {"price": "EGP 750", "name": "White Mahroussa Sleeved T-shirt", "sub": "محروسة أبيض", "desc": "White long-sleeve with the Mahroussa print · handmade", "sold": false}, "25": {"price": "EGP 450", "name": "R7R7A Lighter Case", "sub": "جراب ولاعة ر٧ر٧ا", "desc": "Denim lighter case with metal rings and a carabiner · handmade", "sold": false}, "26": {"price": "EGP 16,900", "name": "Ice Tower Coverta Jacket", "sub": "جاكت أيس تاور", "desc": "Jacket cut from a vintage blanket · handmade", "sold": false}, "27": {"price": "EGP 750", "name": "Red Mahroussa Long Sleeved T-shirt", "sub": "محروسة أحمر", "desc": "Black long-sleeve with the Mahroussa print · handmade", "sold": false}, "28": {"price": "EGP 3,500", "name": "Hacker Skirt", "sub": "جيبة هاكر", "desc": "Denim skirt printed with numbers · handmade", "sold": false}, "29": {"price": "EGP 800", "name": "Greenland Pocket", "sub": "جيب جرينلاند", "desc": "Patchwork pocket from old textile · handmade", "sold": false}, "30": {"price": "EGP 1,000", "name": "Pack of Cigarettes Bag", "sub": "شنطة علبة سجاير", "desc": "Shoulder bag in the shape of a cigarette pack · handmade", "sold": false}, "31": {"price": "EGP 30", "name": "المحروسة", "sub": "ستيكرز المحروسة", "desc": "Sticker pack", "sold": false}, "32": {"price": "EGP 30", "name": "The Guard الحارس", "sub": "ستيكرز الحارس", "desc": "Sticker pack", "sold": false}, "33": {"price": "EGP 30", "name": "R7R7A Tags", "sub": "ر٧ر٧ا تاجز", "desc": "Sticker pack", "sold": false}, "34": {"price": "EGP 300", "name": "69 Flag", "sub": "علم ٦٩", "desc": "Cotton · 40 × 40 cm", "sold": false}, "35": {"price": "EGP 30", "name": "أقوال مأثورة", "sub": "أقوال مأثورة", "desc": "Sticker pack", "sold": false}, "36": {"price": "EGP 1,200", "name": "Mahroussa 69 Bag", "sub": "شنطة محروسة ٦٩", "desc": "Cream shoulder bag, hand-printed · handmade", "sold": false}, "01": {"price": "EGP 1,200", "name": "Egyptian Car Banner Bag", "sub": "شنطة بنر العربية المصرية", "desc": "Upcycled car banner · handmade", "sold": false}, "02": {"price": "EGP 6,900", "name": "69 رحرحة Bag", "sub": "شنطة ٦٩", "desc": "Upcycled · handmade", "sold": false}, "03": {"price": "EGP 2,500", "name": "Dreamy Flower Blanket Hoodie", "sub": "هودي بطانية الزهور", "desc": "Upcycled blanket fabric · handmade", "sold": false}, "04": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve", "sub": "كم الشيتا", "desc": "Long-sleeve with leopard sleeves", "sold": false}, "05": {"price": "EGP 9,600", "name": "Contemporary Greek Vest", "sub": "فيست باتشورك", "desc": "Upcycled patchwork vest · handmade", "sold": false}, "06": {"price": "EGP 2,200", "name": "The Belt", "sub": "الحزام", "desc": "Studded leather · HR buckle", "sold": false}, "07": {"price": "EGP 1,500", "name": "Smart Guard Bag", "sub": "شنطة الجارد", "desc": "Upcycled · handmade", "sold": false}, "08": {"price": "EGP 1,500", "name": "Sparkle Light Cap", "sub": "كاب سباركل", "desc": "Upcycled · handmade", "sold": false}, "09": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve 2", "sub": "كم الشيتا ٢", "desc": "Upcycled · handmade", "sold": false}}};
 // the page runs sandboxed (no localStorage), so drafts live in window.name, which survives reloads of this frame
 const STK = 'gl-state:';
-const stGet = (): { layout?: string; prev?: boolean; nav?: { v?: string; f?: string; r?: number } } => { try { const n = window.name || ''; if (n.startsWith(STK)) return JSON.parse(n.slice(STK.length)); } catch { /* */ } return {}; };
-const stSet = (o: { layout?: string; prev?: boolean; nav?: { v?: string; f?: string; r?: number } }) => { try { window.name = STK + JSON.stringify(o); } catch { /* */ } };
+const stGet = (): { layout?: string; prev?: boolean; nav?: { v?: string; f?: string; r?: number }; cart?: string[] } => { try { const n = window.name || ''; if (n.startsWith(STK)) return JSON.parse(n.slice(STK.length)); } catch { /* */ } return {}; };
+const stSet = (o: { layout?: string; prev?: boolean; nav?: { v?: string; f?: string; r?: number }; cart?: string[] }) => { try { window.name = STK + JSON.stringify(o); } catch { /* */ } };
 
 // Walking used to look up six elements on the scene every single frame, which on a phone
 // is main-thread work taken straight out of the animation. Keep them on the node itself and
@@ -684,6 +684,18 @@ const applyPreset = (k: string) => {
 // its price; the shop confirms every order by hand.
 const ORDER_PHONE = String(CFG.order.whatsappNumber).replace(/[^0-9]/g, '');
 const priceOf = (p: Piece) => (String(p.meta || '').match(/EGP\s*[\d,]+/) || [''])[0];
+const priceNum = (p: Piece) => { const m = String(p.meta || '').match(/EGP\s*([\d,]+)/); return m ? +m[1].replace(/,/g, '') : 0; };
+// A customer types what they see: English name, Arabic name, or a number. Case, spaces,
+// punctuation, Arabic harakat and the alef/ya/ta-marbuta variants are all folded away, so
+// "الرحلة" and "الرحله" and "el r7r7a" all land on the same piece.
+const normSearch = (t: string) => String(t || '')
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647')
+    .replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A')
+    .replace(/[^a-z0-9\u0600-\u06FF]+/g, '');
 const orderText = (p: Piece) => CFG.order.messageTemplate
     .replace('{num}', p.num || p.n)
     .replace('{name}', p.name)
@@ -1107,6 +1119,19 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const [archLeaving, setArchLeaving] = useState(false);
     const archSw = useRef<{ x: number; y: number } | null>(null);
     const [catalog, setCatalog] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [query, setQuery] = useState('');
+    const [cartOpen, setCartOpen] = useState(false);
+    // the cart lives in window.name like the layout draft: this page runs sandboxed, so it
+    // survives a reload of the tab but is not written anywhere
+    const [cart, setCart] = useState<string[]>(() => { const c = stGet().cart; return Array.isArray(c) ? c : []; });
+    const putCart = (next: string[]) => { setCart(next); stSet({ ...stGet(), cart: next }); };
+    // hooks, so they are declared here and not inside the overlays they belong to
+    const swipeSearch = useSwipeBack(() => setSearchOpen(false));
+    const swipeCart = useSwipeBack(() => setCartOpen(false));
+    const inCart = (p: Piece) => cart.includes(p.n);
+    const addToCart = (p: Piece) => { if (!cart.includes(p.n)) putCart([...cart, p.n]); };
+    const removeFromCart = (n: string) => putCart(cart.filter((x) => x !== n));
     const [allLeaving, setAllLeaving] = useState(false);
     // the swipe hook must be called on every render, never inside the grid's conditional JSX
     const swipeAll = useSwipeBack(() => { setAllLeaving(true); window.setTimeout(() => { setAllLeaving(false); setCatalog(false); }, 240); });
@@ -2005,6 +2030,18 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
         hoverRef.current = null;
     };
 
+    // opening a piece from a list (search, cart) uses the same camera move the All grid does
+    const openFromList = (p: Piece) => {
+        const i = PIECES.findIndex((x) => x.n === p.n);
+        if (i >= 0) { targetRef.current = DEPTHS[i] + 90; camRef.current = Math.max(0, DEPTHS[i] + 60); }
+        openRef.current = p; setOpen(p);
+    };
+    const cartHref = (() => {
+        const lines = cart.map((n) => PIECES.find((x) => x.n === n)).filter(Boolean).map((p) => `· ${(p as Piece).num || (p as Piece).n} · ${(p as Piece).name} — ${priceOf(p as Piece) || 'price on request'}`);
+        const total = cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0);
+        const body = `Hello 69 رحرحة — I'd like to order:\n${lines.join('\n')}\nTotal: EGP ${total.toLocaleString('en-US')}\n(Prices are in EGP, and every order is confirmed by hand.)`;
+        return `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(body)}`;
+    })();
     const openPiece = (p: Piece, i: number) => {
         if (dragRef.current?.moved) return;
         hoverRef.current = null;
@@ -2336,8 +2373,17 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 </div>
                 {/* no instructions in the corridor: it carries no hint text */}
                 {!EDIT_MODE && ARCH_DEMO.map((a) => (<span key={`l${a.k}`} className="gl-archlabel" lang="ar" dir="rtl" aria-hidden="true">ادخل</span>))}
-                <button type="button" className="gl-corner" style={{ left: 'auto', right: 16 }} onClick={onAbout} aria-label="About us">about us<span className="gl-chev"> ›</span></button>
-                <button type="button" className="gl-corner gl-all-btn" onClick={() => setCatalog(true)} aria-label="All products">All</button>
+                <div className="gl-topright">
+                    <button type="button" className="gl-corner gl-topbtn" onClick={() => setCatalog(true)} aria-label="All products">All</button>
+                    <button type="button" className="gl-corner gl-topbtn gl-iconbtn" onClick={() => { setQuery(''); setSearchOpen(true); }} aria-label="Search the pieces by name">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.4" fill="none" stroke="currentColor" strokeWidth="1.2" /><path d="M10.5 10.5 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
+                    </button>
+                    <button type="button" className="gl-corner gl-topbtn gl-iconbtn" onClick={() => setCartOpen(true)} aria-label={cart.length ? `Your cart, ${cart.length} pieces` : 'Your cart, empty'}>
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.6 2.6h1.9l1.7 7.3h7.1l1.3-5.2H5" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" /><circle cx="6.3" cy="12.9" r="1.05" fill="currentColor" /><circle cx="11.3" cy="12.9" r="1.05" fill="currentColor" /></svg>
+                        {cart.length > 0 && <span className="gl-cart-count">{cart.length}</span>}
+                    </button>
+                    <button type="button" className="gl-corner gl-topbtn" onClick={onAbout} aria-label="About us">about us<span className="gl-chev"> ›</span></button>
+                </div>
                 <button type="button" className="gl-sound" onClick={toggleSound} aria-label={soundOn ? (muted ? 'Unmute ambient sound' : 'Mute ambient sound') : 'Tap for ambient sound'}><svg className="gl-sound-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 6.1h2.3L8.1 3.5v9L4.9 9.9H2.6z" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round" />{soundOn && !muted ? <><path d="M10.3 5.7a3.3 3.3 0 0 1 0 4.6" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" /><path d="M12.1 4.1a5.6 5.6 0 0 1 0 7.8" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" /></> : <path d="M10.4 5.9l4 4.2M14.4 5.9l-4 4.2" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />}</svg><span className="gl-sound-words">{soundOn ? (muted ? 'sound off' : 'sound on') : 'tap for sound'}</span></button>
                 <div className="gl-controls">
                     <button type="button" className="gl-btn" onClick={() => walk(-1)} onPointerDown={() => startHold(-1)} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}>‹ Back</button>
@@ -2400,8 +2446,69 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     </div>
                 </div>
             )}
+            {searchOpen && (
+                <div className="gl-overlay gl-search" role="dialog" aria-modal="true" aria-label="Search the pieces" {...swipeSearch}>
+                    <div className="gl-search-bar">
+                        <input
+                            className="gl-search-input"
+                            autoFocus
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="search by name · دوّر بالاسم"
+                            aria-label="Search by product name"
+                            dir="auto"
+                        />
+                        <button type="button" className="gl-search-close" onClick={() => setSearchOpen(false)} aria-label="Close search">×</button>
+                    </div>
+                    {normSearch(query) ? (
+                        <div className="gl-search-list">
+                            {PIECES.filter((p) => normSearch(`${p.name} ${p.sub} ${p.num || p.n}`).includes(normSearch(query))).map((p) => (
+                                <button key={p.n} type="button" className="gl-search-hit" onClick={() => { setSearchOpen(false); openFromList(p); }}>
+                                    <span className="gl-search-name">{p.name}</span>
+                                    <span className="gl-search-sub">{p.sub}</span>
+                                    <span className="gl-search-price">{priceOf(p)}</span>
+                                </button>
+                            ))}
+                            {PIECES.filter((p) => normSearch(`${p.name} ${p.sub} ${p.num || p.n}`).includes(normSearch(query))).length === 0 && (
+                                <p className="gl-search-none">nothing by that name · مفيش حاجة بالاسم ده</p>
+                            )}
+                        </div>
+                    ) : (
+                        <p className="gl-search-hint">type a name, or a piece number · اكتب اسم أو رقم القطعة</p>
+                    )}
+                </div>
+            )}
+            {cartOpen && (
+                <div className="gl-overlay gl-cart" role="dialog" aria-modal="true" aria-label="Your cart" {...swipeCart}>
+                    <div className="gl-cart-bar">
+                        <div className="gl-cart-title">Your cart · <bdi dir="rtl">السلة</bdi> <span>{cart.length} {cart.length === 1 ? 'piece' : 'pieces'}</span></div>
+                        <button type="button" className="gl-cart-close" onClick={() => setCartOpen(false)} aria-label="Close cart">×</button>
+                    </div>
+                    {cart.length === 0 ? (
+                        <p className="gl-cart-empty">nothing chosen yet · لسه مفيش حاجة</p>
+                    ) : (
+                        <>
+                            <ul className="gl-cart-list">
+                                {cart.map((n) => PIECES.find((p) => p.n === n)).filter(Boolean).map((p) => (
+                                    <li key={(p as Piece).n} className="gl-cart-row">
+                                        <img src={(p as Piece).img} alt="" draggable={false} />
+                                        <span className="gl-cart-name">{(p as Piece).name}<i>{(p as Piece).sub}</i></span>
+                                        <span className="gl-cart-price">{priceOf(p as Piece)}</span>
+                                        <button type="button" className="gl-cart-remove" onClick={() => removeFromCart((p as Piece).n)} aria-label={`Remove ${(p as Piece).name}`}>×</button>
+                                    </li>
+                                ))}
+                            </ul>
+                            <div className="gl-cart-foot">
+                                <div className="gl-cart-total"><span>Total</span><b>EGP {cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0).toLocaleString('en-US')}</b></div>
+                                <a className="gl-cart-order" href={cartHref} target="_blank" rel="noopener noreferrer">Order on WhatsApp ↗</a>
+                                <p className="gl-cart-note">Prices in EGP. The order opens a WhatsApp message to the studio and every order is confirmed by hand. Nothing is charged on this site.</p>
+                            </div>
+                        </>
+                    )}
+                </div>
+            )}
             {room !== null && <Room key={room} k={room} onBack={() => { roomRef.current = null; setRoom(null); }} onPiece={(p) => { openRef.current = p; setOpen(p); }} />}
-            {open && <ProductView key={open.n} piece={open} onClose={closeDialog} />}
+            {open && <ProductView key={open.n} piece={open} onClose={closeDialog} onAdd={addToCart} inCart={inCart(open)} />}
         </>
     );
 }
@@ -2715,7 +2822,7 @@ function Room({ k, onBack, onPiece }: { k: number; onBack: () => void; onPiece: 
     );
 }
 
-function ProductView({ piece, onClose }: { piece: Piece; onClose: () => void }) {
+function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose: () => void; onAdd?: (p: Piece) => void; inCart?: boolean }) {
     // Escape closes it, like the close control: a page with a way out should answer the keyboard too
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } };
@@ -2925,13 +3032,13 @@ function ProductView({ piece, onClose }: { piece: Piece; onClose: () => void }) 
                             {(() => {
                                 const full = `${piece.meta}${piece.note ? ` · ${piece.note}` : ''}`;
                                 const m = full.match(/^(EGP\s*[\d,]+)\s*(?:·\s*)?(.*)$/);
-                                if (!m) return (<><Paragraph>{full}</Paragraph><div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : <TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer">Order now</TextLink>}</div></>);
+                                if (!m) return (<><Paragraph>{full}</Paragraph><div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : (<><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer">Order now</TextLink>{onAdd && <button type="button" className="gl-addcart" onClick={() => onAdd(piece)}>{inCart ? 'In your cart ✓' : 'Add to cart'}</button>}</>)}</div></>);
                                 return (
                                     <div className="gl-buy">
                                         <div className="gl-buy-l">
                                             <div className="gl-price">{m[1]}</div>
                                         </div>
-                                        <div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : <TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer">Order now</TextLink>}</div>
+                                        <div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : (<><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer">Order now</TextLink>{onAdd && <button type="button" className="gl-addcart" onClick={() => onAdd(piece)}>{inCart ? 'In your cart ✓' : 'Add to cart'}</button>}</>)}</div>
                                     </div>
                                 );
                             })()}
