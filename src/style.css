@@ -12,8 +12,12 @@ body { background: var(--ds-page); }
 html:has(.gl-app), html:has(.gl-app) body { overflow-x: hidden; }
 .gl-in { animation: glIn .55s cubic-bezier(.22,.8,.3,1) both; }
 .gl-out { animation: glOut .45s cubic-bezier(.55,.06,.68,.19) both; }
-@keyframes glIn { from { opacity: 0; transform: scale(1.07); } to { opacity: 1; transform: none; } }
-@keyframes glOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.93); } }
+/* Jo: "المنتجات بالخلف بتتحرك لما ادخل" - the products at the back moved when he entered, and
+   this was why: the whole screen scaled from 1.07 to 1 on the way in (and to 0.93 on the way
+   out), which is a transform on every piece in the corridor at once. A screen change is a fade
+   now: no scale, so nothing in the corridor moves except by his walking. */
+@keyframes glIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes glOut { from { opacity: 1; } to { opacity: 0; } }
 
 .gl-hero { height: 100%; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .gl-hero-logo { width: 172px; max-width: 46%; display: block; }
