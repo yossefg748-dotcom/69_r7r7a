@@ -1151,6 +1151,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const [archLeaving, setArchLeaving] = useState(false);
     const archSw = useRef<{ x: number; y: number } | null>(null);
     const [catalog, setCatalog] = useState(false);
+    const [roomSide, setRoomSide] = useState(1);   // which wall the doorway he tapped is on
     const [searchOpen, setSearchOpen] = useState(false);
     const [query, setQuery] = useState('');
     const [cartOpen, setCartOpen] = useState(false);
@@ -2505,7 +2506,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 <div className="gl-world" ref={worldRef}>
                     <div className="gl-wallsurf gl-wall-l" style={{ width: 1000, height: 2 * corridorGeom().halfH, top: '50%', transform: `translate(-50%, -50%) translate3d(calc(-1 * (min(56vw, 540px) + 90px)), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
                     <div className="gl-wallsurf gl-wall-r" style={{ width: 1000, height: 2 * corridorGeom().halfH, top: '50%', transform: `translate(-50%, -50%) translate3d(calc(min(56vw, 540px) + 90px), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(-90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
-                    {!EDIT_MODE && ARCH_DEMO.map((a) => { const cn = CATS[a.k]; const az = ARCHZ; const g = corridorGeom(); return <div key={a.k} className="gl-archdemo" role="button" aria-label={`ادخل ${cn.en}`} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoom(a.k); }} data-s={a.side} data-z={az} style={{ transform: archTf(a.side, az, cam), visibility: 'hidden', width: `${(ROOM.archW * g.S).toFixed(1)}px`, height: `${(ROOM.archH * g.S).toFixed(1)}px` }}><span className="gl-archrecess" aria-hidden="true" /><img src={doorArt} alt="" aria-hidden="true" className="gl-archleaf" draggable={false} decoding="async" /></div>; })}
+                    {!EDIT_MODE && ARCH_DEMO.map((a) => { const cn = CATS[a.k]; const az = ARCHZ; const g = corridorGeom(); return <div key={a.k} className="gl-archdemo" role="button" aria-label={`ادخل ${cn.en}`} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoomSide(a.side); setRoom(a.k); }} data-s={a.side} data-z={az} style={{ transform: archTf(a.side, az, cam), visibility: 'hidden', width: `${(ROOM.archW * g.S).toFixed(1)}px`, height: `${(ROOM.archH * g.S).toFixed(1)}px` }}><span className="gl-archrecess" aria-hidden="true" /><img src={doorArt} alt="" aria-hidden="true" className="gl-archleaf" draggable={false} decoding="async" /></div>; })}
                     <div className="gl-cap" aria-hidden="true" />
                     <div className="gl-pieces" style={{ transform: `translateZ(${cam}px)` }}>
                     {PIECES.map((p, i) => (
@@ -2716,7 +2717,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     )}
                 </div>
             )}
-            {room !== null && <Room key={room} k={room} onBack={() => { roomRef.current = null; setRoom(null); }} onPiece={(p) => { openRef.current = p; setOpen(p); }} />}
+            {room !== null && <Room key={room} k={room} from={roomSide} onBack={() => { roomRef.current = null; setRoom(null); }} onPiece={(p) => { openRef.current = p; setOpen(p); }} />}
             {open && <ProductView key={open.n} piece={open} onClose={closeDialog} onAdd={addToCart} inCart={inCart(open)} />}
         </>
     );
@@ -2913,7 +2914,7 @@ const ROOM_IDS: string[][] = [
     ['06', '17', '25', '29'],
 ];
 type RoomItem = { n: string; img: string; name: string; price: string; piece?: Piece };
-function Room({ k, onBack, onPiece }: { k: number; onBack: () => void; onPiece: (p: Piece) => void }) {
+function Room({ k, from, onBack, onPiece }: { k: number; from: number; onBack: () => void; onPiece: (p: Piece) => void }) {
     const world = useRef<HTMLDivElement>(null);
     const yaw = useRef(0);
     const pos = useRef({ x: 0, z: 150 });
@@ -2992,7 +2993,9 @@ function Room({ k, onBack, onPiece }: { k: number; onBack: () => void; onPiece: 
     items.forEach((it, i) => { if (i < 15) walls[order[i % 3]].push(it); else walls[2].push(it); });
     const name = CATS[k] || { en: '', ar: '' };
     return (
-        <div className="rm" role="dialog" aria-label={name.en}
+        <>
+        <div className="rm-backdrop" aria-hidden="true" />
+        <div className="rm" role="dialog" aria-label={name.en} style={{ ["--rm-turn" as any]: `${-from * 62}deg` }}
             onPointerDown={(e) => { backAcc.current = 0; cancelAnimationFrame(rmRaf.current); rv.current = { t: 0, yaw: 0, walk: 0 }; drag.current = { x: e.clientX, y: e.clientY, moved: false }; }}
             onPointerMove={(e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; const dy = e.clientY - d.y; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) d.moved = true; if (d.moved) { movedAt.current = performance.now(); if (Math.abs(dx) > Math.abs(dy) * 0.8) { backAcc.current += dx > 0 ? dx : dx * 0.5; if (backAcc.current > 90) { leaveRoom(); return; } } const nw = performance.now(); const dtm = nw - rv.current.t; if (rv.current.t && dtm > 0 && dtm < 120) { rv.current.yaw = rv.current.yaw * 0.55 + (-dx * 0.28 / dtm) * 0.45; rv.current.walk = rv.current.walk * 0.55 + (dy * 1.1 / dtm) * 0.45; } else { rv.current.yaw = 0; rv.current.walk = 0; } rv.current.t = nw; yaw.current -= dx * 0.28; step(dy * 1.1); d.x = e.clientX; d.y = e.clientY; apply(false); } }}
             onPointerUp={() => { const mv = drag.current?.moved; if (mv && performance.now() - rv.current.t < 90) { rv.current.yaw = Math.max(-0.5, Math.min(0.5, rv.current.yaw)); rv.current.walk = Math.max(-2.5, Math.min(2.5, rv.current.walk)); glide(); } window.setTimeout(() => { drag.current = null; }, 0); }}
@@ -3037,6 +3040,7 @@ function Room({ k, onBack, onPiece }: { k: number; onBack: () => void; onPiece: 
             {items.length === 0 && <div className="rm-empty">Coming soon · قريباً</div>}
             <div className="rm-hint">drag to look around and walk (down = forward) · tap a piece</div>
         </div>
+        </>
     );
 }
 
