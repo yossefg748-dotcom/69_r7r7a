@@ -986,6 +986,7 @@ let stepLast = -1;
 let stepFired = 0;
 let stepWatch: number | null = null;
 let nextStepAt = 0;
+let stepEvery = 0;   // seconds between footfalls, straight from the scroll speed
 let walkRate = 0;
 let lastMoveAt = 0;
 // how loud one footfall sits under the room. The takes are all normalised to one peak, so this is
@@ -1058,14 +1059,21 @@ const driveWalk = (speed: number) => {
     walkRate = walkRate + (target - walkRate) * (target > walkRate ? 0.55 : 0.3);
     { const dbg = (window as any).__drive || ((window as any).__drive = []); if (dbg.length < 200) dbg.push({ v: Math.round(speed * 1000) / 1000, t: Math.round(target * 100) / 100, r: Math.round(walkRate * 100) / 100 }); }
     (window as unknown as { __walkRate?: number }).__walkRate = Math.round(walkRate * 100) / 100;
-    // no movement, no feet: the walk stops where he stops and starts again on his next move
-    if (walkRate < 0.08) { nextStepAt = 0; return; }
+    // The feet follow the scroll exactly: one step for every stride of ground he covers, so a
+    // quick scroll is quick steps, a slow one is slow steps, and standing still is silence. It
+    // follows in both directions and it follows at once - the lag the old tempo had is what made
+    // the walk feel detached from his hand.
+    const stridePx = ROOM.stride * corridorGeom().S;
+    const want = speed > 0.02 ? Math.max(0.13, Math.min(1.15, stridePx / (speed * 1000))) : 0;
+    stepEvery = want ? (stepEvery ? stepEvery + (want - stepEvery) * 0.55 : want) : 0;
+    if (!stepEvery) { nextStepAt = 0; return; }
     const now = rig.ctx.currentTime;
     // a step that was due while he was still is not a backlog: a fresh start begins now
-    if (!nextStepAt || now - nextStepAt > 0.6) nextStepAt = now + 0.04;
+    if (!nextStepAt || now - nextStepAt > 0.6) nextStepAt = now + 0.03;
     if (nextStepAt < now + 0.05) {
         fireStep(rig.ctx, nextStepAt);
-        nextStepAt += (STEP_PERIOD_S / Math.max(0.5, walkRate)) * (0.93 + Math.random() * 0.14);
+        // never a catch-up burst: the next footfall is a whole interval after the last one
+        nextStepAt = Math.max(nextStepAt, now) + stepEvery * (0.94 + Math.random() * 0.12);
     }
 };
 const silenceWalk = () => {
@@ -1375,7 +1383,10 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                   // the one he is beside comes in and faces him. walkRate is the speed the feet
                   // are already following, so this reads the same thing he hears.
                   const calm = Math.max(0, Math.min(1, (2.35 - walkRate) / 0.5));
-                  const f = Math.max(0, Math.min(1, (760 - rel) / 640)) * calm;
+                  // eased, not linear: the work leaves the wall and settles into its turn with a
+                  // slow start and a soft arrival, so it reads as a real object swinging to face him
+                  const fr0 = Math.max(0, Math.min(1, (760 - rel) / 640)) * calm;
+                  const f = fr0 * fr0 * (3 - 2 * fr0);
                   if (f < 0.002) {
                     // nothing to place: the wall keeps every work exactly where it hangs
                     if (ns.tf !== '') { ns.tf = ''; fr[ni].style.transform = st.tf; }
@@ -1414,7 +1425,8 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                   if (l2 < margin) shift = margin - l2;
                   else if (r2 > iw - margin) shift = iw - margin - r2;
                   const xEff = xPull + (shift * (persp + rel)) / persp;
-                  const tf = `translate(-50%, -50%) translate3d(${xEff.toFixed(1)}px, ${st.hang.toFixed(1)}px, ${-st.rel}px) rotateY(${yaw.toFixed(1)}deg) scale(${kk.toFixed(3)})`;
+                  const tilt = -(f * 2.6);   // a hair of tilt as it turns, so the turn is in real space, not a flat slide
+                  const tf = `translate(-50%, -50%) translate3d(${xEff.toFixed(1)}px, ${st.hang.toFixed(1)}px, ${-st.rel}px) rotateX(${tilt.toFixed(2)}deg) rotateY(${yaw.toFixed(1)}deg) scale(${kk.toFixed(3)})`;
                   if (tf !== ns.tf) { ns.tf = tf; fr[ni].style.transform = tf; }
                   }
                 }
@@ -1436,7 +1448,8 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                   }
               });
             }
-            { const sa: any = scene; if (!sa.__a) sa.__a = Array.from(scene.querySelectorAll<HTMLElement>('.gl-archdemo')); (sa.__a as HTMLElement[]).forEach((el) => { const z = +(el.dataset.z || 0); const rel = z - c; el.style.transform = archTf(+(el.dataset.s || 1), z, c); el.style.visibility = rel < 30 || rel > 3600 ? 'hidden' : 'visible'; const op = Math.round(Math.max(0, Math.min(1, (950 - rel) / 650)) * 100) / 100; if ((el as any).__o !== op) { (el as any).__o = op; el.style.setProperty('--open', String(op)); } el.classList.toggle('near', rel > 60 && rel < 760); const sd = +(el.dataset.s || 1); el.style.setProperty('--ox', Math.max(-260, Math.min(430, 86 + sd * rel * 0.25)) + 'px'); }); }
+            { const sa: any = scene; if (!sa.__a) sa.__a = Array.from(scene.querySelectorAll<HTMLElement>('.gl-archdemo')); (sa.__a as HTMLElement[]).forEach((el) => { const z = +(el.dataset.z || 0); const rel = z - c; el.style.transform = archTf(+(el.dataset.s || 1), z, c); el.style.visibility = rel < 30 || rel > 3600 ? 'hidden' : 'visible'; const op = Math.round(Math.max(0, Math.min(1, (950 - rel) / 650)) * 100) / 100; if ((el as any).__o !== op) { (el as any).__o = op; el.style.setProperty('--open', String(op)); } el.classList.toggle('near', rel > 60 && rel < 760); const sd = +(el.dataset.s || 1); el.style.setProperty('--ox', Math.max(-260, Math.min(430, 86 + sd * rel * 0.25)) + 'px'); // the door swings into its own room as he comes level with it, the way the gate at the end does: shut on the wall while it is far, // clear of the corridor before it is big enough to crowd him or to meet the door opposite. One transform on the leaf, no CSS.
+const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLElement>('.gl-archleaf')); if (leaf) { if (!(leaf as any).__hinge) { (leaf as any).__hinge = 1; leaf.style.transformOrigin = sd < 0 ? '100% 50%' : '0% 50%'; leaf.style.transition = 'none'; leaf.style.backfaceVisibility = 'visible'; } const sw = Math.max(0, Math.min(1, (2400 - rel) / 1000)); const deg = Math.round(sw * 92) * (sd < 0 ? -1 : 1); if ((leaf as any).__deg !== deg) { (leaf as any).__deg = deg; leaf.style.transform = `rotateY(${deg}deg)`; } } }); }
             // the door's label: one per opening, pinned to the opening's own projected place on
             // screen, sized in screen pixels so it is legible at any distance, and only drawn once
             // the gate has swung. It never floats on the floor and never appears on a shut door.
@@ -1566,14 +1579,18 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 const dim = Math.min(DIM_MAX, Math.max(0, (rel - DIM_NEAR) / DIM_SPAN)) * dimEase;
                 // nothing is ever half a piece: a work that would reach past the frame shrinks
                 // in its own plane just enough to sit inside it, so the edge never cuts it
-                if (rel > 0 && rel < 1500) {
-                    const g = G0;
-                    const st = st0;
-                    const sc = g.persp / (g.persp + Math.max(rel, 40));
-                    const lim = viewW / 2 - 6;
-                    const cx = Math.abs(st.x) * sc;
-                    const hw = st.fw * sc * 0.5 * Math.cos((st.rot * Math.PI) / 180);
-                    const k = cx + hw > lim ? Math.max(0.3, Math.min(1, (lim - cx) / Math.max(hw, 1))) : 1;
+                // Jo: the visitor walks and the art stays still. Only the work he has come level
+                // with may move; every other work keeps its own size and its own place on the
+                // wall, and if the frame edge cuts one as he passes, that is what a wall does.
+                {
+                    const k = i === liveI ? (() => {
+                        const g = G0;
+                        const sc = g.persp / (g.persp + Math.max(rel, 40));
+                        const lim = viewW / 2 - 6;
+                        const cx = Math.abs(st0.x) * sc;
+                        const hw = st0.fw * sc * 0.5 * Math.cos((st0.rot * Math.PI) / 180);
+                        return cx + hw > lim ? Math.max(0.3, Math.min(1, (lim - cx) / Math.max(hw, 1))) : 1;
+                    })() : 1;
                     const q = Math.round(k * 100) / 100;
                     if (el.dataset.gk !== String(q)) { el.dataset.gk = String(q); el.style.setProperty('--gk', String(q)); }
                 }
