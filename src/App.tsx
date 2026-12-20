@@ -973,7 +973,9 @@ const stepT = { t: 0, spd: 0, acc: 0 };
 const STEP_S = 0.46;
 // ---- the step: a real man's leather dress shoe on a hard floor ----
 // where the last frame left the camera, so the walk knows how fast he is going
-const walkSteps = { prev: NaN, v: 0, at: 0, t: 0 };
+// the camera position of the last frame and the ground covered since the last footfall.
+// Nothing else paces the walk: no clock, no smoothing, no separate timer.
+const walkSteps = { prev: NaN, acc: 0, dir: 0, first: false, t: 0 };
 // ---- the walk: one real step per footfall, never a loop ----
 // Six takes of one man walking in leather-soled shoes, cut from a single recording, so the
 // weight of the shoe, the room round it and the difference between one footfall and the next
@@ -985,10 +987,7 @@ let stepTried = false;
 let stepLast = -1;
 let stepFired = 0;
 let stepWatch: number | null = null;
-let nextStepAt = 0;
-let stepEvery = 0;   // seconds between footfalls, straight from the scroll speed
 let walkRate = 0;
-let lastMoveAt = 0;
 // how loud one footfall sits under the room. The takes are all normalised to one peak, so this is
 // the only level the walk has, and it is the level the old recording played at: quiet, under the
 // space, never in front of it.
@@ -1030,55 +1029,45 @@ const fireStep = (ctx: AudioContext, at: number) => {
     stepFired++;
     (window as unknown as { __steps?: number }).__steps = stepFired;
 };
-// The render loop sleeps the moment the camera is still, so nothing would put the walk down when
-// the movement actually ends. This keeps its own clock and stops the feet.
-const startStepWatch = () => {
-    if (stepWatch !== null) return;
-    stepWatch = window.setInterval(() => {
-        if (audioMuted) return;
-        if (performance.now() - lastMoveAt < 180) return;
-        if (walkRate === 0 && nextStepAt === 0) return;
-        walkRate = 0; nextStepAt = 0;
-        (window as unknown as { __walkRate?: number }).__walkRate = 0;
-    }, 100);
-};
-// one frame of movement, in world px: any movement is a walk at his own pace, no movement is a
-// standstill. Speed never becomes tempo.
-const driveWalk = (speed: number) => {
+// One footfall for every stride of ground the camera covers, counted off the same camera
+// position that was drawn on this frame. Touch, momentum, wheel and the eased snap all move that
+// one number, so the feet follow whichever of them is moving him, in either direction, with no
+// clock of their own and nothing that trails behind. Stop moving and the steps stop.
+const stepByDistance = (dC: number) => {
+    // one stride of ground, in the corridor's own units: about a pace for a man walking the hall,
+    // so the whole corridor is a few dozen steps rather than a handful
+    const stridePx = Math.max(90, ROOM.stride * corridorGeom().S * 0.42);
+    if (!(stridePx > 1)) return;
     const rig = audioRig;
-    if (!rig || audioMuted || rig.ctx.state !== 'running' || !CFG.sound.steps) return;
+    if (!rig || audioMuted || rig.ctx.state !== 'running' || !CFG.sound.steps) { walkSteps.acc = 0; walkSteps.first = false; return; }
     loadSteps(rig.ctx);
-    startStepWatch();
-    if (speed > 0.02) lastMoveAt = performance.now();
-    // A gentle scroll is his own pace, about 1x. A hard flick takes him up into a run, about
-    // 2.6x, because that is what he is doing in the corridor. It follows him smoothly both ways,
-    // and stopping brings him back to a standstill.
-    const target = speed > 0.02 ? Math.max(1, Math.min(2.6, 1 + speed * 2.2)) : 0;
-    // attack faster than it lets go: a flick of the thumb is over in a tenth of a second, and
-    // the run has to be there before it ends, while a stop still settles rather than cuts
-    walkRate = walkRate + (target - walkRate) * (target > walkRate ? 0.55 : 0.3);
-    { const dbg = (window as any).__drive || ((window as any).__drive = []); if (dbg.length < 200) dbg.push({ v: Math.round(speed * 1000) / 1000, t: Math.round(target * 100) / 100, r: Math.round(walkRate * 100) / 100 }); }
-    (window as unknown as { __walkRate?: number }).__walkRate = Math.round(walkRate * 100) / 100;
-    // The feet follow the scroll exactly: one step for every stride of ground he covers, so a
-    // quick scroll is quick steps, a slow one is slow steps, and standing still is silence. It
-    // follows in both directions and it follows at once - the lag the old tempo had is what made
-    // the walk feel detached from his hand.
-    const stridePx = ROOM.stride * corridorGeom().S;
-    const want = speed > 0.02 ? Math.max(0.13, Math.min(1.15, stridePx / (speed * 1000))) : 0;
-    stepEvery = want ? (stepEvery ? stepEvery + (want - stepEvery) * 0.55 : want) : 0;
-    if (!stepEvery) { nextStepAt = 0; return; }
-    const now = rig.ctx.currentTime;
-    // a step that was due while he was still is not a backlog: a fresh start begins now
-    if (!nextStepAt || now - nextStepAt > 0.6) nextStepAt = now + 0.03;
-    if (nextStepAt < now + 0.05) {
-        fireStep(rig.ctx, nextStepAt);
-        // never a catch-up burst: the next footfall is a whole interval after the last one
-        nextStepAt = Math.max(nextStepAt, now) + stepEvery * (0.94 + Math.random() * 0.12);
+    // the hand goes down and the first pixel of travel is a step: no waiting for momentum to build
+    if (walkSteps.first) {
+        if (!dC) return;
+        walkSteps.first = false;
+        walkSteps.acc = 0;
+        walkSteps.dir = dC > 0 ? 1 : -1;
+        fireStep(rig.ctx, rig.ctx.currentTime + 0.004);
+        return;
     }
+    if (!dC) return;
+    const dir = dC > 0 ? 1 : -1;
+    // turning round starts a fresh stride: he does not owe himself a footfall from the way back
+    if (dir !== walkSteps.dir) { walkSteps.dir = dir; walkSteps.acc = 0; }
+    walkSteps.acc += dC;
+    let fired = 0;
+    while (Math.abs(walkSteps.acc) >= stridePx && fired < 3) {
+        walkSteps.acc -= dir * stridePx;
+        fireStep(rig.ctx, rig.ctx.currentTime + 0.004);
+        fired++;
+    }
+    // a snap across the room is one step, not a burst of them
+    if (fired === 3) walkSteps.acc = 0;
 };
 const silenceWalk = () => {
-    walkRate = 0;
-    nextStepAt = 0;
+    walkSteps.acc = 0;
+    walkSteps.dir = 0;
+    walkSteps.first = false;
 };
 
 
@@ -1493,21 +1482,21 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
             // forward while he moves and holds where it is when he stops. The camera crosses the
             // hall far faster than a person walks, so speed quickens the feet a little and then
             // stops mattering, instead of turning the walk into a run.
+            // the feet are counted off this frame's camera position, every frame, before the
+            // frame draws anything that could read it
             { const nowMs = performance.now();
               if (!Number.isFinite(walkSteps.prev)) { walkSteps.prev = c; walkSteps.t = nowMs; }
-              const dC = Math.abs(c - walkSteps.prev);
+              const dC = c - walkSteps.prev;
               const dT = Math.max(4, nowMs - walkSteps.t);
               walkSteps.prev = c; walkSteps.t = nowMs;
-              // speed, not distance per frame: a phone that draws at 120 Hz takes half the step
-              // per frame of one at 60 for the same flick of the thumb, so anything keyed to the
-              // per-frame distance reads a fast swipe as a stroll. World px per millisecond is
-              // the same number on every screen, and it is the number the walk should follow.
-              const speed = dC / dT;
-              // up fast, down gently: a flick has to be in the run band inside the first tenth of
-              // a second, and letting go should settle rather than cut
-              const tau = speed > walkSteps.v ? 70 : 150;
-              walkSteps.v += (speed - walkSteps.v) * (1 - Math.exp(-dT / tau));
-              if (nowMs - walkSteps.at >= 33) { walkSteps.at = nowMs; driveWalk(walkSteps.v); } }
+              (window as unknown as { __camZ?: number }).__camZ = Math.round(c * 100) / 100;
+              // the feet, counted off this frame's own camera travel
+              stepByDistance(dC);
+              // and the same travel in the one number the near work reads, so a fast flick still
+              // holds the wall still. It no longer touches the sound.
+              const sp = Math.abs(dC) / dT;
+              const want = sp > 0.02 ? Math.min(2.6, 1 + sp * 2.2) : 0;
+              walkRate += (want - walkRate) * (1 - Math.exp(-dT / (want > walkRate ? 70 : 150))); }
             const DPR = window.devicePixelRatio || 2;
             const statics = staticsRef.current;
             // Only the work he is passing may change the file its photo draws: the neighbours
@@ -2050,7 +2039,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         if (Date.now() - audioStartedAt < 600) return;
         // the whole audio behaviour: one short sound turning it on, one turning it off, and
         // nothing in between. There is no bed and no music under the walk.
-        if (muted) { audioMuted = false; walkSteps.prev = NaN; walkSteps.v = 0; walkRate = 0; playCreak(0.5, 0.4); setMuted(false); }
+        if (muted) { audioMuted = false; walkSteps.prev = NaN; walkSteps.acc = 0; playCreak(0.5, 0.4); setMuted(false); }
         else { playCreak(0.34, 0.4); silenceWalk(); audioMuted = true; setMuted(true); }
         rig.gain.gain.setTargetAtTime(0.0001, rig.ctx.currentTime, 0.05);
     };
@@ -2072,6 +2061,8 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
     };
     const dragStart = (clientX: number, clientY: number, target: EventTarget | null) => {
         startLoop();
+        // the hand going down arms the first footfall: the first pixel of travel fires it
+        walkSteps.first = true;
         if ((target as HTMLElement)?.closest?.('button.gl-sound')) return;
         hoverRef.current = null;
         if (momRef.current !== 0) { momRef.current = 0; targetRef.current = camRef.current; }
@@ -2233,6 +2224,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         el.addEventListener('touchcancel', (e) => dragEnd(e.target), { passive: true });
         el.addEventListener('wheel', (e) => {
             startLoop();
+            walkSteps.first = true;
             freeMoveRef.current = true;
             try { startAudio(); } catch { /* optional */ }
             targetRef.current = Math.max(0, Math.min(MAXCAM, targetRef.current + e.deltaY * 1.4));
