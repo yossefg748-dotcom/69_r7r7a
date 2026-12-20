@@ -2349,3 +2349,24 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 .gl-ed-wrap .gl-ed-form { padding: 8px 0 2px; }
 .gl-ed-wrap .gl-ed-gap { margin: 8px 0 2px; }
 .gl-ed-row img { background: #fff; border: 1px solid #eee; }
+
+/* ---- Jo: the All grid loses its pieces while it scrolls ----
+   The thumbnails were lazy-loaded inside a fixed, momentum-scrolled panel. On his phone the
+   browser drops a lazy image once it leaves the viewport and does not always bring it back, so a
+   row he had already seen came back blank as he scrolled past again - and the half-drawn row
+   under the sticky bar read as ghosting. Every thumbnail now loads with the page and stays
+   loaded, the bar is opaque instead of 94% white so nothing shows through it, and the grid keeps
+   enough room at the end to clear the floating control bar. */
+.gl-all-bar { background: var(--lk-w1, #fff) !important; }
+.gl-all-grid { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* ---- Jo: the pieces are too small and the white around them too big ----
+   The photo box kept a wide margin inside every cell, so a tee sat as a stamp in a field of white.
+   The margin is now a hair, the cell is a little taller, and the rows and columns sit closer
+   together, so the piece is the thing on the page. Two across at 390 still, with the name clear of
+   the next row. */
+.gl-all-grid { gap: 26px 14px !important; padding: 14px 12px calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
+.gl-all-img { aspect-ratio: 4 / 5 !important; }
+.gl-all-img img { padding: 2% 2% 3% !important; object-position: center bottom !important; }
+.gl-all-name { margin-top: 8px !important; font-size: 12.5px !important; line-height: 1.3 !important; }
+.gl-all-img em { left: 3% !important; bottom: 3% !important; }

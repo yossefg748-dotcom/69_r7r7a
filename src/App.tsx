@@ -2670,12 +2670,12 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                 openRef.current = p;
                                 setOpen(p);
                             }}>
-                                <span className="gl-all-img"><img src={CATALOG_IMG[`./photos/c-${p.n}.webp`] || p.img} alt={p.alt} loading="lazy" decoding="async" draggable={false} />{p.sold && <em>sold out</em>}</span>
+                                <span className="gl-all-img"><img src={CATALOG_IMG[`./photos/c-${p.n}.webp`] || p.img} alt={p.alt} loading="eager" decoding="async" draggable={false} />{p.sold && <em>sold out</em>}</span>
                                 <span className="gl-all-name">{p.name}</span>
                             </button>
                         ) : (
                             <div key="redcap" className="gl-all-card gl-all-static">
-                                <span className="gl-all-img"><img src={redCap} alt="Red Eyes Cap" loading="lazy" decoding="async" draggable={false} /></span>
+                                <span className="gl-all-img"><img src={redCap} alt="Red Eyes Cap" loading="eager" decoding="async" draggable={false} /></span>
                                 <span className="gl-all-name">Red Eyes Cap</span>
                             </div>
                         ))}
