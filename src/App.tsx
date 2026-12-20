@@ -439,27 +439,29 @@ const GATE_PULLBACK = 150;   // stand closer to the door: it fills the frame ins
 let ENDWALL = 0;
 let ARCHZ = 0;        // the category door's place on the wall - set by buildCorridor
 let ARCHZ_STOP = 0;   // where he stands in front of a doorway - set by buildCorridor
-// the gate is sized to the window, not to the frame: his door, the invitation under it and a
-// real margin all have to fit above the bottom bar. At 1440x900 a full-height door put the line
-// straight onto Back / Walk in, and lifting the line instead only moved the collision. The door
-// and its invitation scale together - the invitation hangs off the door's own height - so the
-// drawn door is scaled until the three of them fit, with air under the line.
+// Jo: the doors are as tall as the screen. The gate is no longer shrunk to leave room under it -
+// it is drawn to the height that puts its top edge on the top edge of the frame and its foot on
+// the floor at the stop, and his line still hangs off the foot, where it has always been. Width
+// follows the same factor, so the door keeps the proportions of a real door.
 const GATE_CTRL_ROW = 56;   // the bottom bar, in px
 const GATE_LABEL_H = 52;    // his line and the English, plus the gap under the door
 const GATE_AIR = 10;        // daylight between the line and the bar
-const gateFit = () => {
+// the floor under the gate, and the room his line and the bottom bar need below it
+const GATE_FOOT_GAP = GATE_CTRL_ROW + GATE_LABEL_H - 8;
+// how far the gate stands from the eye when he stops in front of it, in px. It is the endwall's
+// own depth plus the offset the world itself sits at, measured on the built site at 390x844, and
+// it is the same number at every frame size because it is geometry, not a share of the frame.
+const GATE_STOP_DEPTH = 300;
+const gateFrame = () => {
     const g = corridorGeom();
-    const persp = g.persp || 470;
-    const relStop = 210 + GATE_PULLBACK;
-    const doorPx = (ROOM.doorH * persp * persp) / (persp + relStop);   // its height on screen at the stop
+    const persp = g.persp || 500;
+    const sc = persp / (persp + GATE_STOP_DEPTH);   // how much the stop's depth shrinks it
     const vh = window.innerHeight || 900;
-    // the gate hangs below the horizon, and shrinking it lifts its bottom by only half of what
-    // it loses, so the room for it is twice the space left under it once the bar, his line and
-    // the air are taken out - measured against the real thing, not modelled
-    const hang = 0.17 * vh;
-    const room = 2 * (vh - GATE_CTRL_ROW - GATE_LABEL_H - GATE_AIR) - vh - hang;
-    return Math.max(0.5, Math.min(1, doorPx > 40 ? room / doorPx : 1));
+    const topW = (0 - vh / 2) / sc;                // the top edge of the frame, in world px
+    const botW = ((vh - GATE_FOOT_GAP) - vh / 2) / sc;
+    return { sc, drawn: botW - topW, mid: (topW + botW) / 2 };
 };
+const gateFit = () => gateFrame().drawn / Math.max(1, ROOM.doorH * corridorGeom().S);
 let MAXCAM = 0;
 let DOORTRIG = 0;
 let DOORZ = 0;
@@ -1918,11 +1920,10 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             const endwall = cached<HTMLElement>(scene, 'endwall', () => scene.querySelector<HTMLElement>('.gl-endwall'));
             if (endwall && !doorZoomRef.current) {
                 const relE = DOORZ - 60 - c;
-                const { floorOff: eh, S: es } = corridorGeom();
-                // the door hangs a touch high in the frame, and up close it takes the whole screen
-                // and centres itself, so the last state before entering is the door and nothing else
-                const lift = relE < 2600 ? viewH * -0.148 : viewH * 0.05;
-                endwall.style.transform = `translate(-50%, -50%) translate3d(0px, ${(eh - (ROOM.doorH * es) / 2 + lift).toFixed(1)}px, ${-relE}px)`;
+                // the gate is drawn to the height of the frame and stood on the floor at the
+                // stop, so walking up to it fills the screen with the door and nothing else
+                const gate = gateFrame();
+                endwall.style.transform = `translate(-50%, -50%) translate3d(0px, ${gate.mid.toFixed(1)}px, ${-relE}px)`;
                 if (relE < 2600 && scene.style.perspectiveOrigin !== '50% 50%') scene.style.perspectiveOrigin = '50% 50%';
                 endwall.style.opacity = '1';
             }
