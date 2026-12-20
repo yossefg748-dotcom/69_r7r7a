@@ -2379,3 +2379,33 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 .gl-scene .gl-track img, .gl-scene .gl-stage img { animation: none !important; }
 .gl-scene .gl-sky, .gl-scene .gl-sky *, .gl-scene .gl-cloudsheet, .gl-scene .gl-flock,
 .gl-scene .gl-bird, .gl-scene .gl-flockfront, .gl-scene .gl-halo { animation: none !important; animation-play-state: paused !important; }
+
+/* ---- the order sheet ----
+   Jo: ORDER NOW asks for the customer's details and hands the whole order to his WhatsApp. The
+   sheet keeps the brand's look: white paper, hairline rules, no box round the controls, the piece's
+   name in the serif face, and one black button. One screen on a phone. */
+.gl-of { position: fixed; inset: 0; z-index: 400; background: rgba(20,17,14,.42); display: flex;
+    align-items: flex-end; justify-content: center; }
+.gl-of-card { position: relative; width: 100%; max-width: 520px; max-height: 94dvh; overflow-y: auto;
+    background: #fff; color: #16130f; border-radius: 16px 16px 0 0;
+    padding: 22px 20px calc(22px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 40px rgba(0,0,0,.18); }
+.gl-of-x { position: absolute; top: 8px; right: 10px; appearance: none; border: 0; background: none;
+    font-size: 26px; line-height: 1; padding: 6px 10px; color: #16130f; cursor: pointer; }
+.gl-of-card h3 { margin: 0 6px 4px 0; font-family: var(--lk-font-h, Georgia, 'Times New Roman', serif);
+    font-size: 19px; font-weight: 500; letter-spacing: .04em; line-height: 1.3; }
+.gl-of-price { margin: 0 0 10px; font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+.gl-of-lead { margin: 0 0 14px; font-size: 12.5px; line-height: 1.5; color: #6b665e; }
+.gl-of-f { display: grid; grid-template-columns: 26px 1fr; grid-template-rows: auto auto; align-items: center;
+    column-gap: 10px; padding: 10px 0 4px; border-bottom: 1px solid rgba(22,19,15,.16); margin-bottom: 6px; }
+.gl-of-i { grid-row: 1 / span 2; display: flex; align-items: center; justify-content: center; color: #16130f; }
+.gl-of-i svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5;
+    stroke-linecap: round; stroke-linejoin: round; }
+.gl-of-f b { grid-column: 2; font-size: 10.5px; font-weight: 600; letter-spacing: .12em;
+    text-transform: uppercase; color: #8a857c; margin: 0 0 2px; }
+.gl-of-f input { grid-column: 2; grid-row: 1; appearance: none; border: 0; background: none; padding: 0;
+    font: inherit; font-size: 16px; color: #16130f; width: 100%; min-width: 0; outline: none; }
+.gl-of-f input::placeholder { color: #b9b4aa; }
+.gl-of-err { margin: 10px 0 0; font-size: 12.5px; color: #a3231b; }
+.gl-of-send { appearance: none; width: 100%; margin-top: 16px; border: 0; background: #16130f; color: #fff;
+    font: inherit; font-size: 14px; font-weight: 700; letter-spacing: .06em; padding: 15px 18px;
+    border-radius: 999px; cursor: pointer; }
