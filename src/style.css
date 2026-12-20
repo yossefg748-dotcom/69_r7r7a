@@ -1639,7 +1639,7 @@ svg.gl-bend { opacity: .62 !important; }
 .gl-pv .gl-order-wrap .gl-sold-out { display: inline-block !important; padding: 18px 30px !important;
     font-size: 12px !important; font-weight: 700 !important; letter-spacing: .2em !important;
     text-transform: uppercase !important; color: rgba(22, 19, 15, .45) !important; background: none !important; border: 0 !important; }
-.gl-pv .gl-price { font-weight: 700 !important; font-size: calc(16px * var(--lk-scale, 1)) !important; }
+.gl-pv .gl-price { font-weight: 700 !important; font-size: calc(27px * var(--lk-scale, 1)) !important; }
 
 /* the caption reads as one thing with the work: it starts on the work's own left edge */
 .gl-cap { text-align: left !important; }
@@ -2303,3 +2303,49 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 @media (min-width: 900px) {
   .gl-pv .gl-track img { max-width: 44vw !important; max-height: 64vh !important; }
 }
+
+/* ---- Jo: the price and ORDER NOW face each other on one line ----
+   The price keeps the left, ORDER NOW keeps the right on the same line, both larger than they
+   were. The wrap steps out of the way (display: contents) so ORDER NOW is a real row item level
+   with the price, and Add to cart drops to a line under them, still on the right. */
+.gl-pv .gl-buy { display: grid !important; grid-template-columns: 1fr auto !important;
+    align-items: end !important; column-gap: 10px !important; row-gap: 6px !important; }
+.gl-pv .gl-buy > .gl-buy-l { grid-column: 1 !important; grid-row: 1 !important; min-width: 0; }
+.gl-pv .gl-buy > .gl-order-wrap { display: contents !important; }
+.gl-pv .gl-buy > .gl-order-wrap > a { grid-column: 2 !important; grid-row: 1 !important;
+    justify-self: end !important; align-self: end !important; width: max-content !important;
+    max-width: none !important; white-space: nowrap !important; font-size: 16px !important;
+    font-weight: 800 !important; letter-spacing: 0 !important; line-height: 1.1 !important;
+    padding: 0 0 6px !important; }
+.gl-pv .gl-buy > .gl-order-wrap > a svg { width: 1em !important; height: 1em !important;
+    margin-right: .34em !important; vertical-align: -0.08em !important; }
+.gl-pv .gl-buy > .gl-order-wrap > .gl-addcart,
+.gl-pv .gl-buy > .gl-order-wrap > .gl-sold-out { grid-column: 2 !important; grid-row: 2 !important;
+    justify-self: end !important; width: max-content !important; white-space: nowrap !important; }
+.gl-pv .gl-buy > .gl-order-wrap > .gl-addcart { font-size: 11px !important; padding: 7px 12px !important; }
+.gl-pv .gl-buy > .gl-buy-l > .gl-price { font-size: 24px !important; line-height: 1.1 !important;
+    white-space: nowrap !important; }
+
+/* ---- Jo: the editor on a phone ----
+   The corridor is drawn 24px past the screen on every side; that bleed is what lets the walk fill
+   a phone. The editor inherited it, so the panel started off the left edge and everything inside
+   ran past the right one. In edit mode the app stops bleeding and the page scrolls normally. */
+.gl-app.gl-ed-mode { margin: 0 !important; height: auto !important; min-height: 100dvh; overflow: visible !important; }
+.gl-app.gl-ed-mode .gl-screen { position: static !important; height: auto !important; }
+.gl-app.gl-ed-mode .gl-ed { height: auto !important; min-height: 100dvh; overflow: visible !important; }
+
+/* ---- Jo: the editor reads as sections, one under the other ----
+   Each part gets its own heading and its own card, so the panel reads top to bottom instead of
+   running as one long list. Every card stays inside the phone width. */
+.gl-ed-sec-head { margin: 20px 0 8px; padding-top: 14px; border-top: 1px solid #e3dfd6; }
+.gl-ed-sec-head b { display: block; font-size: 15px; letter-spacing: .01em; }
+.gl-ed-sec-head small { display: block; margin-top: 3px; color: #666; font-size: 12px; line-height: 1.4; }
+.gl-ed-spacing, .gl-ed-cats { background: #fbfaf7; border: 1px solid #e8e4da; border-radius: 12px;
+    padding: 12px; margin: 10px 0; }
+.gl-ed-spacing b, .gl-ed-cats b { font-size: 14px; }
+.gl-ed-wrap { background: #fbfaf7; border: 1px solid #e8e4da; border-radius: 12px;
+    padding: 8px 10px; margin: 8px 0; box-sizing: border-box; }
+.gl-ed-wrap .gl-ed-row { border-bottom: 0; padding: 2px 0; }
+.gl-ed-wrap .gl-ed-form { padding: 8px 0 2px; }
+.gl-ed-wrap .gl-ed-gap { margin: 8px 0 2px; }
+.gl-ed-row img { background: #fff; border: 1px solid #eee; }

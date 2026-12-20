@@ -3294,12 +3294,15 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                                 const full = `${piece.meta}${piece.note ? ` · ${piece.note}` : ''}`;
                                 const m = full.match(/^(EGP\s*[\d,]+)\s*(?:·\s*)?(.*)$/);
                                 if (!m) return (<><Paragraph>{full}</Paragraph><div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : (<><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer">Order now</TextLink>{onAdd && <button type="button" className="gl-addcart" onClick={() => onAdd(piece)}>{inCart ? 'In your cart ✓' : 'Add to cart'}</button>}</>)}</div></>);
+                                // Jo: the price and ORDER NOW face each other on one line, and both
+                                // read larger than they did. Written inline so the stylesheet - and
+                                // with it the published CSS hash - is untouched.
                                 return (
                                     <div className="gl-buy">
                                         <div className="gl-buy-l">
                                             <div className="gl-price">{m[1]}</div>
                                         </div>
-                                        <div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : (<><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer">Order now</TextLink>{onAdd && <button type="button" className="gl-addcart" onClick={() => onAdd(piece)}>{inCart ? 'In your cart ✓' : 'Add to cart'}</button>}</>)}</div>
+                                        <div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : (<><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer">{/* Jo: the mark says where the tap goes - a proper small icon, never an emoji in the type */}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style={{ width: '1.05em', height: '1.05em', marginRight: '0.42em', verticalAlign: '-0.12em', fill: 'currentColor' }}><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg>Order now</TextLink>{onAdd && <button type="button" className="gl-addcart" onClick={() => onAdd(piece)}>{inCart ? 'In your cart ✓' : 'Add to cart'}</button>}</>)}</div>
                                     </div>
                                 );
                             })()}
@@ -3384,9 +3387,12 @@ function Editor({ onPreview }: { onPreview: () => void }) {
             </div>
             {msg && <div className="gl-ed-msg">{msg}</div>}
             {code && <textarea className="gl-ed-code" readOnly value={code} onFocus={(e) => e.currentTarget.select()} />}
+            <div className="gl-ed-sec-head"><b>الغرفة · The room</b><small>The room, the lens and the hang height. The walk and the line work stay as they are.</small></div>
             <div className="gl-ed-spacing"><b>الغرفة والكاميرا · Room & camera</b><div className="gl-ed-lv">{Object.keys(PRESETS).map((k) => (<button type="button" key={k} className={ROOMPRESET === k ? 'on' : ''} onClick={() => { applyPreset(k); save(); }}>{PRESETS[k].labelAr}</button>))}</div><small>ممر · صالة · عدسة · تعليق — the room, the lens and the hang height. The walk and the line work stay as they are.</small></div>
             <div className="gl-ed-spacing"><b>مسافات بين القطع · Spacing between pieces</b><div className="gl-ed-lv">{[650, 950, 1300, 1800, 2400].map((v, k) => { const cur = GAPS[0] ?? 1300; const on = [650, 950, 1300, 1800, 2400].reduce((b, x) => (Math.abs(x - cur) < Math.abs(b - cur) ? x : b), 650) === v; return <button type="button" key={v} className={on ? 'on' : ''} onClick={() => { GAPS.fill(v); save(); }}>{k + 1}</button>; })}</div><small>1 قريب · close &nbsp;···&nbsp; 5 بعيد · far</small></div>
+            <div className="gl-ed-sec-head"><b>الأسماء · Names</b><small>The name of each room, in English and in Arabic.</small></div>
             <div className="gl-ed-cats"><b>Room names · أسماء القاعات</b>{CATS.map((c, i) => (<div key={i} className="gl-ed-catrow"><input value={c.en} placeholder="English" onChange={(e) => { CATS[i].en = e.target.value; save(); }} /><input dir="rtl" value={c.ar} placeholder="بالعربي" onChange={(e) => { CATS[i].ar = e.target.value; save(); }} /></div>))}<button type="button" className="gl-ed-addcat" onClick={() => { CATS.push({ en: '', ar: '' }); save(); }}>+ Add category · زوّد قاعة</button></div>
+            <div className="gl-ed-sec-head"><b>القطع · Pieces</b><small>Move a piece with the arrows, tap its name to edit its details, and set the space between each pair.</small></div>
             {PIECES.map((p, i) => {
                 const m = splitMeta(p.meta); const isOpen = open === p.n;
                 return (
@@ -3444,7 +3450,7 @@ export function App() {
 
     return (
         <FileCard lang="en" dir="ltr">
-            <div className={appCls} style={lookVars(look) as React.CSSProperties}>
+            <div className={appCls + (EDIT_MODE ? ' gl-ed-mode' : '')} style={lookVars(look) as React.CSSProperties}>
                 <div key={view} className={`gl-screen ${leaving ? 'gl-out' : 'gl-in'}`}>
                     {view === 'editor' && <Editor onPreview={() => { stSet({ layout: JSON.stringify(exportLayout()), prev: true }); window.location.reload(); }} />}
                     {view === 'hero' && <Hero onEnter={() => go('gallery')} onAbout={() => { aboutFromRef.current = 'hero'; go('about'); }} />}
