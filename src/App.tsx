@@ -1,6 +1,6 @@
 import { FOOT_RIGHT, FOOT_LEFT, footPath } from './footprint';
 import { SPARROW_SOUND } from './sparrowSound';
-import { WALK_SOUND } from './walkSound';
+import { STEP_TAKES } from './stepSound';
 import { DOOR_CREAK } from './doorCreak';
 import skyArt from './photos/sky.webp';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -969,85 +969,106 @@ const stepT = { t: 0, spd: 0, acc: 0 };
 // one stride, in seconds. A calm walk lands a foot every ~460 ms, and both the marks and the
 // sound read off this one number, so they cannot drift apart.
 const STEP_S = 0.46;
-// ---- the step: a fine classic heel on stone, made in code ----
-// Two events, the way a heeled shoe actually lands: the small hard heel strike first, then the
-// sole settling a moment after it. Each is a resonant ring rather than a recorded click, so it
-// can be tuned and it costs nothing to ship. Three takes of one shoe, picked at random.
+// ---- the step: a real man's leather dress shoe on a hard floor ----
 // where the last frame left the camera, so the walk knows how fast he is going
 const walkSteps = { prev: NaN, v: 0, at: 0, t: 0 };
-// ---- the walk: the recording itself, running forward with him and holding when he stops ----
-// Not single hits fired one by one: one real continuous walk, played as it was recorded. Its
-// speed follows his movement and it freezes where it is the moment he stops, so the feet and the
-// ground he covers are the same event.
-let walkBuf: AudioBuffer | null = null;
-let walkSrc: AudioBufferSourceNode | null = null;
-let walkGain: GainNode | null = null;
-let walkLoading = false;
+// ---- the walk: one real step per footfall, never a loop ----
+// Six takes of one man walking in leather-soled shoes, cut from a single recording, so the
+// weight of the shoe, the room round it and the difference between one footfall and the next
+// are the recording's own. A take plays on each footfall, never the same one twice running, so
+// nothing about the walk repeats on a clock.
+let stepBufs: AudioBuffer[] = [];
+let stepLoading = false;
+let stepTried = false;
+let stepLast = -1;
+let stepFired = 0;
+let stepWatch: number | null = null;
+let nextStepAt = 0;
 let walkRate = 0;
 let lastMoveAt = 0;
-const loadWalk = (ctx: AudioContext) => {
-    if (walkBuf || walkLoading) return;
-    walkLoading = true;
-    try {
-        const bin = atob(WALK_SOUND.split(',')[1]);
-        const ab = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) ab[i] = bin.charCodeAt(i);
-        ctx.decodeAudioData(ab.buffer, (b) => { walkBuf = b; walkLoading = false; }, () => { walkLoading = false; });
-    } catch { walkLoading = false; }
-};
-const ensureWalk = (ctx: AudioContext) => {
-    loadWalk(ctx);
-    if (!walkBuf || walkSrc) return;
-    const g = ctx.createGain(); g.gain.value = 0; g.connect(ctx.destination);
-    const src = ctx.createBufferSource();
-    src.buffer = walkBuf; src.loop = true;
-    src.connect(g);
-    try { src.start(0); } catch { return; }
-    walkGain = g; walkSrc = src;
-    // The render loop sleeps the moment the camera is still, so nothing would tell the walk to
-    // stop. This keeps its own clock and puts her down when the movement has actually ended.
-    window.setInterval(() => {
-        const rig = audioRig;
-        if (!rig || !walkGain || !walkSrc || audioMuted) return;
-        if (performance.now() - lastMoveAt < 180 || walkRate === 0) return;
-        walkRate = 0;
+// how loud one footfall sits under the room. The takes are all normalised to one peak, so this is
+// the only level the walk has, and it is the level the old recording played at: quiet, under the
+// space, never in front of it.
+const STEP_GAIN = 0.32;
+// one footfall every 620 ms at his own pace, quicker as he moves: the cadence the walk always
+// had, now carried by single steps instead of by the rate of a loop
+const STEP_PERIOD_S = 0.62;
+const loadSteps = (ctx: AudioContext) => {
+    if (stepLoading || stepTried) return;
+    stepTried = true;
+    stepLoading = true;
+    let left = STEP_TAKES.length;
+    const done = () => { if (--left === 0) stepLoading = false; };
+    STEP_TAKES.forEach((url, i) => {
         try {
-            const now = rig.ctx.currentTime;
-            walkSrc.playbackRate.setTargetAtTime(0.0001, now, 0.06);
-            walkGain.gain.setTargetAtTime(0, now, 0.06);
-        } catch { /* it is already quiet */ }
+            const bin = atob(url.split(',')[1]);
+            const ab = new Uint8Array(bin.length);
+            for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
+            ctx.decodeAudioData(ab.buffer, (b) => { stepBufs[i] = b; done(); }, done);
+        } catch { done(); }
+    });
+};
+// one footfall: a take, a hair louder or quieter and a hair slower or quicker, because a person
+// is not a metronome
+const fireStep = (ctx: AudioContext, at: number) => {
+    const ready = stepBufs.filter(Boolean);
+    if (!ready.length) return;
+    let pick = (Math.random() * ready.length) | 0;
+    if (ready.length > 1 && pick === stepLast) pick = (pick + 1) % ready.length;
+    stepLast = pick;
+    const src = ctx.createBufferSource();
+    src.buffer = ready[pick];
+    src.playbackRate.value = 0.97 + Math.random() * 0.06;
+    const g = ctx.createGain();
+    g.gain.value = STEP_GAIN * (0.94 + Math.random() * 0.12);
+    src.connect(g); g.connect(ctx.destination);
+    try { src.start(Math.max(ctx.currentTime + 0.002, at)); } catch { return; }
+    src.onended = () => { try { g.disconnect(); } catch { /* already gone */ } };
+    stepFired++;
+    (window as unknown as { __steps?: number }).__steps = stepFired;
+};
+// The render loop sleeps the moment the camera is still, so nothing would put the walk down when
+// the movement actually ends. This keeps its own clock and stops the feet.
+const startStepWatch = () => {
+    if (stepWatch !== null) return;
+    stepWatch = window.setInterval(() => {
+        if (audioMuted) return;
+        if (performance.now() - lastMoveAt < 180) return;
+        if (walkRate === 0 && nextStepAt === 0) return;
+        walkRate = 0; nextStepAt = 0;
         (window as unknown as { __walkRate?: number }).__walkRate = 0;
     }, 100);
 };
-// one frame of movement, in world px: any movement is a walk at her own pace, no movement is a
+// one frame of movement, in world px: any movement is a walk at his own pace, no movement is a
 // standstill. Speed never becomes tempo.
 const driveWalk = (speed: number) => {
     const rig = audioRig;
     if (!rig || audioMuted || rig.ctx.state !== 'running' || !CFG.sound.steps) return;
-    ensureWalk(rig.ctx);
-    if (!walkSrc || !walkGain) return;
+    loadSteps(rig.ctx);
+    startStepWatch();
     if (speed > 0.02) lastMoveAt = performance.now();
-    // A gentle scroll is her own pace, about 1x. A hard flick takes her up into a run, about 2.6x,
-    // because that is what he is doing in the corridor. It follows him smoothly both ways, and
-    // stopping takes her to a standstill.
+    // A gentle scroll is his own pace, about 1x. A hard flick takes him up into a run, about
+    // 2.6x, because that is what he is doing in the corridor. It follows him smoothly both ways,
+    // and stopping brings him back to a standstill.
     const target = speed > 0.02 ? Math.max(1, Math.min(2.6, 1 + speed * 2.2)) : 0;
     // attack faster than it lets go: a flick of the thumb is over in a tenth of a second, and
     // the run has to be there before it ends, while a stop still settles rather than cuts
     walkRate = walkRate + (target - walkRate) * (target > walkRate ? 0.55 : 0.3);
     { const dbg = (window as any).__drive || ((window as any).__drive = []); if (dbg.length < 200) dbg.push({ v: Math.round(speed * 1000) / 1000, t: Math.round(target * 100) / 100, r: Math.round(walkRate * 100) / 100 }); }
-    const now = rig.ctx.currentTime;
-    try {
-        walkSrc.playbackRate.setTargetAtTime(Math.max(0.0001, walkRate), now, 0.08);
-        // at a standstill the recording holds its place, so it is faded out rather than left
-        // sitting on one frozen sample
-        walkGain.gain.setTargetAtTime(walkRate > 0.02 ? 0.9 : 0, now, walkRate > 0.02 ? 0.04 : 0.09);
-    } catch { /* the walk keeps its place */ }
     (window as unknown as { __walkRate?: number }).__walkRate = Math.round(walkRate * 100) / 100;
+    // no movement, no feet: the walk stops where he stops and starts again on his next move
+    if (walkRate < 0.08) { nextStepAt = 0; return; }
+    const now = rig.ctx.currentTime;
+    // a step that was due while he was still is not a backlog: a fresh start begins now
+    if (!nextStepAt || now - nextStepAt > 0.6) nextStepAt = now + 0.04;
+    if (nextStepAt < now + 0.05) {
+        fireStep(rig.ctx, nextStepAt);
+        nextStepAt += (STEP_PERIOD_S / Math.max(0.5, walkRate)) * (0.93 + Math.random() * 0.14);
+    }
 };
 const silenceWalk = () => {
     walkRate = 0;
-    const rig = audioRig;
-    if (rig && walkGain) { try { walkGain.gain.setTargetAtTime(0, rig.ctx.currentTime, 0.03); } catch { /* already silent */ } }
+    nextStepAt = 0;
 };
 
 
@@ -1084,7 +1105,7 @@ const ensureAudio = (): AudioRig | null => {
             audioRig = buildAudio(); audioStartedAt = Date.now();
             // decode the heels on the tap, not on the first step: the stride starts the moment the
             // corridor opens, and a step whose recording is still decoding is a step he never hears
-            if (audioRig) { loadWalk(audioRig.ctx); audioRig.ctx.onstatechange = () => { soundUI?.(!!audioRig && audioRig.ctx.state === 'running' && !audioMuted); }; }
+            if (audioRig) { loadSteps(audioRig.ctx); audioRig.ctx.onstatechange = () => { soundUI?.(!!audioRig && audioRig.ctx.state === 'running' && !audioMuted); }; }
         }
         const fadeIn = () => {
             soundUI?.(true);
