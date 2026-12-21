@@ -46,6 +46,7 @@ import cImg35 from './photos/c-35.webp';
 import cImg36 from './photos/c-36.webp';
 import doorArt from './photos/door.webp';
 import doorLeafArt from './photos/door-leaf.webp';
+import doorLeafArtR from './photos/door-leaf-r.webp';
 import doorCover from './photos/door-cover.webp';
 import redCap from './photos/redcap.webp';
 import pBanner from './photos/p-banner.webp';
@@ -735,6 +736,20 @@ const archTf = (side: number, z: number, c: number) => {
     const h = ROOM.archH * S;
     return `translate(-50%, -50%) translate3d(${(side * (wallX - 4)).toFixed(1)}px, ${(floorOff - h / 2).toFixed(1)}px, ${-rel}px) rotateY(${-side * 90}deg)`;
 };
+
+// The iron gate across the corridor, just before the doorways: shut and in full view as he
+// comes down the hall, it swings open on its two wall hinges as he walks up to it, and what lies
+// beyond comes into view. One leaf per side, hinged on its own wall, opening away from him.
+const XGATE = { back: 500, openFrom: 1600, openTo: 650, maxDeg: 84 };
+const xgateZ = () => ARCHZ - XGATE.back;
+const xgateSize = () => { const { wallX, floorOff, ceilOff } = corridorGeom(); const H = Math.min(floorOff + ceilOff * 0.8, wallX * 2.15); return { W: wallX * 2, H }; };
+const xgateTf = (c: number) => {
+    const { floorOff } = corridorGeom();
+    const { H } = xgateSize();
+    const rel = Math.max(xgateZ() - c, 40);
+    return `translate(-50%, -50%) translate3d(0px, ${(floorOff - H / 2).toFixed(1)}px, ${-rel}px)`;
+};
+const xgateDeg = (c: number) => Math.round(Math.max(0, Math.min(1, (XGATE.openFrom - (xgateZ() - c)) / (XGATE.openFrom - XGATE.openTo))) * XGATE.maxDeg);
 
 // curved-perspective wireframe (the bent hallway): every corridor line is a
 // smooth quadratic arc converging on the vanishing point
@@ -1726,7 +1741,28 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
               });
             }
             { const sa: any = scene; if (!sa.__a) sa.__a = Array.from(scene.querySelectorAll<HTMLElement>('.gl-archdemo')); (sa.__a as HTMLElement[]).forEach((el) => { const z = +(el.dataset.z || 0); const rel = z - c; el.style.transform = archTf(+(el.dataset.s || 1), z, c); el.style.visibility = (rel < 30 || rel > 3600 || (ROOM.archW * corridorGeom().S * (corridorGeom().persp / (corridorGeom().persp + Math.max(rel, 1))) < 18)) ? 'hidden' : 'visible'; const op = Math.round(Math.max(0, Math.min(1, (950 - rel) / 650)) * 100) / 100; if ((el as any).__o !== op) { (el as any).__o = op; el.style.setProperty('--open', String(op)); } el.classList.toggle('near', rel > 60 && rel < 760); const sd = +(el.dataset.s || 1); el.style.setProperty('--ox', Math.max(-260, Math.min(430, 86 + sd * rel * 0.25)) + 'px'); // the door swings into its own room as he comes level with it, the way the gate at the end does: shut on the wall while it is far, // clear of the corridor before it is big enough to crowd him or to meet the door opposite. One transform on the leaf, no CSS.
-const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLElement>('.gl-archleaf')); if (leaf) { if (!(leaf as any).__hinge) { (leaf as any).__hinge = 1; leaf.style.transformOrigin = sd < 0 ? '100% 50%' : '0% 50%'; leaf.style.transition = 'none'; leaf.style.backfaceVisibility = 'visible'; } const sw = Math.max(0, Math.min(1, (2400 - rel) / 1000)); const deg = Math.round(sw * 92) * (sd < 0 ? -1 : 1); if ((leaf as any).__deg !== deg) { (leaf as any).__deg = deg; leaf.style.transform = `rotateY(${deg}deg)`; } } }); }
+const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLElement>('.gl-archleaf')); if (leaf) { if (!(leaf as any).__hinge) { (leaf as any).__hinge = 1; leaf.style.transformOrigin = sd < 0 ? '100% 50%' : '0% 50%'; leaf.style.transition = 'none'; leaf.style.backfaceVisibility = 'visible'; } const sw = 0 * Math.max(0, Math.min(1, (2400 - rel) / 1000)); const deg = Math.round(sw * 92) * (sd < 0 ? -1 : 1); if ((leaf as any).__deg !== deg) { (leaf as any).__deg = deg; leaf.style.transform = `rotateY(${deg}deg)`; } } }); }
+            { const sa: any = scene; if (sa.__xg === undefined) sa.__xg = scene.querySelector<HTMLElement>('.gl-xgate');
+              const xg = sa.__xg as HTMLElement | null;
+              if (xg) {
+                  const rel = xgateZ() - c;
+                  const vis = rel > 30 && rel < 9000;
+                  if ((xg as any).__vis !== vis) { (xg as any).__vis = vis; xg.style.visibility = vis ? 'visible' : 'hidden'; }
+                  if (vis) {
+                      xg.style.transform = xgateTf(c);
+                      const { W, H } = xgateSize();
+                      const wk = `${W.toFixed(0)}x${H.toFixed(0)}`;
+                      if ((xg as any).__wk !== wk) { (xg as any).__wk = wk; xg.style.width = `${W.toFixed(1)}px`; xg.style.height = `${H.toFixed(1)}px`; }
+                      const deg = xgateDeg(c);
+                      if ((xg as any).__deg !== deg) {
+                          const was = (xg as any).__deg || 0; (xg as any).__deg = deg;
+                          const L = xg.children[0] as HTMLElement | undefined, R = xg.children[1] as HTMLElement | undefined;
+                          if (L) L.style.transform = `rotateY(${deg}deg)`;
+                          if (R) R.style.transform = `rotateY(${-deg}deg)`;
+                          if (was === 0 && deg > 0) { try { playCreak(1.0, 0.32); } catch { /* sound is a bonus */ } }
+                      }
+                  }
+              } }
             // the door's label: one per opening, pinned to the opening's own projected place on
             // screen, sized in screen pixels so it is legible at any distance, and only drawn once
             // the gate has swung. It never floats on the floor and never appears on a shut door.
@@ -3048,6 +3084,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     <div className="gl-wallsurf gl-wall-l" style={{ width: 1000, height: 2 * corridorGeom().halfH, top: '50%', transform: `translate(-50%, -50%) translate3d(calc(-1 * (min(56vw, 540px) + 90px)), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
                     <div className="gl-wallsurf gl-wall-r" style={{ width: 1000, height: 2 * corridorGeom().halfH, top: '50%', transform: `translate(-50%, -50%) translate3d(calc(min(56vw, 540px) + 90px), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(-90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
                     {!EDIT_MODE && ARCH_DEMO.map((a) => { const cn = CATS[a.k]; const az = ARCHZ; const g = corridorGeom(); return <div key={a.k} className="gl-archdemo" role="button" aria-label={`ادخل ${cn.en}`} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoomSide(a.side); setRoom(a.k); }} data-s={a.side} data-z={az} style={{ transform: archTf(a.side, az, cam), visibility: 'hidden', width: `${(ROOM.archW * g.S).toFixed(1)}px`, height: `${(ROOM.archH * g.S).toFixed(1)}px` }}><span className="gl-archrecess" aria-hidden="true" /><img src={doorLeafArt} alt="" aria-hidden="true" className="gl-archleaf" draggable={false} decoding="async" /></div>; })}
+                    {!EDIT_MODE && <div className="gl-xgate" aria-hidden="true" style={{ transform: xgateTf(cam), visibility: 'hidden' }}><img src={doorLeafArt} alt="" className="gl-xleaf gl-xleaf-l" draggable={false} decoding="async" /><img src={doorLeafArtR} alt="" className="gl-xleaf gl-xleaf-r" draggable={false} decoding="async" /></div>}
                     <div className="gl-cap" aria-hidden="true" />
                     <div className="gl-pieces" style={{ transform: `translateZ(${cam}px)` }}>
                     {PIECES.map((p, i) => (
