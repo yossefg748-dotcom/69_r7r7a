@@ -182,7 +182,15 @@ type Piece = {
     sold?: boolean;
     num?: string;
     added?: boolean;
+    // measurements in cm, for new pieces: fill what is known and the piece page shows it.
+    // e.g. { length: 72, width: 58 } for a tee, { length: 30, width: 24, depth: 8 } for a bag
+    size?: { length?: number; width?: number; depth?: number; sleeve?: number; waist?: number; note?: string; noteAr?: string };
 };
+// the measurements line on the piece page, only for pieces that carry them
+const SIZE_LABELS: [keyof NonNullable<Piece['size']>, string, string][] = [
+    ['length', 'Length', 'الطول'], ['width', 'Width', 'العرض'], ['depth', 'Depth', 'العمق'], ['sleeve', 'Sleeve', 'الكم'], ['waist', 'Waist', 'الوسط'],
+];
+const sizeRows = (p: Piece) => SIZE_LABELS.filter(([k]) => typeof p.size?.[k] === 'number' && (p.size?.[k] as number) > 0).map(([k, en, ar]) => ({ k, en, ar, v: p.size?.[k] as number }));
 
 import b01_1 from './photos/b-01-1.webp';
 import b01_2 from './photos/b-01-2.webp';
@@ -384,7 +392,16 @@ const GOVS: { en: string; ar: string }[] = [
 // Jo: a place is only orderable once it has a price. Cairo is the one he ships from and he set it
 // at 100 by name, so it is the only one priced to begin with; every other place has no price until
 // he types one in the Delivery tile, and until then the order sheet does not offer it at all.
-const DELIVERY: Record<string, number> = { Cairo: 100 };
+// Delivery by governorate, in EGP. Cairo is the one he ships from (100); the rest step up with the
+// distance: Greater Cairo, then the Delta and the Canal, then Upper Egypt, then the far ones.
+const DELIVERY: Record<string, number> = {
+    Cairo: 100, Giza: 100, Qalyubia: 100,
+    Alexandria: 120, Dakahlia: 120, Sharqia: 120, Gharbia: 120, Menofia: 120, Beheira: 120,
+    'Kafr El Sheikh': 120, Damietta: 120, 'Port Said': 120, Ismailia: 120, Suez: 120,
+    Fayoum: 130, 'Beni Suef': 130, Minya: 130,
+    Assiut: 150, Sohag: 150, Qena: 150, Luxor: 150, Aswan: 150,
+    'Red Sea': 170, 'South Sinai': 170, 'North Sinai': 170, Matrouh: 170, 'New Valley': 170,
+};
 const GOV_DEFAULT = 'Cairo';
 const priced = (g: string) => { const v = DELIVERY[g]; return typeof v === 'number' && v >= 0; };
 const feeFor = (g: string) => (priced(g) ? DELIVERY[g] : 0);
@@ -837,7 +854,7 @@ const priceNum = (p: Piece) => { const m = String(p.meta || '').match(/EGP\s*([\
 const USD_RATE = +((CFG.order as { usdRate?: number }).usdRate || 0);
 const usdOf = (egp: number) => (egp > 0 && USD_RATE > 0 ? `≈ $${Math.max(1, Math.round(egp / USD_RATE)).toLocaleString('en-US')}` : '');
 const egpIn = (t: string) => { const m = String(t || '').match(/([\d,]+)/); return m ? +m[1].replace(/,/g, '') : 0; };
-type ShipInfo = { deliveryDays?: string; deliveryDaysAr?: string; exchange?: string; exchangeAr?: string; abroad?: string; abroadAr?: string };
+type ShipInfo = { deliveryDays?: string; deliveryDaysAr?: string; abroad?: string; abroadAr?: string };
 const SHIP: ShipInfo = ((CFG.order as { shipping?: ShipInfo }).shipping) || {};
 const TIKTOK = String((CFG.order as { tiktok?: string }).tiktok || '');
 // A customer types what they see: English name, Arabic name, or a number. Case, spaces,
@@ -3402,10 +3419,9 @@ function About({ onBack }: { onBack: () => void }) {
 
                 <div className="gl-about-sec">Shipping &amp; orders · الشحن والطلبات</div>
                 <dl className="gl-about-card gl-ship">
-                    <div><dt>Egypt</dt><dd dir="auto">التوصيل جوه مصر: {GOVS.filter((g) => priced(g.en)).map((g) => `${g.ar} ${feeFor(g.en)} جنيه`).join(' · ')}{SHIP.deliveryDaysAr ? ` — ${SHIP.deliveryDaysAr}` : ''}{SHIP.deliveryDays ? <><br /><bdi dir="ltr">{SHIP.deliveryDays}</bdi></> : null}</dd></div>
+                    <div><dt>Egypt</dt><dd dir="auto">{SHIP.deliveryDaysAr ? `${SHIP.deliveryDaysAr}.` : ''}{SHIP.deliveryDays ? <><br /><bdi dir="ltr">{SHIP.deliveryDays}</bdi></> : null}{[...new Set(GOVS.filter((g) => priced(g.en)).map((g) => feeFor(g.en)))].sort((x, y) => x - y).map((fee) => (<span key={fee} className="gl-ship-tier"><b>{fee} جنيه</b> {GOVS.filter((g) => priced(g.en) && feeFor(g.en) === fee).map((g) => g.ar).join('، ')}</span>))}</dd></div>
                     <div><dt>Worldwide</dt><dd dir="auto">{SHIP.abroadAr || 'بنشحن لكل العالم، وتكلفة الشحن وطريقة الدفع بتوصلك على واتساب.'}<br /><bdi dir="ltr">{SHIP.abroad || 'We ship worldwide: the cost and how to pay come to you on WhatsApp.'}</bdi></dd></div>
                     <div><dt>Paying</dt><dd dir="auto">{TRANSFER_METHODS.map((t) => t.ar).join(' أو ')}، وبعدها صورة التحويل على واتساب. كل طلب بيتأكد بالإيد.<br /><bdi dir="ltr">{TRANSFER_METHODS.map((t) => t.label).join(' or ')}, then the screenshot on WhatsApp.</bdi></dd></div>
-                    {(SHIP.exchange || SHIP.exchangeAr) && <div><dt>Exchange</dt><dd dir="auto">{SHIP.exchangeAr}{SHIP.exchange ? <><br /><bdi dir="ltr">{SHIP.exchange}</bdi></> : null}</dd></div>}
                     <div><dt>Questions</dt><dd dir="auto"><a href={`https://wa.me/${ORDER_PHONE}`} target="_blank" rel="noopener noreferrer">واتساب · WhatsApp ↗</a></dd></div>
                 </dl>
 
@@ -3836,6 +3852,14 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                             {piece.sub && piece.sub !== piece.name && <div className="gl-piece-sub">{piece.sub}</div>}
                             <p className="gl-piece-desc">Handmade in Cairo. One of one.</p>
                             <p className="gl-piece-desc-ar" lang="ar" dir="rtl">معمول في القاهرة. قطعة واحدة بس.</p>
+                            {(sizeRows(piece).length > 0 || piece.size?.note || piece.size?.noteAr) && (
+                                <div className="gl-piece-size">
+                                    <b>Measurements · المقاسات</b>
+                                    {sizeRows(piece).length > 0 && <ul>{sizeRows(piece).map((r) => <li key={r.k}><span>{r.en} · {r.ar}</span><i>{r.v} cm</i></li>)}</ul>}
+                                    {piece.size?.note && <p>{piece.size.note}</p>}
+                                    {piece.size?.noteAr && <p lang="ar" dir="rtl">{piece.size.noteAr}</p>}
+                                </div>
+                            )}
                             <div className="gl-piece-tag">1 / 1 ♻</div>
                             </div>
                             <div className="gl-piece-buy">

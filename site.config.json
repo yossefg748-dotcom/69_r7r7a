@@ -105,11 +105,9 @@
         "usdRate": 50,
         "tiktok": "https://www.tiktok.com/@69_r7r7a",
         "shipping": {
-            "_comment": "Shown on the archive page under Shipping & orders. Leave a line empty and it is not shown. deliveryDays: e.g. '2-4 days in Cairo and Giza, 3-6 days elsewhere'. exchange: what the shop does if a piece does not fit. abroad: how orders outside Egypt are sent.",
-            "deliveryDays": "",
-            "deliveryDaysAr": "",
-            "exchange": "",
-            "exchangeAr": "",
+            "_comment": "Shown on the About page under Shipping & orders. Leave a line empty and it is not shown. abroad: how orders outside Egypt are sent.",
+            "deliveryDays": "Delivered within 7 days at most.",
+            "deliveryDaysAr": "التوصيل خلال 7 أيام بحد أقصى",
             "abroad": "",
             "abroadAr": ""
         },

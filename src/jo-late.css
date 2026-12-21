@@ -419,3 +419,11 @@ html body .gl-frame .gl-halo { will-change: auto !important; animation: none !im
 .gl-cart-total b .gl-usd { display: block; text-align: right; margin: 2px 0 0; font-size: 12px; }
 .gl-about .gl-ship dd a { color: inherit; font-weight: 700; text-decoration: underline; }
 html body .gl-archive .gl-arch-foot { display: flex; gap: 14px; flex-wrap: wrap; }
+.gl-ship-tier { display: block; margin-top: 8px; font-size: .92em; line-height: 1.6; }
+.gl-ship-tier b { font-weight: 700; margin-left: 6px; white-space: nowrap; }
+.gl-piece-size { margin: 12px 0 4px; padding: 10px 0 2px; border-top: 1px solid rgba(22,19,15,.12); font-size: 13.5px; }
+.gl-piece-size > b { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; }
+.gl-piece-size ul { list-style: none; margin: 0; padding: 0; }
+.gl-piece-size li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.gl-piece-size li i { font-style: normal; font-weight: 700; white-space: nowrap; }
+.gl-piece-size p { margin: 6px 0 0; line-height: 1.5; }
