@@ -631,7 +631,7 @@ const ROOM = {
     refFocal: CFG.room.refFocal,
     refH: CFG.room.refH,
     pieceW: CFG.room.pieceW,
-    pieceHang: 1.50,    // m, the work's centre above the floor: the real gallery hang (57 in)
+    pieceHang: 1.62,    // m, the work's centre above the floor: lifted so no work reads as sitting on the floor line
     doorW: CFG.room.doorW,
     doorH: CFG.room.doorH,
     archW: CFG.room.archW,
@@ -667,9 +667,9 @@ if (typeof window !== 'undefined') measureGeom(window.innerWidth, window.innerHe
 // only chooses which real dimensions, so every line, door, piece and print still falls out
 // of one set of numbers.
 const PRESETS: Record<string, { corridorW: number; refFocal: number; pieceHang: number; label: string; labelAr: string }> = {
-    passage: { corridorW: 1.48, refFocal: 500, pieceHang: 1.50, label: 'Passage', labelAr: 'ممر' },
+    passage: { corridorW: 1.48, refFocal: 500, pieceHang: 1.62, label: 'Passage', labelAr: 'ممر' },
     hall:    { corridorW: 2.60, refFocal: 500, pieceHang: 1.45, label: 'Wide hall', labelAr: 'صالة واسعة' },
-    close:   { corridorW: 1.48, refFocal: 660, pieceHang: 1.50, label: 'Long lens', labelAr: 'عدسة طويلة' },
+    close:   { corridorW: 1.48, refFocal: 660, pieceHang: 1.62, label: 'Long lens', labelAr: 'عدسة طويلة' },
     low:     { corridorW: 1.48, refFocal: 500, pieceHang: 1.15, label: 'Low hang', labelAr: 'تعليق منخفض' },
 };
 let ROOMPRESET = 'passage';
