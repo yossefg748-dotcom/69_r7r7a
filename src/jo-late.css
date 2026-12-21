@@ -137,3 +137,23 @@ html body .gl-frame .gl-mat { transition: transform 620ms cubic-bezier(.2,.7,.2,
 html body .gl-frame.gl-left[data-live="1"] .gl-mat { transform: rotateY(11deg) !important; }
 html body .gl-frame.gl-right[data-live="1"] .gl-mat { transform: rotateY(-11deg) !important; }
 @media (prefers-reduced-motion: reduce) { html body .gl-frame .gl-mat { transition: none !important; } }
+
+
+/* Jo: each work sits on the wall instead of floating in front of it. One light contact shadow,
+   soft and neutral, drawn from the work's own silhouette (the photos are cut-outs), fixed on the
+   element - nothing here is computed per frame, animated or repeated. No halo, no dark plate. */
+html body .gl-scene .gl-frame .gl-mat img.gl-front {
+    filter: drop-shadow(0 10px 12px rgba(26,22,18,.20)) drop-shadow(0 2px 4px rgba(26,22,18,.14)) !important;
+}
+html body .gl-scene .gl-frame[data-live="1"] .gl-mat img.gl-front {
+    filter: drop-shadow(0 12px 14px rgba(26,22,18,.22)) drop-shadow(0 2px 5px rgba(26,22,18,.15)) !important;
+}
+
+
+/* The works were being projected twice: each frame carries its own depth, and the layer that
+   carries all of them was translated in Z as he walks. With the layer flattened, the browser
+   scaled each frame inside the layer and then scaled the whole layer again, and the two steps do
+   not agree - which is what moved the works sideways along the wall as they grew. Preserved in
+   3D, the frames keep their own positions and the scene projects each one once. */
+html body .gl-scene .gl-pieces { transform-style: preserve-3d !important; }
+html body .gl-scene .gl-frame { transform-style: preserve-3d !important; }

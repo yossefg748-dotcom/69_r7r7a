@@ -1662,12 +1662,12 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         if (cap.dataset.on !== '1') { cap.dataset.on = '1'; cap.style.opacity = '1'; }
                     } else if (cap.dataset.on !== '0') { cap.dataset.on = '0'; cap.dataset.k = ''; cap.style.opacity = '0';
                         scene.style.setProperty('--capw', '0px'); scene.style.setProperty('--caph', '0px'); }
-                    // the camera leans toward the work he has stopped at, so nothing he stands in
-                    // front of is cropped by the edge of the screen
-                    const side = nearEl ? (nearEl.classList.contains('gl-left') ? -1 : 1) : 0;
-                    const nearEnd = (DOORZ - 60 - c) < 2600;   // the door takes the frame: no lean, it centres
-                    const wantPO = (side && !nearEnd) ? `${50 - side * 13}% 50%` : '50% 50%';
-                    if (scene.style.perspectiveOrigin !== wantPO) scene.style.perspectiveOrigin = wantPO;
+                    // Jo: a work is nailed to its wall - as he walks, only its size changes, never
+                    // its place along the wall. The lens used to lean toward the work he was
+                    // nearest, which moved every work and every wall line sideways in one go: that
+                    // is the slide he saw. The lens stays on the centre of the frame, always, so
+                    // the works and the room's own lines are projected from one fixed point.
+                    if (scene.style.perspectiveOrigin !== '50% 50%') scene.style.perspectiveOrigin = '50% 50%';
                 }
             }
             // Pure projection, no bounding-box or matrix layout reads mid-frame.
