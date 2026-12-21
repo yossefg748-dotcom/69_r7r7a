@@ -1420,6 +1420,9 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const [roomSide, setRoomSide] = useState(1);   // which wall the doorway he tapped is on
     const [searchOpen, setSearchOpen] = useState(false);
     const [query, setQuery] = useState('');
+    // a piece opened from a search hit puts the search back when it closes, the way the All
+    // grid keeps its place: the buyer typed a word, and losing it costs them the typing
+    const cameFromSearch = useRef(false);
     const [cartOpen, setCartOpen] = useState(false);
     // the cart lives in window.name like the layout draft: this page runs sandboxed, so it
     // survives a reload of the tab but is not written anywhere
@@ -2815,6 +2818,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         flyingRef.current = null;
         openRef.current = null;
         setOpen(null);
+        if (cameFromSearch.current) { cameFromSearch.current = false; setSearchOpen(true); }
     };
 
     startLoop();
@@ -3121,7 +3125,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     {normSearch(query) ? (
                         <div className="gl-search-list">
                             {PIECES.filter((p) => normSearch(`${p.name} ${p.sub} ${p.num || p.n}`).includes(normSearch(query))).map((p) => (
-                                <button key={p.n} type="button" className="gl-search-hit" onClick={() => { setSearchOpen(false); openFromList(p); }}>
+                                <button key={p.n} type="button" className="gl-search-hit" onClick={() => { cameFromSearch.current = true; setSearchOpen(false); openFromList(p); }}>
                                     <span className="gl-search-name">{p.name}</span>
                                     <span className="gl-search-sub">{p.sub}</span>
                                     <span className="gl-search-price">{priceOf(p)}</span>
