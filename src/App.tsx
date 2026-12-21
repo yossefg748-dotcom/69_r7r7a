@@ -740,8 +740,11 @@ const archTf = (side: number, z: number, c: number) => {
 // The iron gate across the corridor, just before the doorways: shut and in full view as he
 // comes down the hall, it swings open on its two wall hinges as he walks up to it, and what lies
 // beyond comes into view. One leaf per side, hinged on its own wall, opening away from him.
-const XGATE = { back: 500, openFrom: 2700, standAt: 1500, standMs: 2300 };
-const xgateZ = () => ARCHZ - XGATE.back;
+const XGATE = { back: 380, openFrom: 2700, standAt: 1500, standMs: 2300 };
+// it stands clear of the doorways: a doorway on the wall reaches half its width toward him, and a
+// gate inside that span crossed the doorway's plane - the place where phones drew the right-hand
+// leaf white. Half the doorway's width plus a margin keeps the two apart on every screen.
+const xgateZ = () => ARCHZ - (ROOM.archW * corridorGeom().S) / 2 - XGATE.back;
 const xgateSize = () => { const { wallX, floorOff, ceilOff } = corridorGeom(); const H = Math.min(floorOff + ceilOff * 0.8, wallX * 2.15); return { W: wallX * 2, H }; };
 const xgateTf = (c: number) => {
     const { floorOff } = corridorGeom();
