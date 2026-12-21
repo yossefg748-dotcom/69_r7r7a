@@ -1439,7 +1439,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                   }
               });
             }
-            { const sa: any = scene; if (!sa.__a) sa.__a = Array.from(scene.querySelectorAll<HTMLElement>('.gl-archdemo')); (sa.__a as HTMLElement[]).forEach((el) => { const z = +(el.dataset.z || 0); const rel = z - c; el.style.transform = archTf(+(el.dataset.s || 1), z, c); el.style.visibility = rel < 30 || rel > 3600 ? 'hidden' : 'visible'; const op = Math.round(Math.max(0, Math.min(1, (950 - rel) / 650)) * 100) / 100; if ((el as any).__o !== op) { (el as any).__o = op; el.style.setProperty('--open', String(op)); } el.classList.toggle('near', rel > 60 && rel < 760); const sd = +(el.dataset.s || 1); el.style.setProperty('--ox', Math.max(-260, Math.min(430, 86 + sd * rel * 0.25)) + 'px'); // the door swings into its own room as he comes level with it, the way the gate at the end does: shut on the wall while it is far, // clear of the corridor before it is big enough to crowd him or to meet the door opposite. One transform on the leaf, no CSS.
+            { const sa: any = scene; if (!sa.__a) sa.__a = Array.from(scene.querySelectorAll<HTMLElement>('.gl-archdemo')); (sa.__a as HTMLElement[]).forEach((el) => { const z = +(el.dataset.z || 0); const rel = z - c; el.style.transform = archTf(+(el.dataset.s || 1), z, c); el.style.visibility = (rel < 30 || rel > 3600 || (ROOM.archW * corridorGeom().S * (corridorGeom().persp / (corridorGeom().persp + Math.max(rel, 1))) < 18)) ? 'hidden' : 'visible'; const op = Math.round(Math.max(0, Math.min(1, (950 - rel) / 650)) * 100) / 100; if ((el as any).__o !== op) { (el as any).__o = op; el.style.setProperty('--open', String(op)); } el.classList.toggle('near', rel > 60 && rel < 760); const sd = +(el.dataset.s || 1); el.style.setProperty('--ox', Math.max(-260, Math.min(430, 86 + sd * rel * 0.25)) + 'px'); // the door swings into its own room as he comes level with it, the way the gate at the end does: shut on the wall while it is far, // clear of the corridor before it is big enough to crowd him or to meet the door opposite. One transform on the leaf, no CSS.
 const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLElement>('.gl-archleaf')); if (leaf) { if (!(leaf as any).__hinge) { (leaf as any).__hinge = 1; leaf.style.transformOrigin = sd < 0 ? '100% 50%' : '0% 50%'; leaf.style.transition = 'none'; leaf.style.backfaceVisibility = 'visible'; } const sw = Math.max(0, Math.min(1, (2400 - rel) / 1000)); const deg = Math.round(sw * 92) * (sd < 0 ? -1 : 1); if ((leaf as any).__deg !== deg) { (leaf as any).__deg = deg; leaf.style.transform = `rotateY(${deg}deg)`; } } }); }
             // the door's label: one per opening, pinned to the opening's own projected place on
             // screen, sized in screen pixels so it is legible at any distance, and only drawn once
@@ -1931,7 +1931,15 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 const gate = gateFrame();
                 endwall.style.transform = `translate(-50%, -50%) translate3d(0px, ${gate.mid.toFixed(1)}px, ${-relE}px)`;
                 if (relE < 2600 && scene.style.perspectiveOrigin !== '50% 50%') scene.style.perspectiveOrigin = '50% 50%';
-                endwall.style.opacity = '1';
+                // Jo: the far end of the corridor must be clean. The gate is drawn only when it can
+                // actually be seen - never as the three-pixel speck at the vanishing point.
+                { // Jo: the far end of the corridor is clean. The gate is drawn only when the
+                  // corridor has actually brought it into view - the same distance the code already
+                  // uses to call the door near - so it is never the three-pixel speck at the
+                  // vanishing point, and it is there when he arrives.
+                  const showE = relE > -40 && relE < 2600;
+                  const fE = showE ? '1' : '0';
+                  if (endwall.dataset.show !== fE) { endwall.dataset.show = fE; endwall.style.opacity = showE ? '1' : '0'; } }
             }
             // arrive at the end of the corridor: the door opens by itself
             if (c >= DOORTRIG - 20 && !doorAjarRef.current && !doorOpenRef.current) {
