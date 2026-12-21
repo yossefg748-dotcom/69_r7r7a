@@ -2370,3 +2370,12 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 .gl-all-img img { padding: 2% 2% 3% !important; object-position: center bottom !important; }
 .gl-all-name { margin-top: 8px !important; font-size: 12.5px !important; line-height: 1.3 !important; }
 .gl-all-img em { left: 3% !important; bottom: 3% !important; }
+
+/* ---- Jo: the room holds still, only the work he is beside may move ----
+   The nearest work still eases and turns to face him as he comes up to it - that is the one
+   movement he wants. Everything else holds: the wall does not re-hang, the drifting sky and its
+   cloud sheet do not drift, the flock does not fly, the pulse of light on a photo's rim and the
+   halo on the near work do not animate. The camera walks; one work answers. */
+.gl-scene .gl-track img, .gl-scene .gl-stage img { animation: none !important; }
+.gl-scene .gl-sky, .gl-scene .gl-sky *, .gl-scene .gl-cloudsheet, .gl-scene .gl-flock,
+.gl-scene .gl-bird, .gl-scene .gl-flockfront, .gl-scene .gl-halo { animation: none !important; animation-play-state: paused !important; }
