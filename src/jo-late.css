@@ -126,18 +126,21 @@ html body .gl-pv .gl-piece-img .gl-count { flex: 0 0 auto !important; margin: 6p
 html body .gl-pv .gl-piece-text { margin-top: 0 !important; flex: 0 0 auto !important; }
 html body .gl-pv .gl-piece-img .gl-backglow, html body .gl-pv .gl-piece-img .gl-pedestal { display: none !important; }
 
-/* Jo's laptop: the phone block above makes the page scroll when the words do not fit, but a wide
-   window never got that rule and .gl-pv clips there. The fixed frame plus the strip of words is
-   taller than a laptop window (104px taller at 1280x800), so the price sat exactly on the fold and
-   ORDER NOW and ADD TO CART were cut off with nothing to scroll: the page could not be bought
-   from. On a wide screen the frame now gives up the height the words need, and if a window is
-   still too short the page scrolls instead of cutting them off. */
+/* Jo's laptop and tablet: the phone block above makes the page scroll when the words do not fit,
+   but a window 768px and wider never got that rule and .gl-pv clips there. The fixed frame plus
+   the strip of words is taller than the window, so the price sat on the fold and ORDER NOW and
+   ADD TO CART were cut off with nothing to scroll: the page could not be bought from. Measured
+   104px short at 1280x800, and 100px short at 768x1024 where the price fell below the window
+   completely. From 768px the page scrolls instead of clipping; from 900px, where the wide layout
+   applies, the frame also gives up the height the words need so nothing has to be scrolled for. */
+@media (min-width: 768px) {
+  html body .gl-pv { box-sizing: border-box !important; overflow-y: auto !important; overflow-x: hidden !important; }
+  html body .gl-pv .gl-piece-img .gl-stage { max-height: calc(100dvh - 400px) !important; }
+}
 @media (min-width: 900px) {
-  html body .gl-pv { overflow-y: auto !important; overflow-x: hidden !important; }
   html body .gl-pv .gl-piece { min-height: 0 !important; height: auto !important; justify-content: flex-start !important; }
   html body .gl-pv .gl-piece-img { flex: 0 1 auto !important; min-height: 0 !important; }
-  html body .gl-pv .gl-piece-img .gl-stage { flex: 0 1 auto !important; min-height: 0 !important;
-      max-height: calc(100dvh - 400px) !important; }
+  html body .gl-pv .gl-piece-img .gl-stage { flex: 0 1 auto !important; min-height: 0 !important; }
 }
 
 
