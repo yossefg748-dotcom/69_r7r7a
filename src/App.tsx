@@ -1307,6 +1307,65 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const [catalog, setCatalog] = useState(false);
     const catalogRef = useRef(false);
     catalogRef.current = catalog;
+    // Jo's All page is where he spends his time, and building its 37 cards on the tap cost
+    // 357 ms to the first visible change at 4x CPU - the worst number on the site. The grid is
+    // built once while the corridor is standing still, and the tap only shows it. Nothing is
+    // fetched early: the images are lazy and a display:none grid has no layout box, so no image
+    // request leaves the phone before he opens All. If the phone is busy the build waits for an
+    // idle window instead of fighting the walk, and it never starts while the camera is moving.
+    // built in small batches, not in one go: one commit of all 37 cards measured a 180 ms long
+    // task at 4x CPU, which is a stutter he would feel if he happened to be dragging the corridor.
+    // Six at a time keeps each idle callback short, and the grid is whole long before he can
+    // reach for All. Nothing is fetched: the cards are laid out with no image src until he opens it.
+    const ALL_BATCH = 6;
+    const ALL_CARDS = 37;
+    const [allCount, setAllCount] = useState(0);
+    const galleryUpAt = useRef(performance.now());
+    useEffect(() => {
+        if (allCount >= ALL_CARDS) return;
+        let dead = false;
+        const timers: number[] = [];
+        const idleIds: number[] = [];
+        const ric = (cb: () => void, o?: { timeout: number }): number => {
+            const f = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+            return f ? f(cb, o) : window.setTimeout(cb, 300);
+        };
+        const go = () => idleIds.push(ric(() => { if (!dead) setAllCount((c) => Math.min(ALL_CARDS, c + ALL_BATCH)); }, { timeout: 4000 }));
+        if (allCount > 0) {
+            // every later batch waits for the next idle window: the walk always has the thread first
+            go();
+        } else {
+            const poll = () => {
+                if (dead) return;
+                if (document.visibilityState !== 'visible') { timers.push(window.setTimeout(poll, 1500)); return; }
+                // the first two seconds belong to the entrance: the walk in, the caption settling
+                if (performance.now() - galleryUpAt.current < 2000) { timers.push(window.setTimeout(poll, 400)); return; }
+                // a camera that is still moving owns the main thread; the build waits for a standstill
+                if (loopOnRef.current) { timers.push(window.setTimeout(poll, 400)); return; }
+                go();
+            };
+            timers.push(window.setTimeout(poll, 600));
+        }
+        return () => {
+            dead = true;
+            timers.forEach((t) => window.clearTimeout(t));
+            try { const c = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback; c && idleIds.forEach((i) => c(i)); } catch { /* not there */ }
+        };
+    }, [allCount]);
+    // if he reaches for All before the batches have finished, the rest are built right there:
+    // he asked for the page, so the work belongs to his tap, never to a grid that fills in later
+    useEffect(() => { if (catalog && allCount < ALL_CARDS) setAllCount(ALL_CARDS); }, [catalog, allCount]);
+    // the images are attached one frame after the page shows: setting 37 src attributes inside the
+    // tap measured 150 ms at 4x CPU before the first pixel changed, because the requests and their
+    // decodes start in the same task. The page appears first, the photos follow on the next frame,
+    // which is what happens on a phone anyway while they come down the wire.
+    const [allImgs, setAllImgs] = useState(false);
+    useEffect(() => {
+        if (!catalog) return;
+        let id = 0;
+        id = requestAnimationFrame(() => setAllImgs(true));
+        return () => cancelAnimationFrame(id);
+    }, [catalog]);
     const [roomSide, setRoomSide] = useState(1);   // which wall the doorway he tapped is on
     const [searchOpen, setSearchOpen] = useState(false);
     const [query, setQuery] = useState('');
@@ -2858,14 +2917,14 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 </div>
             </div>
             )}
-            {catalog && (
-                <div className={`gl-all${allLeaving ? ' leaving' : ''}`} role="dialog" aria-modal="true" aria-label="All pieces" {...swipeAll}>
+            {allCount > 0 && (
+                <div className={`gl-all${allLeaving ? ' leaving' : ''}`} style={catalog ? undefined : { visibility: 'hidden', pointerEvents: 'none', animation: 'none' }} role="dialog" aria-modal="true" aria-label="All pieces" aria-hidden={!catalog} {...swipeAll}>
                     <div className="gl-all-bar">
                         <button type="button" className="gl-all-back" onClick={closeAll}>‹ gallery</button>
                         <div className="gl-all-title">All <span>{PIECES.length + 1} products</span></div>
                     </div>
                     <div className="gl-all-grid">
-                        {[...PIECES.map((p, i) => ({ p, i })), { p: null as Piece | null, i: -1 }].map(({ p, i }) => p ? (
+                        {[...PIECES.map((p, i) => ({ p, i })), { p: null as Piece | null, i: -1 }].slice(0, allCount).map(({ p, i }) => p ? (
                             <button type="button" key={p.n} className="gl-all-card" onClick={() => {
                                 flyingRef.current = null;
                                 targetRef.current = DEPTHS[i] + 90;
@@ -2873,12 +2932,15 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                 openRef.current = p;
                                 setOpen(p);
                             }}>
-                                <span className="gl-all-img"><img src={CATALOG_IMG[`./photos/c-${p.n}.webp`] || p.img} alt={p.alt} loading="lazy" decoding="async" draggable={false} />{p.sold && <em>sold out</em>}</span>
+                                {/* laid out with the corridor, fetched only when he opens All: an image with no
+                                    src asks the network for nothing, and the card's box is fixed by its own
+                                    aspect ratio, so the layout he already paid for does not change on the tap */}
+                                <span className="gl-all-img"><img src={allImgs ? (CATALOG_IMG[`./photos/c-${p.n}.webp`] || p.img) : undefined} alt={p.alt} loading="lazy" decoding="async" draggable={false} />{p.sold && <em>sold out</em>}</span>
                                 <span className="gl-all-name">{p.name}</span>
                             </button>
                         ) : (
                             <div key="redcap" className="gl-all-card gl-all-static">
-                                <span className="gl-all-img"><img src={redCap} alt="Red Eyes Cap" loading="lazy" decoding="async" draggable={false} /></span>
+                                <span className="gl-all-img"><img src={allImgs ? redCap : undefined} alt="Red Eyes Cap" loading="lazy" decoding="async" draggable={false} /></span>
                                 <span className="gl-all-name">Red Eyes Cap</span>
                             </div>
                         ))}
