@@ -1500,6 +1500,9 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     // the cart lives in window.name like the layout draft: this page runs sandboxed, so it
     // survives a reload of the tab but is not written anywhere
     const [cart, setCart] = useState<string[]>(() => { const c = stGet().cart; return Array.isArray(c) ? c : []; });
+    // the cart's governorate, the same choice the order sheet asks for, so both price delivery
+    // the same way and a customer never reads one total on the site and another in the message
+    const [cartGov, setCartGov] = useState(GOV_DEFAULT);
     const putCart = (next: string[]) => { setCart(next); stSet({ ...stGet(), cart: next }); };
     // Paying by transfer: a quiet pair of choices under the WhatsApp order. Nothing is charged
     // here and nothing is automated, so the block only ever shows the address, copies it, and
@@ -2788,10 +2791,23 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         if (i >= 0) { targetRef.current = DEPTHS[i] + 90; camRef.current = Math.max(0, DEPTHS[i] + 60); }
         openRef.current = p; setOpen(p);
     };
+    // Jo: one order truth. The cart prices delivery by governorate exactly the way the order
+    // sheet does, so the number on the page and the number in the WhatsApp message are the same.
+    const cartBase = cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0);
+    const cartAbroad = cartGov === 'Outside Egypt';
+    const cartFee = cartAbroad ? 0 : feeFor(cartGov);
+    const cartTotal = cartBase + cartFee;
     const cartHref = (() => {
         const lines = cart.map((n) => PIECES.find((x) => x.n === n)).filter(Boolean).map((p) => `· ${(p as Piece).num || (p as Piece).n} · ${(p as Piece).name} — ${priceOf(p as Piece) || 'price on request'}`);
-        const total = cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0);
-        const body = `Hello 69 رحرحة — I'd like to order:\n${lines.join('\n')}\nTotal: EGP ${total.toLocaleString('en-US')}\n(Prices are in EGP, and every order is confirmed by hand.)`;
+        const body = [
+            "Hello 69 رحرحة — I'd like to order:",
+            ...lines,
+            '',
+            cartAbroad ? 'من برة مصر · Ordering from outside Egypt' : `المحافظة · Governorate: ${cartGov}`,
+            cartAbroad ? 'ابعتلي تكلفة الشحن وطريقة الدفع من برة مصر · please send me the shipping cost and how to pay from abroad' : `التوصيل · Delivery: EGP ${cartFee}`,
+            `الإجمالي · Total: EGP ${cartTotal.toLocaleString('en-US')}${cartAbroad ? ` (${usdOf(cartBase)}) + shipping` : ''}`,
+            '(Prices are in EGP, and every order is confirmed by hand.)',
+        ].join('\n');
         return `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(body)}`;
     })();
     const openPiece = (p: Piece, i: number) => {
@@ -3298,15 +3314,25 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                 ))}
                             </ul>
                             <div className="gl-cart-foot">
-                                <div className="gl-cart-total"><span>Total</span><b>EGP {cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0).toLocaleString('en-US')}<small className="gl-usd">{usdOf(cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0))}</small></b></div>
+                                <div className="gl-cart-gov">
+                                    <label htmlFor="gl-cart-gov">المحافظة · Governorate</label>
+                                    <select id="gl-cart-gov" value={cartGov} onChange={(e) => setCartGov(e.target.value)} aria-label="Governorate">
+                                        {GOVS.filter((g) => priced(g.en)).map((g) => <option key={g.en} value={g.en}>{g.ar} · {g.en} · EGP {feeFor(g.en)}</option>)}
+                                        <option value="Outside Egypt">خارج مصر · Abroad</option>
+                                    </select>
+                                </div>
+                                <div className="gl-cart-deliv"><span>التوصيل · Delivery</span><b>{cartAbroad ? 'على واتساب' : `EGP ${cartFee.toLocaleString('en-US')}`}</b></div>
+                                <div className="gl-cart-total"><span>Total</span><b>EGP {cartTotal.toLocaleString('en-US')}<small className="gl-usd">{usdOf(cartTotal)}{cartAbroad ? ' + shipping' : ''}</small></b></div>
                                 <a className="gl-cart-order" href={cartHref} target="_blank" rel="noopener noreferrer">Order on WhatsApp ↗</a>
                                 <div className="gl-cart-pay">
-                                    <span className="gl-cart-paylabel">or pay by transfer · <span lang="ar" dir="rtl">أو ادفع بتحويل</span></span>
+                                    {cartAbroad ? <span className="gl-cart-paylabel">الدفع من برة مصر على واتساب · payment from abroad is agreed on WhatsApp</span> : <span className="gl-cart-paylabel">or pay by transfer · <span lang="ar" dir="rtl">أو ادفع بتحويل</span></span>}
+                                    {!cartAbroad && <>
                                     <div className="gl-cart-payrow">
                                         {TRANSFER_METHODS.map((m) => (
                                             <button key={m.id} type="button" className={`gl-cart-paybtn${payOpen && payMethod === m.id ? ' on' : ''}`} aria-expanded={payOpen && payMethod === m.id} aria-controls={`gl-pay-${m.id}`} onClick={() => { if (payOpen && payMethod === m.id) { setPayOpen(false); } else { setPayMethod(m.id); setPayOpen(true); } setPayCopied(''); }}>{m.label} · <i lang="ar" dir="rtl">{m.ar}</i></button>
                                         ))}
                                     </div>
+                                    <p className="gl-cart-eg">مصر فقط · Egypt only</p>
                                     {payOpen && (
                                         <div className="gl-transfer" id={`gl-pay-${payPick.id}`}>
                                             <p className="gl-transfer-line">{payPick.lead}{' '}<span lang="ar" dir="rtl">{payPick.leadAr}</span></p>
@@ -3318,6 +3344,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                             <a className="gl-transfer-wa" href={cartHref} target="_blank" rel="noopener noreferrer">Send the screenshot on WhatsApp ↗</a>
                                         </div>
                                     )}
+                                    </>}
                                 </div>
                                 <p className="gl-cart-note">Nothing is charged on this site. Every order is confirmed by hand.{' '}<span lang="ar" dir="rtl">مفيش دفع على الموقع، وكل أوردر بيتأكد منه بالإيد.</span></p>
                             </div>

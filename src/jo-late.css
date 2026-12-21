@@ -447,3 +447,67 @@ html body .gl-xgate .gl-xleaf-r { right: 0; transform-origin: 100% 50%; transfor
 html body .gl-xgate[data-open="1"] .gl-xleaf-l { transform: perspective(1100px) rotateY(76deg); }
 html body .gl-xgate[data-open="1"] .gl-xleaf-r { transform: perspective(1100px) rotateY(-76deg); }
 @media (prefers-reduced-motion: reduce) { html body .gl-xgate .gl-xleaf { transition: none; } }
+
+/* ---- Jo: the cart asks the governorate and prices delivery the same way the order sheet does,
+   so the total on the page and the total in the WhatsApp message are one number.
+   Both rows carry the same 52px right padding the total already uses, so the fee and the total
+   end on the same line as the piece prices and COPY. ---- */
+.gl-cart-gov,
+.gl-cart-deliv {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    box-sizing: border-box;
+    padding-right: 52px;
+    margin-top: 14px;
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ds-ink-2);
+}
+.gl-cart-gov label,
+.gl-cart-deliv span { flex: 0 1 auto; min-width: 0; }
+.gl-cart-gov select {
+    flex: 0 0 auto;
+    max-width: 66%;
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: .03em;
+    text-transform: none;
+    color: var(--ds-ink);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(24, 20, 18, .28);
+    border-radius: 0;
+    padding: 4px 0;
+    text-align: right;
+    direction: rtl;
+    appearance: none;
+    -webkit-appearance: none;
+}
+.gl-cart-deliv {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(24, 20, 18, .10);
+}
+.gl-cart-deliv b {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 12px;
+    letter-spacing: .05em;
+    color: var(--ds-ink);
+    font-variant-numeric: tabular-nums;
+}
+/* the two transfer numbers are Egyptian rails only, said once, quietly, under them */
+.gl-cart-eg {
+    margin: 12px 0 0;
+    padding-right: 52px;
+    font-size: 10.5px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--ds-ink-2);
+}
+.gl-cart-total .gl-usd { text-transform: none; letter-spacing: .04em; }
+.gl-cart-gov label { white-space: nowrap; }
+.gl-cart-gov select { flex: 0 1 auto; min-width: 0; }
