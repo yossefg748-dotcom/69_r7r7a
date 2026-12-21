@@ -62,3 +62,29 @@ html .gl-pv .gl-piece-img img.gl-piece-logo { left: 50% !important; right: auto 
     margin-left: -27px !important; margin-right: 0 !important; transform: none !important;
     top: 8px !important; }
 }
+
+/* ---- Jo: the works do not move on approach ----
+   The step out of the wall was a per-frame variable feeding a 260ms transition, which is what
+   made the walk stutter on his phone as he came up to a piece. The element keeps no transform at
+   all now; the light on it is the only thing that changes, and that is CSS. */
+html .gl-art { transform: none !important; transition: none !important; }
+
+/* ---- Jo: the way to the pieces, and the photo control on each of them ----
+   The settings sheet gets one quiet row at the top that opens the editor at the pieces, so the
+   photos are two taps from the gear instead of a URL he has to remember. The photo control on
+   each product row is a camera and the word, not a pale dashed square. */
+html .lk-edrow { display: flex; align-items: center; gap: 10px; width: 100%; appearance: none;
+    border: 0; border-bottom: 1px solid #eee9df; background: #fff; padding: 14px 16px;
+    font: inherit; color: #16130f; cursor: pointer; text-align: start; }
+html .lk-edrow svg { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentColor;
+    stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+html .lk-edrow span { font-size: 14px; font-weight: 600; }
+html .lk-edrow::after { content: '\203A'; margin-inline-start: auto; color: #b6b0a6; font-size: 16px; }
+
+html .gl-ed-phadd { width: auto !important; min-width: 96px !important; height: 44px !important;
+    padding: 0 12px !important; border: 1px solid #d9d4c9 !important; border-radius: 10px !important;
+    background: #fff !important; display: inline-flex !important; align-items: center !important;
+    gap: 8px !important; justify-content: center !important; }
+html .gl-ed-phadd svg { width: 18px; height: 18px; fill: none; stroke: #16130f; stroke-width: 1.4;
+    stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+html .gl-ed-phadd span { font-size: 12px !important; letter-spacing: .04em; color: #16130f !important; }

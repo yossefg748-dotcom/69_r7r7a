@@ -238,6 +238,17 @@ export function LookPanel({ look, set, onClose }: { look: Look; set: (l: Look) =
                 <button type="button" className="lk-x" onClick={onClose} aria-label="اقفل الإعدادات">✕</button>
             </div>
 
+            {/* Jo: the photos and the words of the pieces are edited on their own page, and he
+                should not have to remember a URL to get there: one row at the top of the settings
+                opens the editor straight at the pieces. */}
+            <button type="button" className="lk-edrow" onClick={() => {
+                try { const u = new URL(window.location.href); u.searchParams.delete('settings'); u.searchParams.set('edit', '1'); u.searchParams.set('sec', 'pieces'); window.location.href = u.toString(); }
+                catch { window.location.href = '?edit=1&sec=pieces'; }
+            }}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5h3l1.4-2h7.2L17 8.5h3v9.5H4z" /><circle cx="12" cy="13" r="3.1" /></svg>
+                <span>صور القطع · Product photos</span>
+            </button>
+
             <div className={'lk-prev lk-pv-' + look.pv}>
                 <div className="lk-prev-photo"><img src={prevPhoto} alt="" /></div>
                 <div className="lk-prev-text">

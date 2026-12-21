@@ -1321,7 +1321,6 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const framesRef = useRef<HTMLElement[] | null>(null);
     // where each work hangs, worked out once per viewport instead of once per work per frame
     const staticsRef = useRef<{ side: number; rot: number; fw: number; fh: number; x: number; hang: number; rel: number; tf: string }[]>([]);
-    const nearRef = useRef<{ i: number; tf: string; at: number }>({ i: -1, tf: '', at: 0 });
     const syncRef = useRef(0);
     const easeRef = useRef<(k: number, steps?: number) => void>(() => {});
     const goalSRef = useRef(STOP0 ?? ENTRY);
@@ -1418,8 +1417,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 const statics = staticsRef.current;
                 statics.length = 0;
                 // Every work is written exactly once here, at the position it has always had.
-                // The single work he comes level with is placed by the loop below; every other
-                // work is never written again, so nothing else on the walls can move at all.
+                // Every work stays at its wall transform; the loop below only updates the near work's light.
                 framesRef.current.forEach((el, i) => {
                     const st = frameStatic(PIECES[i], i);
                     const tf = `translate(-50%, -50%) translate3d(${st.x.toFixed(1)}px, ${st.hang.toFixed(1)}px, ${-st.rel}px) rotateY(${st.rot}deg)`;
@@ -1430,84 +1428,9 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 // how tall each work actually is, read once per viewport after the writes above
                 // (one layout pass, never in the frame loop): the fit needs the real height
                 framesRef.current.forEach((el, i) => { if (statics[i]) statics[i].fh = el.offsetHeight || statics[i].fh; });
-                nearRef.current.tf = '';
                 void gw;
             }
-            { // the one work he has come level with is brought inside the frame: it turns to face
-              // him, comes in from its wall and is scaled to fit with air around it. Only that
-              // single work is ever written here, and only arithmetic on numbers already held -
-              // no layout is read, so the frame costs the same as it did before.
-              const sts = staticsRef.current;
-              const fr = framesRef.current;
-              if (sts.length && fr && fr.length === sts.length) {
-                const now = performance.now();
-                let ni = -1, nr = Infinity;
-                for (let i = 0; i < sts.length; i++) {
-                  const r = DEPTHS[i] - c;
-                  if (r > -60 && r < 760 && r < nr) { nr = r; ni = i; }
-                }
-                const ns = nearRef.current;
-                if (ni !== ns.i) {
-                  if (ns.i >= 0 && ns.i < sts.length && fr[ns.i]) fr[ns.i].style.transform = sts[ns.i].tf;
-                  ns.i = ni; ns.tf = ''; ns.at = now;
-                }
-                if (ni >= 0) {
-                  const st = sts[ni];
-                  const rel = Math.max(nr, 1);
-                  // the placement follows the walk, not the run: while he is running the whole
-                  // wall holds still and no work is picked out, and the moment he slows to look
-                  // the one he is beside comes in and faces him. walkRate is the speed the feet
-                  // are already following, so this reads the same thing he hears.
-                  const calm = Math.max(0, Math.min(1, (2.35 - walkRate) / 0.5));
-                  // eased, not linear: the work leaves the wall and settles into its turn with a
-                  // slow start and a soft arrival, so it reads as a real object swinging to face him
-                  const fr0 = Math.max(0, Math.min(1, (760 - rel) / 640)) * calm;
-                  const f = fr0 * fr0 * (3 - 2 * fr0);
-                  if (f < 0.002) {
-                    // nothing to place: the wall keeps every work exactly where it hangs
-                    if (ns.tf !== '') { ns.tf = ''; fr[ni].style.transform = st.tf; }
-                  } else {
-                  const persp = corridorGeom().persp;
-                  const yaw = st.rot * (1 - 0.9 * f);
-                  const rad = (yaw * Math.PI) / 180;
-                  const cw = Math.abs(Math.cos(rad)), sw = Math.sin(rad);
-                  const hw = st.fw / 2;
-                  const iw = innerWidth;
-                  const margin = iw < 640 ? 14 : 44;
-                  // the projected width is measured a little wide on purpose: the drawn work then
-                  // always lands inside the frame with air, never a hair over the edge
-                  const CAL = 1.1;
-                  const xPull = st.x * (1 - 0.75 * f);
-                  const span = (kk: number): [number, number] => {
-                    const dx = hw * kk * cw * CAL, dz = -hw * kk * sw;
-                    const dA = Math.max(40, rel - dz);
-                    const dB = Math.max(40, rel + dz);
-                    const a = iw / 2 + ((xPull + dx) * persp) / (persp + dA);
-                    const b = iw / 2 + ((xPull - dx) * persp) / (persp + dB);
-                    return [Math.min(a, b), Math.max(a, b)];
-                  };
-                  const [l1, r1] = span(1);
-                  // the same fit vertically: the work hangs a little below the eye line, so the
-                  // room above and below its centre are counted separately
-                  const ih = innerHeight;
-                  const vm = iw < 640 ? 8 : 24;
-                  const sc = persp / (persp + rel);
-                  const cy = ih / 2 + st.hang * sc;
-                  const halfH = (((st.fh || st.fw * 1.3) / 2) * persp) / (persp + Math.max(40, rel - hw * Math.abs(sw)));
-                  const kV = Math.min(1, Math.max(40, Math.min(cy - vm, ih - vm - cy)) / Math.max(halfH, 1));
-                  const kk = Math.max(0.3, Math.min(1, kV, (iw - margin * 2) / Math.max(r1 - l1, 1)));
-                  const [l2, r2] = span(kk);
-                  let shift = 0;
-                  if (l2 < margin) shift = margin - l2;
-                  else if (r2 > iw - margin) shift = iw - margin - r2;
-                  const xEff = xPull + (shift * (persp + rel)) / persp;
-                  const tilt = -(f * 2.6);   // a hair of tilt as it turns, so the turn is in real space, not a flat slide
-                  const tf = `translate(-50%, -50%) translate3d(${xEff.toFixed(1)}px, ${st.hang.toFixed(1)}px, ${-st.rel}px) rotateX(${tilt.toFixed(2)}deg) rotateY(${yaw.toFixed(1)}deg) scale(${kk.toFixed(3)})`;
-                  if (tf !== ns.tf) { ns.tf = tf; fr[ni].style.transform = tf; }
-                  }
-                }
-              }
-            }
+            // Jo: the piece he is nearest stays fixed on the wall; the only near response is its light.
             { // a doorway is a moment of discovery: walking up to one, the passage breathes a warm
               // light through it and a door creaks once. It happens once per visit, costs one CSS
               // animation and one already-loaded sound, and nothing at the pieces ever does it.
@@ -1651,28 +1574,12 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 // 1/24 steps and written only when the step changes.
                 const dimEase = Math.max(0, 1 - c / (MAXCAM * 0.45));
                 const dim = Math.min(DIM_MAX, Math.max(0, (rel - DIM_NEAR) / DIM_SPAN)) * dimEase;
-                // nothing is ever half a piece: a work that would reach past the frame shrinks
-                // in its own plane just enough to sit inside it, so the edge never cuts it
-                // Jo: the visitor walks and the art stays still. Only the work he has come level
-                // with may move; every other work keeps its own size and its own place on the
-                // wall, and if the frame edge cuts one as he passes, that is what a wall does.
-                {
-                    const k = i === liveI ? (() => {
-                        const g = G0;
-                        const sc = g.persp / (g.persp + Math.max(rel, 40));
-                        const lim = viewW / 2 - 6;
-                        const cx = Math.abs(st0.x) * sc;
-                        const hw = st0.fw * sc * 0.5 * Math.cos((st0.rot * Math.PI) / 180);
-                        return cx + hw > lim ? Math.max(0.3, Math.min(1, (lim - cx) / Math.max(hw, 1))) : 1;
-                    })() : 1;
-                    const q = Math.round(k * 100) / 100;
-                    if (el.dataset.gk !== String(q)) { el.dataset.gk = String(q); el.style.setProperty('--gk', String(q)); }
-                }
+                // The visitor walks and the art stays still. Every work keeps its own size
+                // and wall position; a frame edge may cut one as he passes, as a wall would.
                 const nearNow = rel > -60 && rel < 760;
                 if ((el.dataset.near === '1') !== nearNow) el.dataset.near = nearNow ? '1' : '0';
-                // He walks, the corridor does not: the work he has come level with is the one
-                // that moves, and everything behind him and everything further down the hall
-                // stays still. liveI is the single nearest work inside his reach.
+                // He walks, the corridor does not: liveI is the single nearest work inside his reach.
+                // It receives the light state; every piece keeps its wall transform and scale.
                 const liveNow = i === liveI;
                 if ((el.dataset.live === '1') !== liveNow) el.dataset.live = liveNow ? '1' : '0';
                 // the piece comes up to light as he gets to it: the shade the wall carries around
@@ -1686,14 +1593,8 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 // The one piece he is level with comes up a little more into the light the faster
                 // the walk is going. It is light, not movement: the work never leaves the wall.
                 const glow = liveNow ? Math.min(0.2, Math.max(0, walkRate - 0.9) * 0.11) : 0;
-                // The one work he has come to steps out of the wall towards him, and settles back
-                // when he has passed it. Every other work hangs fixed, exactly where it hangs.
-                const level = liveNow ? Math.max(0, 1 - Math.abs(rel) / 520) : 0;
-                const outPx = Math.round(level * (0.55 + 0.45 * Math.min(1, walkRate / 1.6)) * 30);
-                if (el.dataset.outv !== String(outPx)) {
-                    el.dataset.outv = String(outPx);
-                    el.style.setProperty('--out', outPx.toFixed(0) + 'px');
-                }
+                // Jo: the work he is level with does not step out of the wall either. It stays
+                // where it hangs; only the light on it changes.
                 const qa = Math.round(Math.min(1, ap + glow) * 24) / 24;
                 if (el.dataset.apv !== String(qa)) {
                     el.dataset.apv = String(qa);
@@ -1717,8 +1618,16 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     if (nearEl) {
                         const pl = nearEl.querySelector<HTMLElement>('.gl-plaque');
                         const key = nearEl.dataset.i || '';
-                        if (cap.dataset.k !== key) { cap.dataset.k = key; cap.innerHTML = pl ? pl.innerHTML : ''; capWRef.current = cap.offsetWidth || 0; }
-                        const r = nearEl.getBoundingClientRect();
+                        if (cap.dataset.k !== key) { cap.dataset.k = key; cap.innerHTML = pl ? pl.innerHTML : ''; capWRef.current = cap.offsetWidth || 0; (cap as any).__box = null; (cap as any).__boxC = -1e9; }
+                        // Jo: this used to read the layout every frame, which is the one thing in
+                        // the walk that forces the browser to flush it. The caption only moves when
+                        // the camera does, so the box is read at most once every two pixels of walk
+                        // and reused in between - and never at all while he stands still.
+                        if (!(cap as any).__box || Math.abs(c - ((cap as any).__boxC ?? -1e9)) >= 2) {
+                            (cap as any).__box = nearEl.getBoundingClientRect();
+                            (cap as any).__boxC = c;
+                        }
+                        const r = (cap as any).__box as DOMRect;
                         // the caption never leaves the margins: a work near the edge still gets its
                         // text fully on screen, centred under it as far as the margin allows
                         const cw = capWRef.current;
@@ -3464,6 +3373,18 @@ function House({ onBack }: { onBack: () => void }) {
 type View = 'hero' | 'gallery' | 'house' | 'about' | 'editor';
 
 function Editor({ onPreview }: { onPreview: () => void }) {
+    // Jo reaches the pieces from the settings sheet; that link says so in the URL, and the page
+    // lands on the pieces instead of the top of a long list.
+    useEffect(() => {
+        let to = '';
+        try { to = new URL(window.location.href).searchParams.get('sec') || ''; } catch { /* */ }
+        if (to !== 'pieces') return;
+        const t = window.setTimeout(() => {
+            const el = document.querySelector('.gl-ed-sec-pieces');
+            if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        }, 260);
+        return () => window.clearTimeout(t);
+    }, []);
     const [, force] = useState(0);
     const [open, setOpen] = useState<string | null>(null);
     const [msg, setMsg] = useState('');
@@ -3546,7 +3467,7 @@ function Editor({ onPreview }: { onPreview: () => void }) {
                     </label>
                 ))}
             </div>
-            <div className="gl-ed-sec-head"><b>القطع · Pieces</b><small>Move a piece with the arrows, tap its name to edit its details, and set the space between each pair.</small></div>
+            <div className="gl-ed-sec-head gl-ed-sec-pieces"><b>القطع · Pieces</b><small>Move a piece with the arrows, tap its name to edit its details, and set the space between each pair.</small></div>
             {PIECES.map((p, i) => {
                 const m = splitMeta(p.meta); const isOpen = open === p.n;
                 return (
@@ -3566,7 +3487,8 @@ function Editor({ onPreview }: { onPreview: () => void }) {
                             ))}
                             <label className="gl-ed-phadd" title="Change or add photos">
                                 <input type="file" accept="image/*" multiple onChange={(e) => { void addPhotos(p, e.currentTarget.files); e.currentTarget.value = ''; }} />
-                                <span>{busyPhoto === p.n ? '…' : '+ photo'}</span>
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5h3l1.4-2h7.2L17 8.5h3v9.5H4z" /><circle cx="12" cy="13" r="3.1" /></svg>
+                                <span>{busyPhoto === p.n ? '…' : 'photo'}</span>
                             </label>
                         </div>
                         {isOpen && (
