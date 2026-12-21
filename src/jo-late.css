@@ -236,3 +236,14 @@ html body .gl-all-img { min-width: 0 !important; }
    does nothing here: the caption is one text run after a <br>, and the forced break wins.
    A caption that fits on one line is untouched, and older browsers wrap as before. */
 html body .gl-scene .gl-cap { text-wrap: pretty !important; }
+
+/* ---- Jo: the way to buy a piece is the smallest thing on the piece page ----
+   "Order now" is a 26 px text link 9 px off the bottom edge of the phone, while "Add to cart"
+   below it is a 44 px button: the primary action is the harder one to hit. The tap area now
+   reaches 18 px further up into the empty space above the price row, so it is 44 px tall
+   without moving a single pixel of the layout. */
+html body .gl-pv .gl-order-wrap a[href*="wa.me"] { position: relative !important; }
+html body .gl-pv .gl-order-wrap a[href*="wa.me"]::after {
+    content: "" !important; position: absolute !important;
+    left: -6px !important; right: -6px !important; top: -18px !important; bottom: 0 !important;
+}
