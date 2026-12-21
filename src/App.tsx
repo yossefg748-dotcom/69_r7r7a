@@ -373,8 +373,26 @@ const CATS: { en: string; ar: string }[] = [{ en: 'Bags', ar: 'الشنط' }, { 
 const BAKED: Layout = {"order": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36"], "gaps": [1000, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300], "edits": {"10": {"price": "EGP 2,800", "name": "69 Jeans Skirt", "sub": "جيبة جينز ٦٩", "desc": "Upcycled · handmade", "sold": false}, "11": {"price": "EGP 690", "name": "Long Sleeve Black Mahroussa", "sub": "لونج سليف محروسة", "desc": "Upcycled · handmade", "sold": false}, "12": {"price": "EGP 750", "name": "Black Long Sleeve Guard", "sub": "لونج سليف جارد أسود", "desc": "Upcycled · handmade", "sold": false}, "13": {"price": "EGP 750", "name": "White Guard Sleeved T-shirt", "sub": "تيشيرت جارد أبيض", "desc": "Upcycled · handmade", "sold": false}, "14": {"price": "EGP 1,500", "name": "Green Guard T-shirt", "sub": "تيشيرت جارد أخضر", "desc": "Upcycled · handmade", "sold": false}, "15": {"price": "EGP 1,500", "name": "Mr. Tshirt", "sub": "مستر تيشيرت", "desc": "Upcycled · handmade", "sold": false}, "16": {"price": "EGP 1,500", "name": "Back To School T-shirt", "sub": "باك تو سكول", "desc": "Upcycled · handmade", "sold": false}, "17": {"price": "EGP 450", "name": "Oceanduntelle Lighter Case", "sub": "جراب ولاعة", "desc": "Upcycled · handmade", "sold": false}, "18": {"price": "EGP 1,500", "name": "Glitch T-shirt", "sub": "تيشيرت جلتش", "desc": "Upcycled · handmade", "sold": true}, "19": {"price": "EGP 1,500", "name": "Red Pop Guard T-shirt", "sub": "ريد بوب جارد", "desc": "Upcycled · handmade", "sold": true}, "20": {"price": "EGP 1,500", "name": "Red Graph T-shirt", "sub": "ريد جراف", "desc": "Upcycled · handmade", "sold": true}, "21": {"price": "EGP 1,500", "name": "Mr. Sayed The Cool Sleeved", "sub": "مستر سيد", "desc": "Black tee with printed cream sleeves · handmade", "sold": false}, "22": {"price": "EGP 3,200", "name": "The Garden Hoodie", "sub": "هودي الجاردن", "desc": "Blanket fabric · handmade", "sold": false}, "23": {"price": "EGP 1,500", "name": "Lines Guard T-shirt", "sub": "تيشيرت لاينز جارد", "desc": "Layered long-sleeve, printed guard graphic · handmade", "sold": false}, "24": {"price": "EGP 750", "name": "White Mahroussa Sleeved T-shirt", "sub": "محروسة أبيض", "desc": "White long-sleeve with the Mahroussa print · handmade", "sold": false}, "25": {"price": "EGP 450", "name": "R7R7A Lighter Case", "sub": "جراب ولاعة ر٧ر٧ا", "desc": "Denim lighter case with metal rings and a carabiner · handmade", "sold": false}, "26": {"price": "EGP 16,900", "name": "Ice Tower Coverta Jacket", "sub": "جاكت أيس تاور", "desc": "Jacket cut from a vintage blanket · handmade", "sold": false}, "27": {"price": "EGP 750", "name": "Red Mahroussa Long Sleeved T-shirt", "sub": "محروسة أحمر", "desc": "Black long-sleeve with the Mahroussa print · handmade", "sold": false}, "28": {"price": "EGP 3,500", "name": "Hacker Skirt", "sub": "جيبة هاكر", "desc": "Denim skirt printed with numbers · handmade", "sold": false}, "29": {"price": "EGP 800", "name": "Greenland Pocket", "sub": "جيب جرينلاند", "desc": "Patchwork pocket from old textile · handmade", "sold": false}, "30": {"price": "EGP 1,000", "name": "Pack of Cigarettes Bag", "sub": "شنطة علبة سجاير", "desc": "Shoulder bag in the shape of a cigarette pack · handmade", "sold": false}, "31": {"price": "EGP 30", "name": "المحروسة", "sub": "ستيكرز المحروسة", "desc": "Sticker pack", "sold": false}, "32": {"price": "EGP 30", "name": "The Guard الحارس", "sub": "ستيكرز الحارس", "desc": "Sticker pack", "sold": false}, "33": {"price": "EGP 30", "name": "R7R7A Tags", "sub": "ر٧ر٧ا تاجز", "desc": "Sticker pack", "sold": false}, "34": {"price": "EGP 300", "name": "69 Flag", "sub": "علم ٦٩", "desc": "Cotton · 40 × 40 cm", "sold": false}, "35": {"price": "EGP 30", "name": "أقوال مأثورة", "sub": "أقوال مأثورة", "desc": "Sticker pack", "sold": false}, "36": {"price": "EGP 1,200", "name": "Mahroussa 69 Bag", "sub": "شنطة محروسة ٦٩", "desc": "Cream shoulder bag, hand-printed · handmade", "sold": false}, "01": {"price": "EGP 1,200", "name": "Egyptian Car Banner Bag", "sub": "شنطة بنر العربية المصرية", "desc": "Upcycled car banner · handmade", "sold": false}, "02": {"price": "EGP 6,900", "name": "69 رحرحة Bag", "sub": "شنطة ٦٩", "desc": "Upcycled · handmade", "sold": false}, "03": {"price": "EGP 2,500", "name": "Dreamy Flower Blanket Hoodie", "sub": "هودي بطانية الزهور", "desc": "Upcycled blanket fabric · handmade", "sold": false}, "04": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve", "sub": "كم الشيتا", "desc": "Long-sleeve with leopard sleeves", "sold": false}, "05": {"price": "EGP 9,600", "name": "Contemporary Greek Vest", "sub": "فيست باتشورك", "desc": "Upcycled patchwork vest · handmade", "sold": false}, "06": {"price": "EGP 2,200", "name": "The Belt", "sub": "الحزام", "desc": "Studded leather · HR buckle", "sold": false}, "07": {"price": "EGP 1,500", "name": "Smart Guard Bag", "sub": "شنطة الجارد", "desc": "Upcycled · handmade", "sold": false}, "08": {"price": "EGP 1,500", "name": "Sparkle Light Cap", "sub": "كاب سباركل", "desc": "Upcycled · handmade", "sold": false}, "09": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve 2", "sub": "كم الشيتا ٢", "desc": "Upcycled · handmade", "sold": false}}};
 // the page runs sandboxed (no localStorage), so drafts live in window.name, which survives reloads of this frame
 const STK = 'gl-state:';
-const stGet = (): { layout?: string; prev?: boolean; nav?: { v?: string; f?: string; r?: number }; cart?: string[] } => { try { const n = window.name || ''; if (n.startsWith(STK)) return JSON.parse(n.slice(STK.length)); } catch { /* */ } return {}; };
-const stSet = (o: { layout?: string; prev?: boolean; nav?: { v?: string; f?: string; r?: number }; cart?: string[] }) => { try { window.name = STK + JSON.stringify(o); } catch { /* */ } };
+// The editor's state used to live only in window.name, which a phone drops across a reload -
+// and the preview hand-off is exactly a reload, so on his phone "Preview gallery" did nothing.
+// It now goes into sessionStorage as well, and the preview carries a flag in the URL, so the
+// gallery opens even if the stored state is gone.
+const stGet = (): { layout?: string; prev?: boolean; nav?: { v?: string; f?: string; r?: number }; cart?: string[] } => {
+    try {
+        const n = window.name || '';
+        if (n.startsWith(STK)) return JSON.parse(n.slice(STK.length));
+    } catch { /* */ }
+    try {
+        const v = sessionStorage.getItem(STK);
+        if (v) return JSON.parse(v);
+    } catch { /* */ }
+    return {};
+};
+const stSet = (o: { layout?: string; prev?: boolean; nav?: { v?: string; f?: string; r?: number }; cart?: string[] }) => {
+    const json = JSON.stringify(o);
+    try { window.name = STK + json; } catch { /* */ }
+    try { sessionStorage.setItem(STK, json); } catch { /* */ }
+};
 
 // Walking used to look up six elements on the scene every single frame, which on a phone
 // is main-thread work taken straight out of the animation. Keep them on the node itself and
@@ -3576,7 +3594,12 @@ export function App() {
     const [lookOpen, setLookOpen] = useState(SETTINGS_MODE);
     buildCorridor(look.wallGap);
     const appCls = appClasses(look);
-    const [view, setView] = useState<View>(() => { if (!EDIT_MODE) { const v = stGet().nav?.v; return v === 'gallery' || v === 'about' || v === 'house' ? (v as View) : 'hero'; } return stGet().prev ? 'gallery' : 'editor'; });
+    const [view, setView] = useState<View>(() => {
+        if (!EDIT_MODE) { const v = stGet().nav?.v; return v === 'gallery' || v === 'about' || v === 'house' ? (v as View) : 'hero'; }
+        let pv = false;
+        try { pv = new URL(window.location.href).searchParams.get('pv') === '1'; } catch { /* */ }
+        return pv || stGet().prev ? 'gallery' : 'editor';
+    });
     const [leaving, setLeaving] = useState(false);
     const busyRef = useRef(false);
     const aboutFromRef = useRef<View>((stGet().nav?.f as View) || 'hero');
@@ -3598,9 +3621,14 @@ export function App() {
     return (
         <FileCard lang="en" dir="ltr">
             <OrderSheet />
-            <div className={appCls + (EDIT_MODE ? ' gl-ed-mode' : '')} style={lookVars(look) as React.CSSProperties}>
+            <div className={appCls + (EDIT_MODE && view === 'editor' ? ' gl-ed-mode' : '')} style={lookVars(look) as React.CSSProperties}>
                 <div key={view} className={`gl-screen ${leaving ? 'gl-out' : 'gl-in'}`}>
-                    {view === 'editor' && <Editor onPreview={() => { stSet({ layout: JSON.stringify(exportLayout()), prev: true }); window.location.reload(); }} />}
+                    {view === 'editor' && <Editor onPreview={() => {
+                        stSet({ layout: JSON.stringify(exportLayout()), prev: true });
+                        // a flag in the URL, so the gallery opens even if the stored state did not survive
+                        try { const u = new URL(window.location.href); u.searchParams.set('edit', '1'); u.searchParams.set('pv', '1'); window.location.replace(u.toString()); }
+                        catch { window.location.reload(); }
+                    }} />}
                     {view === 'hero' && <Hero onEnter={() => go('gallery')} onAbout={() => { aboutFromRef.current = 'hero'; go('about'); }} />}
                     {view === 'about' && <About onBack={() => go(aboutFromRef.current)} />}
                     {view === 'gallery' && <Gallery key={'g-' + look.wallGap} onHouse={() => go('house')} onAbout={() => { aboutFromRef.current = 'gallery'; go('about'); }} />}
@@ -3609,7 +3637,11 @@ export function App() {
                 {SETTINGS_MODE && !lookOpen && <button type="button" className="lk-gear" onClick={() => setLookOpen(true)}>⚙ الإعدادات</button>}
                 {lookOpen && <LookPanel look={look} set={setLook} onClose={() => setLookOpen(false)} />}
             </div>
-            {EDIT_MODE && view === 'gallery' && <button type="button" className="gl-ed-back" onClick={() => { stSet({ layout: JSON.stringify(exportLayout()) }); window.location.reload(); }}>Back to editor</button>}
+            {EDIT_MODE && view === 'gallery' && <button type="button" className="gl-ed-back" onClick={() => {
+                            stSet({ layout: JSON.stringify(exportLayout()) });
+                            try { const u = new URL(window.location.href); u.searchParams.set('edit', '1'); u.searchParams.delete('pv'); window.location.replace(u.toString()); }
+                            catch { window.location.reload(); }
+                        }}>Back to editor</button>}
         </FileCard>
     );
 }
