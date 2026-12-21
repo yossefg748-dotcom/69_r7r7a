@@ -1730,12 +1730,24 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         // the walk that forces the browser to flush it. The caption only moves when
                         // the camera does, so the box is read at most once every two pixels of walk
                         // and reused in between - and never at all while he stands still.
-                        if (capDirtyRef.current || !(cap as any).__box || Math.abs(c - ((cap as any).__boxC ?? -1e9)) >= 2) {
-                            capDirtyRef.current = false;
-                            (cap as any).__box = nearEl.getBoundingClientRect();
-                            (cap as any).__boxC = c;
-                        }
-                        const r = (cap as any).__box as DOMRect;
+                        // Jo: the caption used to read the work's box every two pixels of walk, and a
+                        // rect read after the loop's style writes forces the browser to flush style
+                        // and layout again - the biggest single cost in the walk (measured at 4x
+                        // CPU: 300 to 475 ms of style recalculation over one walk). The presented
+                        // work is placed by this same arithmetic, so its box is worked out here
+                        // instead: centre of the frame, at the reading distance, at the size the
+                        // perspective gives it. No layout is read at all.
+                        const stC = statics[+(nearEl.dataset.i || '-1')];
+                        const kC = G0.persp / (G0.persp + PRESENT_AT);
+                        const wC = stC ? stC.fw * kC : 0;
+                        const hC = stC ? stC.fh * kC : 0;
+                        const cyC = viewH / 2 + (stC ? stC.hang * kC : 0);
+                        const r = {
+                            left: viewW / 2 - wC / 2, right: viewW / 2 + wC / 2, width: wC, height: hC,
+                            top: cyC - hC / 2, bottom: cyC + hC / 2, x: viewW / 2 - wC / 2, y: cyC - hC / 2,
+                        } as DOMRect;
+                        (cap as any).__box = r;
+                        capDirtyRef.current = false;
                         // the caption never leaves the margins: a work near the edge still gets its
                         // text fully on screen, centred under it as far as the margin allows
                         // Jo: the caption belongs to the work, so it is centred under it and only
