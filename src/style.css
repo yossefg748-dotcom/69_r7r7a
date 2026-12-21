@@ -343,8 +343,8 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-mat { position: relative; }
 .gl-mat img.gl-front { position: relative; }
 
-.gl-art { transform-origin: 50% 0%; animation: none; will-change: transform; backface-visibility: hidden;
-  transform: translate3d(0, 0, var(--out, 0px)); transition: transform 260ms ease-out; }
+.gl-art { transform-origin: 50% 0%; animation: none; will-change: auto; backface-visibility: hidden;
+  transform: none; transition: none; }
 @keyframes glSway {
   0%   { transform: rotateY(calc(var(--amp,1) * -2.2deg)) rotateZ(calc(var(--amp,1) * -.5deg)) skewY(calc(var(--amp,1) * -.7deg)) translateZ(0); }
   50%  { transform: rotateY(calc(var(--amp,1) * .6deg)) rotateZ(calc(var(--amp,1) * .15deg)) skewY(calc(var(--amp,1) * .2deg)) translateZ(2px); }
@@ -1523,11 +1523,10 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-archdemo::before { content: '' !important; position: absolute !important; left: -8px !important; right: -8px !important;
     top: 100% !important; height: 0 !important; border-top: 3px solid var(--line, rgba(24,20,18,.5)) !important; }
 
-/* the piece turns to present itself as he comes up to it: a small turn on the artwork itself,
-   eased over the approach, and nothing moves per frame */
-.gl-frame .gl-mat { transition: transform 1.1s cubic-bezier(.2,.7,.2,1); }
-.gl-frame.gl-left[data-near="1"] .gl-mat { transform: rotateY(11deg); }
-.gl-frame.gl-right[data-near="1"] .gl-mat { transform: rotateY(-11deg); }
+/* nothing on the wall turns or moves as he comes up to it: the work he stands at is only lit */
+.gl-frame .gl-mat { transition: none; }
+.gl-frame.gl-left[data-near="1"] .gl-mat,
+.gl-frame.gl-right[data-near="1"] .gl-mat { transform: none; }
 
 /* light and shade together on the pair he has stopped at */
 

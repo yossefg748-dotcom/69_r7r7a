@@ -88,3 +88,31 @@ html .gl-ed-phadd { width: auto !important; min-width: 96px !important; height: 
 html .gl-ed-phadd svg { width: 18px; height: 18px; fill: none; stroke: #16130f; stroke-width: 1.4;
     stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
 html .gl-ed-phadd span { font-size: 12px !important; letter-spacing: .04em; color: #16130f !important; }
+
+/* ---- the piece's own page ---------------------------------------------------------------
+   Jo: the mark stays above the work and the work never covers it; each piece shows at the size
+   set for it in the editor, in its own proportions - tall stays tall, wide stays wide - with
+   air around it, never stretched, never cropped. The frame only gives it room. */
+html body .gl-pv .gl-piece-img { display: flex !important; flex-direction: column !important;
+    align-items: stretch !important; justify-content: flex-start !important;
+    height: 100dvh !important; min-height: 0 !important; padding: 66px 0 8px !important;
+    box-sizing: border-box !important; }
+html body .gl-pv .gl-piece-img img.gl-piece-logo { position: absolute !important; top: 8px !important;
+    left: 50% !important; right: auto !important; bottom: auto !important; margin: 0 0 0 -21px !important;
+    width: 42px !important; height: 42px !important; transform: none !important; z-index: 6 !important; }
+html body .gl-pv .gl-piece-img .gl-stage { flex: 0 1 auto !important; min-height: 0 !important;
+    width: min(100%, calc((100dvh - 96px) * var(--par, 1))) !important;
+    max-width: 100% !important; height: auto !important; max-height: 100% !important;
+    aspect-ratio: var(--par, auto) !important; transform: scale(var(--psz, 1)) !important;
+    transform-origin: center center !important;
+    margin: 0 auto !important; padding: 0 !important; overflow: visible !important; border: 0 !important;
+    background: none !important; }
+html body .gl-pv .gl-piece-img .gl-track { position: absolute !important; inset: 0 !important; }
+html body .gl-pv .gl-piece-img .gl-stage img,
+html body .gl-pv .gl-piece-img .gl-track img { position: absolute !important; inset: 0 !important;
+    width: 100% !important; height: 100% !important; max-width: 100% !important; max-height: 100% !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important;
+    object-fit: contain !important; object-position: center top !important; }
+html body .gl-pv .gl-piece-img .gl-count { flex: 0 0 auto !important; margin: 4px 0 0 !important; }
+html body .gl-pv .gl-piece-img .gl-backglow,
+html body .gl-pv .gl-piece-img .gl-pedestal { display: none !important; }

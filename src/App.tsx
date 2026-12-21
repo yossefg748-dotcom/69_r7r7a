@@ -180,6 +180,7 @@ type Piece = {
     note?: string;
     side: 'left' | 'right';
     top: number;
+    psz?: number;   // how much of the frame the piece takes on its own page, 0.5-1
     sold?: boolean;
     num?: string;
     added?: boolean;
@@ -367,7 +368,7 @@ const PIECES: Piece[] = [
 const CAP_PULL: Record<string, number> = {'01': -6.2, '02': -20.8, '03': -11.7, '04': -38.3, '05': -9.8, '06': -37.3, '07': -6.2, '08': -13.6, '09': -37.8, '10': -26.7, '11': -36.9, '12': -39.2, '13': -33.5, '14': -39.0, '15': -35.1, '16': -36.1, '17': -6.2, '18': -36.1, '19': -35.0, '20': -36.8, '21': -0.0, '22': -0.0, '23': -0.0, '24': -0.0, '25': -0.0, '26': -0.0, '27': -0.0, '28': -0.0, '29': -0.0, '30': -0.0, '31': -0.0, '32': -0.0, '33': -0.0, '34': -0.0, '35': -0.0, '36': -0.0};
 
 // ---- layout: baked default (published by the maker) + optional editor draft ----
-type Edit = { price?: string; name?: string; sub?: string; desc?: string; sold?: boolean };
+type Edit = { price?: string; name?: string; sub?: string; desc?: string; sold?: boolean; psz?: number };
 type Layout = { order?: string[]; gaps?: number[]; edits?: Record<string, Edit>; added?: string[]; cats?: { en: string; ar: string }[]; photos?: Record<string, string[]>; archive?: { sub?: string; ar?: string[]; en?: string[] } };
 const CATS: { en: string; ar: string }[] = [{ en: 'Bags', ar: 'الشنط' }, { en: 'Caps', ar: 'الكابات' }, { en: 'Hoodies & Jackets', ar: 'الهوديز والجواكت' }, { en: 'Tees', ar: 'التيشيرتات' }, { en: 'Stickers', ar: 'الستيكرز' }, { en: 'Accessories', ar: 'الإكسسوارات' }];
 const BAKED: Layout = {"order": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36"], "gaps": [1000, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300], "edits": {"10": {"price": "EGP 2,800", "name": "69 Jeans Skirt", "sub": "جيبة جينز ٦٩", "desc": "Upcycled · handmade", "sold": false}, "11": {"price": "EGP 690", "name": "Long Sleeve Black Mahroussa", "sub": "لونج سليف محروسة", "desc": "Upcycled · handmade", "sold": false}, "12": {"price": "EGP 750", "name": "Black Long Sleeve Guard", "sub": "لونج سليف جارد أسود", "desc": "Upcycled · handmade", "sold": false}, "13": {"price": "EGP 750", "name": "White Guard Sleeved T-shirt", "sub": "تيشيرت جارد أبيض", "desc": "Upcycled · handmade", "sold": false}, "14": {"price": "EGP 1,500", "name": "Green Guard T-shirt", "sub": "تيشيرت جارد أخضر", "desc": "Upcycled · handmade", "sold": false}, "15": {"price": "EGP 1,500", "name": "Mr. Tshirt", "sub": "مستر تيشيرت", "desc": "Upcycled · handmade", "sold": false}, "16": {"price": "EGP 1,500", "name": "Back To School T-shirt", "sub": "باك تو سكول", "desc": "Upcycled · handmade", "sold": false}, "17": {"price": "EGP 450", "name": "Oceanduntelle Lighter Case", "sub": "جراب ولاعة", "desc": "Upcycled · handmade", "sold": false}, "18": {"price": "EGP 1,500", "name": "Glitch T-shirt", "sub": "تيشيرت جلتش", "desc": "Upcycled · handmade", "sold": true}, "19": {"price": "EGP 1,500", "name": "Red Pop Guard T-shirt", "sub": "ريد بوب جارد", "desc": "Upcycled · handmade", "sold": true}, "20": {"price": "EGP 1,500", "name": "Red Graph T-shirt", "sub": "ريد جراف", "desc": "Upcycled · handmade", "sold": true}, "21": {"price": "EGP 1,500", "name": "Mr. Sayed The Cool Sleeved", "sub": "مستر سيد", "desc": "Black tee with printed cream sleeves · handmade", "sold": false}, "22": {"price": "EGP 3,200", "name": "The Garden Hoodie", "sub": "هودي الجاردن", "desc": "Blanket fabric · handmade", "sold": false}, "23": {"price": "EGP 1,500", "name": "Lines Guard T-shirt", "sub": "تيشيرت لاينز جارد", "desc": "Layered long-sleeve, printed guard graphic · handmade", "sold": false}, "24": {"price": "EGP 750", "name": "White Mahroussa Sleeved T-shirt", "sub": "محروسة أبيض", "desc": "White long-sleeve with the Mahroussa print · handmade", "sold": false}, "25": {"price": "EGP 450", "name": "R7R7A Lighter Case", "sub": "جراب ولاعة ر٧ر٧ا", "desc": "Denim lighter case with metal rings and a carabiner · handmade", "sold": false}, "26": {"price": "EGP 16,900", "name": "Ice Tower Coverta Jacket", "sub": "جاكت أيس تاور", "desc": "Jacket cut from a vintage blanket · handmade", "sold": false}, "27": {"price": "EGP 750", "name": "Red Mahroussa Long Sleeved T-shirt", "sub": "محروسة أحمر", "desc": "Black long-sleeve with the Mahroussa print · handmade", "sold": false}, "28": {"price": "EGP 3,500", "name": "Hacker Skirt", "sub": "جيبة هاكر", "desc": "Denim skirt printed with numbers · handmade", "sold": false}, "29": {"price": "EGP 800", "name": "Greenland Pocket", "sub": "جيب جرينلاند", "desc": "Patchwork pocket from old textile · handmade", "sold": false}, "30": {"price": "EGP 1,000", "name": "Pack of Cigarettes Bag", "sub": "شنطة علبة سجاير", "desc": "Shoulder bag in the shape of a cigarette pack · handmade", "sold": false}, "31": {"price": "EGP 30", "name": "المحروسة", "sub": "ستيكرز المحروسة", "desc": "Sticker pack", "sold": false}, "32": {"price": "EGP 30", "name": "The Guard الحارس", "sub": "ستيكرز الحارس", "desc": "Sticker pack", "sold": false}, "33": {"price": "EGP 30", "name": "R7R7A Tags", "sub": "ر٧ر٧ا تاجز", "desc": "Sticker pack", "sold": false}, "34": {"price": "EGP 300", "name": "69 Flag", "sub": "علم ٦٩", "desc": "Cotton · 40 × 40 cm", "sold": false}, "35": {"price": "EGP 30", "name": "أقوال مأثورة", "sub": "أقوال مأثورة", "desc": "Sticker pack", "sold": false}, "36": {"price": "EGP 1,200", "name": "Mahroussa 69 Bag", "sub": "شنطة محروسة ٦٩", "desc": "Cream shoulder bag, hand-printed · handmade", "sold": false}, "01": {"price": "EGP 1,200", "name": "Egyptian Car Banner Bag", "sub": "شنطة بنر العربية المصرية", "desc": "Upcycled car banner · handmade", "sold": false}, "02": {"price": "EGP 6,900", "name": "69 رحرحة Bag", "sub": "شنطة ٦٩", "desc": "Upcycled · handmade", "sold": false}, "03": {"price": "EGP 2,500", "name": "Dreamy Flower Blanket Hoodie", "sub": "هودي بطانية الزهور", "desc": "Upcycled blanket fabric · handmade", "sold": false}, "04": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve", "sub": "كم الشيتا", "desc": "Long-sleeve with leopard sleeves", "sold": false}, "05": {"price": "EGP 9,600", "name": "Contemporary Greek Vest", "sub": "فيست باتشورك", "desc": "Upcycled patchwork vest · handmade", "sold": false}, "06": {"price": "EGP 2,200", "name": "The Belt", "sub": "الحزام", "desc": "Studded leather · HR buckle", "sold": false}, "07": {"price": "EGP 1,500", "name": "Smart Guard Bag", "sub": "شنطة الجارد", "desc": "Upcycled · handmade", "sold": false}, "08": {"price": "EGP 1,500", "name": "Sparkle Light Cap", "sub": "كاب سباركل", "desc": "Upcycled · handmade", "sold": false}, "09": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve 2", "sub": "كم الشيتا ٢", "desc": "Upcycled · handmade", "sold": false}}};
@@ -456,6 +457,7 @@ function applyLayout(L: Layout) {
         if (e.name != null) p.name = e.name;
         if (e.sub != null) p.sub = e.sub;
         if (e.sold != null) p.sold = e.sold || undefined;
+        if (e.psz != null && e.psz >= 0.5 && e.psz <= 1) p.psz = e.psz;
         const price = e.price != null ? e.price : cur.price; const desc = e.desc != null ? e.desc : cur.desc;
         p.meta = [price, desc].filter(Boolean).join(' · ') + (p.sold ? ' · sold out' : '');
     });
@@ -513,7 +515,7 @@ function exportLayout(): Layout {
     const photos: Record<string, string[]> = {};
     Object.keys(PHOTO_OVERRIDES).forEach((n) => { if (PHOTO_OVERRIDES[n].length) photos[n] = PHOTO_OVERRIDES[n]; });
     const edits: Record<string, Edit> = {};
-    PIECES.forEach((p) => { const m = splitMeta(p.meta); edits[p.n] = { price: m.price, name: p.name, sub: p.sub, desc: m.desc, sold: !!p.sold }; });
+    PIECES.forEach((p) => { const m = splitMeta(p.meta); edits[p.n] = { price: m.price, name: p.name, sub: p.sub, desc: m.desc, sold: !!p.sold, psz: p.psz ?? 1 }; });
     const archive = { sub: ARCHIVE_TEXT.sub, ar: [...ARCHIVE_TEXT.ar], en: [...ARCHIVE_TEXT.en] };
     return { order: PIECES.map((p) => p.n), gaps: [...GAPS], edits, added: PIECES.filter((p) => p.added).map((p) => p.n), cats: CATS.map((c) => ({ en: c.en, ar: c.ar })), ...(Object.keys(photos).length ? { photos } : {}), archive };
 }
@@ -1526,7 +1528,13 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 // opacity transition, so no wall work fades as he walks.
                 { const persp0 = G0.persp;
                   const wpx = st0.fw * Math.abs(Math.cos((st0.rot * Math.PI) / 180)) * (persp0 / (persp0 + Math.max(rel, 1)));
-                  const hide = i !== liveI && (rel < 24 || wpx < 15);
+                  // Jo: look down the corridor and the line of hung work goes away to the end, in
+                  // depth. A work is dropped only when it is behind him or its whole box is off
+                  // the frame - never for being far. Everything ahead stays drawn and shrinks
+                  // with the perspective, which is what a corridor of work looks like.
+                  const cx0 = viewW / 2 + (st0.x * persp0) / (persp0 + Math.max(rel, 1));
+                  const offFrame = cx0 + wpx / 2 < -8 || cx0 - wpx / 2 > viewW + 8;
+                  const hide = i !== liveI && (rel < 24 || offFrame);
                   const flag = hide ? '1' : '0';
                   if (el.dataset.hide !== flag) {
                       el.dataset.hide = flag;
@@ -3111,6 +3119,9 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
     }, [onClose]);
     const photos = (PHOTO_OVERRIDES[piece.n] && PHOTO_OVERRIDES[piece.n].length) ? PHOTO_OVERRIDES[piece.n] : (PHOTOS[piece.n] || [piece.img]);
     const [idx, setIdx] = useState(0);
+    // the shape of the piece itself: tall stays tall, wide stays wide. The frame gives it room,
+    // it never stretches the work to fill it.
+    const [ratio, setRatio] = useState(0);
     const idxRef = useRef(0);
     const closeRef = useRef(onClose);
     closeRef.current = onClose;
@@ -3118,6 +3129,10 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
     const layer = useRef<HTMLDivElement>(null);
     const st = useRef({ s: 1, x: 0, y: 0 });
     const trackRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const active = trackRef.current?.children[idx] as HTMLImageElement | undefined;
+        if (active?.naturalWidth && active.naturalHeight) setRatio(active.naturalWidth / active.naturalHeight);
+    }, [idx, piece.n]);
     const setTrack = useCallback((pos: number, smooth: boolean) => {
         const tr = trackRef.current;
         if (!tr) return;
@@ -3278,11 +3293,11 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                 <div className="gl-dialog">
                     <div className="gl-piece">
                         <div className="gl-piece-img">
-                            <div className="gl-stage">
+                            <div className="gl-stage" style={{ ['--psz' as string]: String(piece.psz ?? 1), ['--par' as string]: ratio ? String(ratio) : 'auto' } as React.CSSProperties}>
                                 <div className="gl-backglow" aria-hidden="true" />
                                 <div ref={trackRef} className="gl-track">
                                     {photos.map((src, i) => (
-                                        <img key={i} src={src} alt={i === idx ? piece.alt : ''} draggable={false} decoding="async" loading="lazy" style={{ transform: `translate3d(${(i - idx) * 104}%,0,0)`, opacity: i === idx ? 1 : 0, visibility: i === idx ? 'visible' : 'hidden' }} />
+                                        <img key={i} src={src} alt={i === idx ? piece.alt : ''} draggable={false} decoding="async" loading="lazy" onLoad={(e) => { const im = e.currentTarget; if (i === idx && im.naturalWidth && im.naturalHeight) setRatio(im.naturalWidth / im.naturalHeight); }} style={{ transform: `translate3d(${(i - idx) * 104}%,0,0)`, opacity: i === idx ? 1 : 0, visibility: i === idx ? 'visible' : 'hidden' }} />
                                     ))}
                                 </div>
                             </div>
@@ -3497,6 +3512,7 @@ function Editor({ onPreview }: { onPreview: () => void }) {
                                 <label>Name<input value={p.name} onChange={(e) => upd(p, { name: e.target.value })} /></label>
                                 <label>Arabic name<input dir="rtl" value={p.sub} onChange={(e) => upd(p, { sub: e.target.value })} /></label>
                                 <label>Description<textarea value={m.desc} onChange={(e) => upd(p, { desc: e.target.value })} /></label>
+                                <label>Size on its page <i>{Math.round((p.psz ?? 1) * 100)}%</i><input type="range" min={50} max={100} step={5} value={Math.round((p.psz ?? 1) * 100)} onChange={(e) => upd(p, { psz: +e.target.value / 100 })} /></label>
                                 <label className="gl-ed-chk"><input type="checkbox" checked={!!p.sold} onChange={(e) => upd(p, { sold: e.target.checked })} />Sold out</label>
                                 {p.added && <><div className="gl-ed-note">New piece id {p.n}. Photos: send them on WhatsApp with this id.</div><button type="button" onClick={() => removeAdded(p)}>Delete this new piece</button></>}
                             </div>
