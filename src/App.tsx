@@ -3001,12 +3001,13 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                     aspect ratio, so the layout he already paid for does not change on the tap */}
                                 <span className="gl-all-img"><img src={allImgs ? (CATALOG_IMG[`./photos/c-${p.n}.webp`] || p.img) : undefined} alt={p.alt} loading="lazy" decoding="async" draggable={false} /></span>
                                 <span className="gl-all-name">{p.name}</span>
-                                {p.sold && <em className="gl-all-sold">SOLD OUT</em>}
+                                <em className="gl-all-sold">{p.sold ? 'SOLD OUT' : ''}</em>
                             </button>
                         ) : (
                             <div key="redcap" className="gl-all-card gl-all-static">
                                 <span className="gl-all-img"><img src={allImgs ? redCap : undefined} alt="Red Eyes Cap" loading="lazy" decoding="async" draggable={false} /></span>
                                 <span className="gl-all-name">Red Eyes Cap</span>
+                                <em className="gl-all-sold"></em>
                             </div>
                         ))}
                     </div>
