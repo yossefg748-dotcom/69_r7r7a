@@ -4264,12 +4264,13 @@ function OrderSheet() {
         if (name.length < 2) { setErr('اكتب اسمك · please write your name'); return; }
         if (!/[0-9]{6,}/.test(phone.replace(/[^0-9]/g, ''))) { setErr('رقم تليفون صحيح · a phone number we can reach'); return; }
         const m = splitMeta(piece.meta);
-        const fee = feeFor(gov);
+        const abroad = gov === 'Outside Egypt';
+        const fee = abroad ? 0 : feeFor(gov);
         const base = feeOfPrice(m.price);
         const lines = ['طلب · Order', `${piece.num} · ${piece.name}`, m.price, '',
-            `المحافظة · Governorate: ${gov}`,
-            `التوصيل · Delivery: EGP ${fee}`,
-            ...(base ? [`الإجمالي · Total: EGP ${(base + fee).toLocaleString('en-US')}`] : []),
+            abroad ? 'من برة مصر · Ordering from outside Egypt' : `المحافظة · Governorate: ${gov}`,
+            abroad ? 'ابعتلي تكلفة الشحن وطريقة الدفع من برة مصر · please send me the shipping cost and how to pay from abroad' : `التوصيل · Delivery: EGP ${fee}`,
+            ...(base ? [`الإجمالي · Total: EGP ${(base + fee).toLocaleString('en-US')}${abroad ? ` (${usdOf(base)}) + shipping` : ''}`] : []),
             '', `الاسم · Name: ${name}`, `التليفون · Phone: ${phone}`];
         if (f.address.trim()) lines.push(`العنوان · Address: ${f.address.trim()}`);
         if (f.email.trim()) lines.push(`الإيميل · Email: ${f.email.trim()}`);
@@ -4299,13 +4300,15 @@ function OrderSheet() {
                     <span className="gl-of-i">{OF_ICONS.place}</span>
                     <select value={gov} onChange={(e) => { setGov(e.target.value); setErr(''); }} aria-label="Governorate">
                         {GOVS.filter((g) => priced(g.en)).map((g) => <option key={g.en} value={g.en}>{g.ar} · {g.en} · EGP {feeFor(g.en)}</option>)}
+                        <option value="Outside Egypt">خارج مصر · Outside Egypt · on WhatsApp</option>
                     </select>
                     <b>المحافظة · Governorate</b>
                 </label>
                 <p className="gl-of-sum">
-                    <span>التوصيل · Delivery <i>{priced(gov) ? `EGP ${feeFor(gov)}` : '—'}</i></span>
+                    <span>التوصيل · Delivery <i>{gov === 'Outside Egypt' ? 'على واتساب · on WhatsApp' : priced(gov) ? `EGP ${feeFor(gov)}` : '—'}</i></span>
                     {feeOfPrice(splitMeta(piece.meta).price) > 0 && <span>الإجمالي · Total <b>EGP {(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov)).toLocaleString('en-US')}</b> <span className="gl-usd">{usdOf(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov))}</span></span>}
                 </p>
+                {gov === 'Outside Egypt' && <p className="gl-of-lead">بنشحن لكل العالم. ابعت الطلب وهيوصلك على واتساب تكلفة الشحن وطريقة الدفع من بلدك · We ship worldwide: send the order and the shipping cost and how to pay from your country come to you on WhatsApp.</p>}
                 {field('email', 'الإيميل · Email', 'you@example.com', 'email')}
                 {err && <p className="gl-of-err">{err}</p>}
                 <button type="button" className="gl-of-send" onClick={send}>أرسل على واتساب · Send on WhatsApp</button>
