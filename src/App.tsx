@@ -3044,6 +3044,35 @@ function Room({ k, from, onBack, onPiece }: { k: number; from: number; onBack: (
     const exiting = useRef(false);
     const backAcc = useRef(0);   // how far the finger has swiped left-to-right in this gesture (= leave the room)
     const leaveRoom = () => { if (exiting.current) return; exiting.current = true; cancelAnimationFrame(rmRaf.current); rv.current = { t: 0, yaw: 0, walk: 0 }; window.setTimeout(onBack, 60); };
+    // Jo: the way out of a room is a swipe, from anywhere on the screen - not only the small Back
+    // at the top or walking out through the door. This listens on the document, so a finger that
+    // starts on a work, on the wall or on the floor all count, and it fires as soon as the swipe is
+    // clearly a rightward one rather than a turn.
+    useEffect(() => {
+        let sx = 0, sy = 0, live = false;
+        const down = (e: TouchEvent) => {
+            if (e.touches.length !== 1) { live = false; return; }
+            sx = e.touches[0].clientX; sy = e.touches[0].clientY; live = true;
+        };
+        const move = (e: TouchEvent) => {
+            if (!live) return;
+            const t = e.touches[0];
+            if (!t) return;
+            const dx = t.clientX - sx, dy = t.clientY - sy;
+            if (dx > 64 && Math.abs(dx) > Math.abs(dy) * 1.15) { live = false; leaveRoom(); }
+        };
+        const up = () => { live = false; };
+        document.addEventListener('touchstart', down, { passive: true });
+        document.addEventListener('touchmove', move, { passive: true });
+        document.addEventListener('touchend', up, { passive: true });
+        document.addEventListener('touchcancel', up, { passive: true });
+        return () => {
+            document.removeEventListener('touchstart', down);
+            document.removeEventListener('touchmove', move);
+            document.removeEventListener('touchend', up);
+            document.removeEventListener('touchcancel', up);
+        };
+    }, []);
     const movedAt = useRef(0);   // last time a finger actually dragged: a swipe that ends on the door must never count as a tap
     const glide = () => {
         cancelAnimationFrame(rmRaf.current);
@@ -3383,7 +3412,7 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                                         <div className="gl-buy-l">
                                             <div className="gl-price">{m[1]}</div>
                                         </div>
-                                        <div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : (<><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer" onClick={(e: React.MouseEvent) => { if (openOrderForm) { e.preventDefault(); openOrderForm(piece); } }}>{/* Jo: the mark says where the tap goes - a proper small icon, never an emoji in the type */}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style={{ width: '1.05em', height: '1.05em', marginRight: '0.42em', verticalAlign: '-0.12em', fill: 'currentColor' }}><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg>Order now</TextLink>{onAdd && <button type="button" className="gl-addcart" onClick={() => onAdd(piece)}>{inCart ? 'In your cart ✓' : 'Add to cart'}</button>}</>)}</div>
+                                        <div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : (<><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer" onClick={(e: React.MouseEvent) => { if (openOrderForm) { e.preventDefault(); openOrderForm(piece); } }}>{/* Jo: the mark says where the tap goes - a proper small icon, never an emoji in the type */}Order now<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style={{ width: '1.05em', height: '1.05em', marginLeft: '8px', marginRight: '0', verticalAlign: '-0.12em', fill: 'currentColor' }}><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg></TextLink>{onAdd && <button type="button" className="gl-addcart" onClick={() => onAdd(piece)}>{inCart ? 'In your cart ✓' : 'Add to cart'}</button>}</>)}</div>
                                     </div>
                                 );
                             })()}
