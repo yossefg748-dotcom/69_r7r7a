@@ -2945,7 +2945,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     <button type="button" className="gl-corner gl-topbtn gl-iconbtn" onClick={() => { setQuery(''); setSearchOpen(true); }} aria-label="Search the pieces by name">
                         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.4" fill="none" stroke="currentColor" strokeWidth="1.2" /><path d="M10.5 10.5 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
                     </button>
-                    <button type="button" className="gl-corner gl-topbtn gl-iconbtn" onClick={() => setCartOpen(true)} aria-label={cart.length ? `Your cart, ${cart.length} pieces` : 'Your cart, empty'}>
+                    <button type="button" className="gl-corner gl-topbtn gl-iconbtn" onClick={() => setCartOpen(true)} aria-label={cart.length ? `Your cart, ${cart.length} ${cart.length === 1 ? 'piece' : 'pieces'}` : 'Your cart, empty'}>
                         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.6 2.6h1.9l1.7 7.3h7.1l1.3-5.2H5" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" /><circle cx="6.3" cy="12.9" r="1.05" fill="currentColor" /><circle cx="11.3" cy="12.9" r="1.05" fill="currentColor" /></svg>
                         {cart.length > 0 && <span className="gl-cart-count">{cart.length}</span>}
                     </button>
