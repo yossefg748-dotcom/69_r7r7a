@@ -101,6 +101,9 @@
     "channel": "whatsapp",
     "whatsappNumber": "+201144263092",
     "messageTemplate": "Hello 69 رحرحة — I'd like to order piece {num} · {name}, {price}. (Prices are in EGP, and every order is confirmed by hand.)",
-    "note": "Prices in EGP. Ordering opens a WhatsApp message to the shop; every order is confirmed by hand."
+    "note": "Prices in EGP. Ordering opens a WhatsApp message to the shop; every order is confirmed by hand.",
+    "instapay": "01144263092",
+    "usdRate": 50,
+    "_paymentComment": "InstaPay goes to this number; Vodafone Cash and orders from outside Egypt are settled on WhatsApp. usdRate is EGP per 1 USD, only for the approximate dollar price shown to visitors - update it when the rate moves."
   }
 }

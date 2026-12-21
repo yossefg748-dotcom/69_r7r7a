@@ -2409,3 +2409,22 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 .gl-of-send { appearance: none; width: 100%; margin-top: 16px; border: 0; background: #16130f; color: #fff;
     font: inherit; font-size: 14px; font-weight: 700; letter-spacing: .06em; padding: 15px 18px;
     border-radius: 999px; cursor: pointer; }
+
+/* payment and dollar guide: the order sheet offers InstaPay or Vodafone Cash, outside Egypt is settled on WhatsApp */
+.gl-usd { font-size: .78em; font-weight: 500; color: #6b665e; margin-left: 6px; letter-spacing: 0; white-space: nowrap; }
+.gl-price-usd { font-size: 13px; color: #6b665e; margin-top: 2px; letter-spacing: .02em; }
+.gl-cart-total b .gl-usd { display: block; text-align: right; margin: 2px 0 0; font-size: 12px; }
+.gl-of-items { list-style: none; margin: 0 0 12px; padding: 0; font-size: 13.5px; }
+.gl-of-items li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #e6e1d8; }
+.gl-of-items i { font-style: normal; font-weight: 700; white-space: nowrap; }
+.gl-of-pay { margin: 14px 0 4px; padding: 12px 0 4px; border-top: 1px solid #e6e1d8; }
+.gl-of-pay-h { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .12em; color: #6b665e; margin-bottom: 8px; }
+.gl-of-pay-opt { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px; margin-bottom: 8px; border: 1.5px solid #d9d3c8; cursor: pointer; font-size: 14.5px; font-weight: 600; }
+.gl-of-pay-opt.on { border-color: #16130f; }
+.gl-of-pay-opt input { width: 18px; height: 18px; margin: 0; accent-color: #16130f; }
+.gl-of-pay-note { margin: 4px 0 8px; font-size: 12.5px; line-height: 1.55; color: #6b665e; }
+.gl-of-ip { background: #f4f1ea; padding: 10px 12px; margin-bottom: 8px; }
+.gl-of-ip p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.55; color: #4d4943; }
+.gl-of-ip-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gl-of-ip-num { font-size: 20px; font-weight: 700; letter-spacing: .06em; direction: ltr; }
+.gl-of-ip-row button { appearance: none; border: 1.5px solid #16130f; background: #fff; color: #16130f; min-height: 40px; padding: 0 14px; font-weight: 700; font-size: 12px; letter-spacing: .08em; cursor: pointer; }

@@ -1,7 +1,5 @@
 import { FOOT_RIGHT, FOOT_LEFT, footPath } from './footprint';
-import { SPARROW_SOUND } from './sparrowSound';
-import { STEP_TAKES } from './stepSound';
-import { DOOR_CREAK } from './doorCreak';
+// the sounds are fetched only when sound actually starts, so they no longer weigh on the first load
 import skyArt from './photos/sky.webp';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Caption, Closing, Facts, FileCard, Paragraph, TextLink } from '@instinct/files';
@@ -826,8 +824,13 @@ const orderText = (p: Piece) => CFG.order.messageTemplate
     .replace('{name}', p.name)
     .replace('{price}', priceOf(p) || 'price on request');
 const orderHref = (p: Piece) => `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(orderText(p))}`;
-// the piece page and the sheet are far apart in the tree; the page opens the sheet through this
-let openOrderForm: ((p: Piece) => void) | null = null;
+// payment: InstaPay to his number, Vodafone Cash settled on WhatsApp, and outside Egypt priced and
+// paid on WhatsApp. The dollar figure is only a guide for visitors abroad; the order is in EGP.
+const INSTAPAY = String((CFG.order as { instapay?: string }).instapay || '01144263092');
+const USD_RATE = +((CFG.order as { usdRate?: number }).usdRate || 50);
+const usdOf = (egp: number) => (egp > 0 && USD_RATE > 0 ? `≈ $${Math.max(1, Math.round(egp / USD_RATE)).toLocaleString('en-US')}` : '');
+// the piece page and the sheet are far apart in the tree; the page and the cart open the sheet through this
+let openOrderForm: ((p: Piece | Piece[]) => void) | null = null;
 const HALFH = 270;                                  // legacy room height, kept for the settings maths
 const bendRings = (cam: number): { d: string; o: number }[] => {
     const { persp, wallX, halfH, k, inset } = corridorGeom();
@@ -864,11 +867,13 @@ const flushCreak = () => { const q = creakPending; creakPending = []; q.forEach(
 const loadCreak = (ctx: AudioContext) => {
     if (creakBuf || creakLoading) return;
     creakLoading = true;
-    try {
-        const bin = atob(DOOR_CREAK.split(',')[1]); const ab = new Uint8Array(bin.length);
-        for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
-        ctx.decodeAudioData(ab.buffer, (b) => { creakBuf = b; creakLoading = false; flushCreak(); }, () => { creakLoading = false; });
-    } catch { creakLoading = false; }
+    import('./doorCreak').then(({ DOOR_CREAK }) => {
+        try {
+            const bin = atob(DOOR_CREAK.split(',')[1]); const ab = new Uint8Array(bin.length);
+            for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
+            ctx.decodeAudioData(ab.buffer, (b) => { creakBuf = b; creakLoading = false; flushCreak(); }, () => { creakLoading = false; });
+        } catch { creakLoading = false; }
+    }, () => { creakLoading = false; });
 };
 // real old-door creak (CC0, BigSoundBank "Creaking Door #2"), played once as the door swings open
 const playCreak = (dur?: number, _vol?: number) => {
@@ -918,12 +923,14 @@ let sparrowLoading = false;
 const loadSparrow = (ctx: AudioContext) => {
     if (sparrowBuf || sparrowLoading) return;
     sparrowLoading = true;
-    try {
-        const bin = atob(SPARROW_SOUND.split(',')[1]);
-        const ab = new Uint8Array(bin.length);
-        for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
-        ctx.decodeAudioData(ab.buffer, (b) => { sparrowBuf = b; sparrowLoading = false; }, () => { sparrowLoading = false; });
-    } catch { sparrowLoading = false; }
+    import('./sparrowSound').then(({ SPARROW_SOUND }) => {
+        try {
+            const bin = atob(SPARROW_SOUND.split(',')[1]);
+            const ab = new Uint8Array(bin.length);
+            for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
+            ctx.decodeAudioData(ab.buffer, (b) => { sparrowBuf = b; sparrowLoading = false; }, () => { sparrowLoading = false; });
+        } catch { sparrowLoading = false; }
+    }, () => { sparrowLoading = false; });
 };
 const playBird = (ctx: AudioContext, out: AudioNode, wet: AudioNode, at: number, far: number) => {
     if (!sparrowBuf) return;
@@ -1135,16 +1142,18 @@ const loadSteps = (ctx: AudioContext) => {
     if (stepLoading || stepTried) return;
     stepTried = true;
     stepLoading = true;
-    let left = STEP_TAKES.length;
-    const done = () => { if (--left === 0) stepLoading = false; };
-    STEP_TAKES.forEach((url, i) => {
-        try {
-            const bin = atob(url.split(',')[1]);
-            const ab = new Uint8Array(bin.length);
-            for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
-            ctx.decodeAudioData(ab.buffer, (b) => { stepBufs[i] = b; done(); }, done);
-        } catch { done(); }
-    });
+    import('./stepSound').then(({ STEP_TAKES }) => {
+        let left = STEP_TAKES.length;
+        const done = () => { if (--left === 0) stepLoading = false; };
+        STEP_TAKES.forEach((url, i) => {
+            try {
+                const bin = atob(url.split(',')[1]);
+                const ab = new Uint8Array(bin.length);
+                for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
+                ctx.decodeAudioData(ab.buffer, (b) => { stepBufs[i] = b; done(); }, done);
+            } catch { done(); }
+        });
+    }, () => { stepLoading = false; });
 };
 // one footfall: a take, a hair louder or quieter and a hair slower or quicker, because a person
 // is not a metronome
@@ -3071,9 +3080,9 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                 ))}
                             </ul>
                             <div className="gl-cart-foot">
-                                <div className="gl-cart-total"><span>Total</span><b>EGP {cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0).toLocaleString('en-US')}</b></div>
-                                <a className="gl-cart-order" href={cartHref} target="_blank" rel="noopener noreferrer">Order on WhatsApp ↗</a>
-                                <p className="gl-cart-note">Prices in EGP. The order opens a WhatsApp message to the studio and every order is confirmed by hand. Nothing is charged on this site.</p>
+                                <div className="gl-cart-total"><span>Total</span><b>EGP {cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0).toLocaleString('en-US')}<small className="gl-usd">{usdOf(cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0))}</small></b></div>
+                                <a className="gl-cart-order" href={cartHref} target="_blank" rel="noopener noreferrer" onClick={(e) => { if (openOrderForm) { e.preventDefault(); const items = cart.map((n) => PIECES.find((x) => x.n === n)).filter(Boolean) as Piece[]; setCartOpen(false); openOrderForm(items); } }}>Order now · اطلب</a>
+                                <p className="gl-cart-note">Prices in EGP. Pay by InstaPay or Vodafone Cash, and every order is confirmed on WhatsApp · الدفع إنستاباي أو فودافون كاش، والطلب بيتأكد على واتساب.</p>
                             </div>
                         </>
                     )}
@@ -3699,6 +3708,7 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                                     <div className="gl-buy">
                                         <div className="gl-buy-l">
                                             <div className="gl-price">{m[1]}</div>
+                                            {usdOf(feeOfPrice(m[1])) && <div className="gl-price-usd">{usdOf(feeOfPrice(m[1]))}</div>}
                                         </div>
                                         <div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : (<><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer" onClick={(e: React.MouseEvent) => { if (openOrderForm) { e.preventDefault(); openOrderForm(piece); } }}>{/* Jo: the mark says where the tap goes - a proper small icon, never an emoji in the type */}Order now<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style={{ width: '1.05em', height: '1.05em', marginLeft: '8px', marginRight: '0', verticalAlign: '-0.12em', fill: 'currentColor' }}><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg></TextLink>{onAdd && <button type="button" className="gl-addcart" onClick={() => onAdd(piece)}>{inCart ? 'In your cart ✓' : 'Add to cart'}</button>}</>)}</div>
                                     </div>
@@ -3965,40 +3975,52 @@ const OF_ICONS: Record<string, JSX.Element> = {
     address: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" /><circle cx="12" cy="10" r="2.6" /></svg>,
     email: <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.6" width="17.6" height="12.8" rx="2.2" /><path d="M4 7l8 6 8-6" /></svg>,
 };
+type PayWay = 'instapay' | 'vodafone';
+const ABROAD = 'Outside Egypt';
 function OrderSheet() {
-    const [piece, setPiece] = useState<Piece | null>(null);
+    const [items, setItems] = useState<Piece[] | null>(null);
     const [f, setF] = useState({ name: '', phone: '', address: '', email: '' });
     const [gov, setGov] = useState(GOV_DEFAULT);
+    const [pay, setPay] = useState<PayWay>('instapay');
+    const [copied, setCopied] = useState(false);
     const [err, setErr] = useState('');
     useEffect(() => {
-        openOrderForm = (p) => { setPiece(p); setErr(''); };
+        openOrderForm = (p) => { const list = Array.isArray(p) ? p : [p]; if (!list.length) return; setItems(list); setErr(''); setCopied(false); };
         return () => { openOrderForm = null; };
     }, []);
     useEffect(() => {
-        if (!piece) return;
-        const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setPiece(null); };
+        if (!items) return;
+        const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setItems(null); };
         document.addEventListener('keydown', esc);
         return () => document.removeEventListener('keydown', esc);
-    }, [piece]);
-    if (!piece) return null;
+    }, [items]);
+    if (!items) return null;
+    const abroad = gov === ABROAD;
+    const base = items.reduce((sum, p) => sum + feeOfPrice(splitMeta(p.meta).price), 0);
+    const fee = abroad ? 0 : feeFor(gov);
+    const total = base + fee;
     const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => { setF({ ...f, [k]: e.target.value }); setErr(''); };
+    const copyNumber = () => {
+        const done = () => { setCopied(true); setTimeout(() => setCopied(false), 1800); };
+        try { navigator.clipboard.writeText(INSTAPAY).then(done, () => { /* the number is on screen to type */ }); } catch { /* */ }
+    };
     const send = () => {
         const name = f.name.trim(), phone = f.phone.trim();
         if (name.length < 2) { setErr('اكتب اسمك · please write your name'); return; }
         if (!/[0-9]{6,}/.test(phone.replace(/[^0-9]/g, ''))) { setErr('رقم تليفون صحيح · a phone number we can reach'); return; }
-        const m = splitMeta(piece.meta);
-        const fee = feeFor(gov);
-        const base = feeOfPrice(m.price);
-        const lines = ['طلب · Order', `${piece.num} · ${piece.name}`, m.price, '',
+        const lines = ['طلب · Order', ...items.map((p) => `${p.num || p.n} · ${p.name} · ${splitMeta(p.meta).price || 'price on request'}`), '',
             `المحافظة · Governorate: ${gov}`,
-            `التوصيل · Delivery: EGP ${fee}`,
-            ...(base ? [`الإجمالي · Total: EGP ${(base + fee).toLocaleString('en-US')}`] : []),
+            abroad ? 'التوصيل · Delivery: ابعتلي التكلفة · please quote' : `التوصيل · Delivery: EGP ${fee}`,
+            ...(base ? [`الإجمالي · Total: EGP ${total.toLocaleString('en-US')}${abroad ? ' + delivery' : ''}`] : []),
+            abroad ? 'الدفع · Payment: ابعتلي طريقة الدفع من برة مصر · please send me how to pay from abroad'
+                : pay === 'instapay' ? `الدفع · Payment: InstaPay ${INSTAPAY} (هبعت صورة التحويل هنا · I'll send the transfer screenshot here)`
+                : 'الدفع · Payment: فودافون كاش · Vodafone Cash (ابعتلي رقم المحفظة · please send the wallet number)',
             '', `الاسم · Name: ${name}`, `التليفون · Phone: ${phone}`];
         if (f.address.trim()) lines.push(`العنوان · Address: ${f.address.trim()}`);
         if (f.email.trim()) lines.push(`الإيميل · Email: ${f.email.trim()}`);
         const url = `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(lines.join('\n'))}`;
         window.open(url, '_blank', 'noopener');
-        setPiece(null);
+        setItems(null);
         setF({ name: '', phone: '', address: '', email: '' });
     };
     const field = (k: keyof typeof f, label: string, ph: string, type = 'text') => (
@@ -4008,12 +4030,18 @@ function OrderSheet() {
             <b>{label}</b>
         </label>
     );
+    const one = items.length === 1 ? items[0] : null;
     return (
-        <div className="gl-of" role="dialog" aria-modal="true" aria-label="Order details" onClick={(e) => { if (e.target === e.currentTarget) setPiece(null); }}>
+        <div className="gl-of" role="dialog" aria-modal="true" aria-label="Order details" onClick={(e) => { if (e.target === e.currentTarget) setItems(null); }}>
             <div className="gl-of-card">
-                <button type="button" className="gl-of-x" onClick={() => setPiece(null)} aria-label="Close">×</button>
-                <h3>{piece.num} · {piece.name}</h3>
-                <p className="gl-of-price">{splitMeta(piece.meta).price}</p>
+                <button type="button" className="gl-of-x" onClick={() => setItems(null)} aria-label="Close">×</button>
+                {one ? (<>
+                    <h3>{one.num} · {one.name}</h3>
+                    <p className="gl-of-price">{splitMeta(one.meta).price} <span className="gl-usd">{usdOf(base)}</span></p>
+                </>) : (<>
+                    <h3>{items.length} pieces · <bdi dir="rtl">{items.length} قطع</bdi></h3>
+                    <ul className="gl-of-items">{items.map((p) => <li key={p.n}><span>{p.num || p.n} · {p.name}</span><i>{splitMeta(p.meta).price}</i></li>)}</ul>
+                </>)}
                 <p className="gl-of-lead">اكتب بياناتك ويوصلك الطلب على واتساب · your details, then it goes to WhatsApp</p>
                 {field('name', 'الاسم · Name', 'اسمك')}
                 {field('phone', 'التليفون · Phone', '01…', 'tel')}
@@ -4021,14 +4049,38 @@ function OrderSheet() {
                 <label className="gl-of-f gl-of-gov">
                     <span className="gl-of-i">{OF_ICONS.place}</span>
                     <select value={gov} onChange={(e) => { setGov(e.target.value); setErr(''); }} aria-label="Governorate">
-                        {GOVS.filter((g) => priced(g.en)).map((g) => <option key={g.en} value={g.en}>{g.ar} · {g.en} · EGP {feeFor(g.en)}</option>)}
+                        {GOVS.filter((g) => g.en !== ABROAD && priced(g.en)).map((g) => <option key={g.en} value={g.en}>{g.ar} · {g.en} · EGP {feeFor(g.en)}</option>)}
+                        <option value={ABROAD}>خارج مصر · Outside Egypt · on WhatsApp</option>
                     </select>
                     <b>المحافظة · Governorate</b>
                 </label>
                 <p className="gl-of-sum">
-                    <span>التوصيل · Delivery <i>{priced(gov) ? `EGP ${feeFor(gov)}` : '—'}</i></span>
-                    {feeOfPrice(splitMeta(piece.meta).price) > 0 && <span>الإجمالي · Total <b>EGP {(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov)).toLocaleString('en-US')}</b></span>}
+                    <span>التوصيل · Delivery <i>{abroad ? 'on WhatsApp · على واتساب' : priced(gov) ? `EGP ${fee}` : '—'}</i></span>
+                    {base > 0 && <span>الإجمالي · Total <b>EGP {total.toLocaleString('en-US')}{abroad ? ' +' : ''}</b> <span className="gl-usd">{usdOf(total)}</span></span>}
                 </p>
+                <div className="gl-of-pay" role="radiogroup" aria-label="Payment">
+                    <b className="gl-of-pay-h">الدفع · Payment</b>
+                    {abroad ? (
+                        <p className="gl-of-pay-note">من برة مصر هنبعتلك تكلفة الشحن وطريقة الدفع على واتساب · from abroad, delivery and how to pay come to you on WhatsApp</p>
+                    ) : (<>
+                        <label className={`gl-of-pay-opt${pay === 'instapay' ? ' on' : ''}`}>
+                            <input type="radio" name="gl-pay" checked={pay === 'instapay'} onChange={() => setPay('instapay')} />
+                            <span>InstaPay · إنستاباي</span>
+                        </label>
+                        <label className={`gl-of-pay-opt${pay === 'vodafone' ? ' on' : ''}`}>
+                            <input type="radio" name="gl-pay" checked={pay === 'vodafone'} onChange={() => setPay('vodafone')} />
+                            <span>Vodafone Cash · فودافون كاش</span>
+                        </label>
+                        {pay === 'instapay' ? (
+                            <div className="gl-of-ip">
+                                <p>حوّل الإجمالي على إنستاباي للرقم ده، وابعت صورة التحويل في نفس شات الواتساب · send the total by InstaPay to this number, then the screenshot in the same chat</p>
+                                <div className="gl-of-ip-row"><bdi className="gl-of-ip-num">{INSTAPAY}</bdi><button type="button" onClick={copyNumber}>{copied ? 'Copied ✓' : 'Copy · نسخ'}</button></div>
+                            </div>
+                        ) : (
+                            <p className="gl-of-pay-note">هيوصلك رقم المحفظة على واتساب أول ما تبعت الطلب · the wallet number comes to you on WhatsApp</p>
+                        )}
+                    </>)}
+                </div>
                 {field('email', 'الإيميل · Email', 'you@example.com', 'email')}
                 {err && <p className="gl-of-err">{err}</p>}
                 <button type="button" className="gl-of-send" onClick={send}>أرسل على واتساب · Send on WhatsApp</button>
