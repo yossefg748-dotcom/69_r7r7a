@@ -355,3 +355,20 @@ html body .rm .rm-back {
     transform: none !important; white-space: nowrap !important;
     margin: 0 !important;
 }
+
+/* ---- Jo: the end door says ادخل as he comes up to it ----
+   His word on the door, in the gallery's own type, with nothing behind it: no box, no plate, no
+   glow. It fades in while he is still walking up, and out again if he backs away. It sits in the
+   plain panel under the ironwork, where nothing competes with it, and it is sized from the door's
+   own width, so it lands right on a phone and on a laptop. */
+html body .gl-endwall .gl-door-enter {
+    position: absolute !important; left: 50% !important; top: 88% !important;
+    transform: translate(-50%, -50%) !important;
+    font: 700 calc(var(--gl-doorw, 108px) * 0.135)/1 'Aref Ruqaa', 'Noto Nastaliq Urdu', 'Geeza Pro', 'Noto Naskh Arabic', serif !important;
+    letter-spacing: 0 !important; white-space: nowrap !important;
+    color: #16130f !important; background: none !important; border: 0 !important;
+    box-shadow: none !important; text-shadow: none !important; -webkit-text-stroke: 0 !important;
+    opacity: 0; transition: opacity .55s ease;
+    pointer-events: none !important; z-index: 3 !important;
+}
+html.gl-door-near body .gl-endwall .gl-door-enter { opacity: 1; }

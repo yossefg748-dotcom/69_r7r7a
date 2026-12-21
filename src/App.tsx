@@ -583,6 +583,7 @@ let MAXCAM = 0;
 let DOORTRIG = 0;
 let DOORZ = 0;
 let AT_GATE = false;
+let DOOR_NEAR = false;   // close enough to the end door that the word ادخل is showing
 let capHoldUntil = 0;   // the caption comes in with the work, not before it   // he is standing at the end gate: the shop chrome steps aside
 let DOORFLY = 0;
 let STOPS: number[] = [];
@@ -1758,6 +1759,13 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         AT_GATE = atGate;
                         document.documentElement.classList.toggle('gl-at-gate', atGate);
                     }
+                    // Jo: the word on the door comes in earlier than the header goes out, so he sees
+                    // it while he is still walking up to the gate rather than when he is against it.
+                    const doorNear = c > MAXCAM - 1500;
+                    if (doorNear !== DOOR_NEAR) {
+                        DOOR_NEAR = doorNear;
+                        document.documentElement.classList.toggle('gl-door-near', doorNear);
+                    }
                 }
                 const dimEase = Math.max(0, 1 - c / (MAXCAM * 0.45));
                 const dim = Math.min(DIM_MAX, Math.max(0, (rel - DIM_NEAR) / DIM_SPAN)) * dimEase;
@@ -2916,6 +2924,10 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                 were behind them, so his line is untouched and a gate never swings open
                                 with its padlock still hanging on it */}
                             <img src={doorCover} alt="" aria-hidden="true" className="gl-door-cover" draggable={false} decoding="async" />
+                            {/* Jo: the door says ادخل as he comes up to it - the gallery's own type,
+                                nothing behind it, in early enough that he reads it before he is on top
+                                of the gate, and gone again if he backs away. */}
+                            <b className="gl-door-enter" lang="ar" dir="rtl" aria-hidden="true">ادخل</b>
                         </button>
                     </div>
                 </div>
