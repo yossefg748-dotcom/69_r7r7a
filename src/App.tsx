@@ -1681,7 +1681,12 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     // it becomes the one, so it lands at the same reading distance every time.
                     // Written once on arrival, never in a frame.
                     if (liveNow) {
-                        el.style.setProperty('--closer', `${Math.max(0, rel - PRESENT_AT).toFixed(1)}px`);
+                        // Jo: the travel is measured to where the walk is going, not to where the
+                        // camera happens to be mid-ease - the entrance eases in a thousand pixels
+                        // after the work is picked, and measuring from there drove the work through
+                        // the camera: a fragment of a bag filling the screen, cropped top and bottom.
+                        const relGoal = DEPTHS[i] - targetRef.current;
+                        el.style.setProperty('--closer', `${Math.max(0, relGoal - PRESENT_AT).toFixed(1)}px`);
                         // the work is about to cross the corridor, and the caption is pinned to it:
                         // keep the loop awake through the move and read the box once it has settled,
                         // so the name ends up under the piece he is looking at
