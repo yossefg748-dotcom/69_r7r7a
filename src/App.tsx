@@ -582,7 +582,8 @@ const gateFit = () => gateFrame().drawn / Math.max(1, ROOM.doorH * corridorGeom(
 let MAXCAM = 0;
 let DOORTRIG = 0;
 let DOORZ = 0;
-let AT_GATE = false;   // he is standing at the end gate: the shop chrome steps aside
+let AT_GATE = false;
+let capHoldUntil = 0;   // the caption comes in with the work, not before it   // he is standing at the end gate: the shop chrome steps aside
 let DOORFLY = 0;
 let STOPS: number[] = [];
 const ENTRY = CFG.corridor.entry;
@@ -1833,7 +1834,16 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     if (nearEl) {
                         const pl = nearEl.querySelector<HTMLElement>('.gl-plaque');
                         const key = nearEl.dataset.i || '';
-                        if (cap.dataset.k !== key) { cap.dataset.k = key; cap.innerHTML = pl ? pl.innerHTML : ''; capWRef.current = cap.offsetWidth || 0; (cap as any).__box = null; (cap as any).__boxC = -1e9; }
+                        if (cap.dataset.k !== key) {
+                            cap.dataset.k = key; cap.innerHTML = pl ? pl.innerHTML : ''; capWRef.current = cap.offsetWidth || 0; (cap as any).__box = null;
+                            // a work takes about 700 ms to travel to its reading distance; the words
+                            // wait that long, then come in with it rather than ahead of it
+                            capHoldUntil = performance.now() + 780;
+                            cap.dataset.on = '0'; cap.style.opacity = '0';
+                            window.clearTimeout((cap as any).__hold);
+                            (cap as any).__hold = window.setTimeout(() => { cap.dataset.on = '1'; cap.style.opacity = '1'; }, 800);
+                            (cap as any).__boxC = -1e9;
+                        }
                         // Jo: this used to read the layout every frame, which is the one thing in
                         // the walk that forces the browser to flush it. The caption only moves when
                         // the camera does, so the box is read at most once every two pixels of walk
@@ -1896,7 +1906,12 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         const cy0 = Math.round(Math.max(r.bottom + CFG.captions.gapBelowPiece, 0));
                         if (cy0 > viewH - 64) { if (cap.dataset.on !== '0') { cap.dataset.on = '0'; cap.style.opacity = '0'; } return; }
                         place();
-                        if (cap.dataset.on !== '1') { cap.dataset.on = '1'; cap.style.opacity = '1'; }
+                        // Jo: the words belong to the work, so they arrive with it. Measured mid-move
+                        // before this: the work at 51x180 with its caption 90 px below it and 162 px to
+                        // the side, while by the end of the move it sat 272x408 with the caption 14 px
+                        // under it and dead centre. The line now comes in when the work has landed, at
+                        // the reading distance, where the two are one object.
+                        if (performance.now() >= capHoldUntil && cap.dataset.on !== '1') { cap.dataset.on = '1'; cap.style.opacity = '1'; }
                     } else if (cap.dataset.on !== '0') { cap.dataset.on = '0'; cap.dataset.k = ''; cap.style.opacity = '0';
                         scene.style.setProperty('--capw', '0px'); scene.style.setProperty('--caph', '0px'); }
                     // Jo: a work is nailed to its wall - as he walks, only its size changes, never
