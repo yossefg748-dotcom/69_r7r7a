@@ -740,7 +740,7 @@ const archTf = (side: number, z: number, c: number) => {
 // The iron gate across the corridor, just before the doorways: shut and in full view as he
 // comes down the hall, it swings open on its two wall hinges as he walks up to it, and what lies
 // beyond comes into view. One leaf per side, hinged on its own wall, opening away from him.
-const XGATE = { back: 500, openFrom: 1600, openTo: 650, maxDeg: 84 };
+const XGATE = { back: 500, openFrom: 2700, standAt: 1500, standMs: 2300 };
 const xgateZ = () => ARCHZ - XGATE.back;
 const xgateSize = () => { const { wallX, floorOff, ceilOff } = corridorGeom(); const H = Math.min(floorOff + ceilOff * 0.8, wallX * 2.15); return { W: wallX * 2, H }; };
 const xgateTf = (c: number) => {
@@ -749,7 +749,6 @@ const xgateTf = (c: number) => {
     const rel = Math.max(xgateZ() - c, 40);
     return `translate(-50%, -50%) translate3d(0px, ${(floorOff - H / 2).toFixed(1)}px, ${-rel}px)`;
 };
-const xgateDeg = (c: number) => Math.round(Math.max(0, Math.min(1, (XGATE.openFrom - (xgateZ() - c)) / (XGATE.openFrom - XGATE.openTo))) * XGATE.maxDeg);
 
 // curved-perspective wireframe (the bent hallway): every corridor line is a
 // smooth quadratic arc converging on the vanishing point
@@ -1753,14 +1752,12 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                       const { W, H } = xgateSize();
                       const wk = `${W.toFixed(0)}x${H.toFixed(0)}`;
                       if ((xg as any).__wk !== wk) { (xg as any).__wk = wk; xg.style.width = `${W.toFixed(1)}px`; xg.style.height = `${H.toFixed(1)}px`; }
-                      const deg = xgateDeg(c);
-                      if ((xg as any).__deg !== deg) {
-                          const was = (xg as any).__deg || 0; (xg as any).__deg = deg;
-                          const L = xg.children[0] as HTMLElement | undefined, R = xg.children[1] as HTMLElement | undefined;
-                          if (L) L.style.transform = `rotateY(${deg}deg)`;
-                          if (R) R.style.transform = `rotateY(${-deg}deg)`;
-                          if (was === 0 && deg > 0) { try { playCreak(1.0, 0.32); } catch { /* sound is a bonus */ } }
-                      }
+                      // it opens on its own clock once he is close enough, rather than frame by frame with
+                      // the walk: an even swing however fast or slow he comes, run by the browser's own
+                      // transition so a busy phone does not stutter it. It shuts again if he backs away.
+                      const isOpen = (xg as any).__open === true;
+                      if (!isOpen && rel < XGATE.openFrom) { (xg as any).__open = true; xg.dataset.open = '1'; try { playCreak(1.0, 0.32); } catch { /* sound is a bonus */ } }
+                      else if (isOpen && rel > XGATE.openFrom + 450) { (xg as any).__open = false; xg.dataset.open = ''; }
                   }
               } }
             // the door's label: one per opening, pinned to the opening's own projected place on
@@ -2450,14 +2447,15 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         if (!a.seg && now >= a.holdUntil) {
                             const cur = targetRef.current;
                             // only the pieces: it walks through the doorway and past the gate without stopping there
-                            const next = DEPTHS.map((x) => x - STOPREL).filter((st) => st < DOORTRIG).sort((x, y) => x - y).find((st) => st > cur + 40);
+                            // and once in front of the iron gate, long enough to watch it swing open
+                            const next = [...DEPTHS.map((x) => x - STOPREL), xgateZ() - XGATE.standAt].filter((st) => st < DOORTRIG).sort((x, y) => x - y).find((st) => st > cur + 40);
                             if (next != null) a.seg = { from: cur, to: next, t0: now };
                         }
                         if (a.seg) {
                             const k = Math.min(1, (now - a.seg.t0) / AUTO.moveMs);
                             const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
                             targetRef.current = a.seg.from + (a.seg.to - a.seg.from) * e;
-                            if (k >= 1) { a.seg = null; a.holdUntil = now + AUTO.dwellMs; }
+                            if (k >= 1) { const atGate = Math.abs(a.seg.to - (xgateZ() - XGATE.standAt)) < 1; a.seg = null; a.holdUntil = now + (atGate ? XGATE.standMs : AUTO.dwellMs); }
                         }
                     }
                 }

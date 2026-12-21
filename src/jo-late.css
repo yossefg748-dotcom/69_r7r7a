@@ -436,8 +436,14 @@ html body .gl-archdemo .gl-archleaf { mix-blend-mode: normal !important; filter:
 html body .gl-archdemo { transform-style: preserve-3d; }
 html body .gl-archdemo .gl-archrecess { transform: translateZ(-2px); }
 
-/* the iron gate across the corridor: two leaves, each hinged on its own wall */
-html body .gl-xgate { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; pointer-events: none; }
-html body .gl-xgate .gl-xleaf { position: absolute; top: 0; width: 50%; height: 100%; object-fit: fill; backface-visibility: visible; will-change: transform; }
-html body .gl-xgate .gl-xleaf-l { left: 0; transform-origin: 0% 50%; }
-html body .gl-xgate .gl-xleaf-r { right: 0; transform-origin: 100% 50%; }
+/* the iron gate across the corridor: two leaves, each hinged on its own wall. The gate is one flat
+   plane in the scene (its leaves are drawn into it), so a swung leaf can never cross a wall or a
+   doorway and be cut by it; the swing itself is a browser transition, even on a busy phone. */
+html body .gl-xgate { position: absolute; left: 50%; top: 50%; transform-style: flat !important; pointer-events: none; }
+html body .gl-xgate .gl-xleaf { position: absolute; top: 0; width: 50%; height: 100%; object-fit: fill; backface-visibility: visible;
+    transition: transform 1.9s cubic-bezier(.42,.08,.22,1); }
+html body .gl-xgate .gl-xleaf-l { left: 0; transform-origin: 0% 50%; transform: perspective(1100px) rotateY(0deg); }
+html body .gl-xgate .gl-xleaf-r { right: 0; transform-origin: 100% 50%; transform: perspective(1100px) rotateY(0deg); }
+html body .gl-xgate[data-open="1"] .gl-xleaf-l { transform: perspective(1100px) rotateY(76deg); }
+html body .gl-xgate[data-open="1"] .gl-xleaf-r { transform: perspective(1100px) rotateY(-76deg); }
+@media (prefers-reduced-motion: reduce) { html body .gl-xgate .gl-xleaf { transition: none; } }
