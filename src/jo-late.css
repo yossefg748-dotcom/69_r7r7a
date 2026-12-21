@@ -517,3 +517,23 @@ html body .gl-xgate[data-open="1"] .gl-xleaf-r { transform: perspective(1100px) 
 .gl-cart-gov { flex-wrap: wrap; row-gap: 6px; }
 .gl-cart-gov label { letter-spacing: .08em; }
 .gl-cart-gov select { letter-spacing: 0; font-size: 11.5px; margin-left: auto; }
+
+/* ---- Jo: the two side doors again, and this time the opening is a real one ----
+   The iron gate work had flattened the doorways: the leaf was pinned at 0 degrees, so a door
+   read as a drawing on the wall with 2px behind it. The leaf swings into its room again as he
+   comes level, and the opening is built as a box - back plane, two jambs and a head - so the
+   wall reads as thick and the door goes inward in perspective. Flat tones only, no glow. */
+html body .gl-archdemo { transform-style: preserve-3d; --reveal: 26%; }
+html body .gl-archdemo .gl-archrecess { transform: translateZ(calc(-1 * var(--reveal))) !important; opacity: 1 !important; }
+html body .gl-archdemo .gl-archjamb,
+html body .gl-archdemo .gl-archhead {
+    position: absolute;
+    background: #e8e2d5;
+    backface-visibility: visible;
+    pointer-events: none;
+}
+html body .gl-archdemo .gl-archjamb { top: 0; bottom: 0; width: var(--reveal); }
+html body .gl-archdemo .gl-archjamb-l { left: 0; transform-origin: 0% 50%; transform: rotateY(90deg); }
+html body .gl-archdemo .gl-archjamb-r { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+html body .gl-archdemo .gl-archhead { left: 0; right: 0; top: 0; height: var(--reveal); transform-origin: 50% 0%; transform: rotateX(-90deg); background: #f1ece2; }
+html body .gl-archdemo .gl-archleaf { position: relative; z-index: 2; }
