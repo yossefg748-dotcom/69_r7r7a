@@ -52,3 +52,13 @@ html .gl-pv .gl-piece-text h3 { margin-top: 0 !important; }
 .gl-ed-archf input, .gl-ed-archf textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; line-height: 1.5;
     padding: 9px 10px; border: 1px solid #d9d4c9; border-radius: 8px; background: #fff; color: #16130f; }
 .gl-ed-archf textarea { min-height: 84px; resize: vertical; }
+
+/* ---- Jo: the mark does not sit under the Back control ----
+   On a phone the piece fills the frame and the mark was pinned 2px from the left edge, right
+   where "Back" is. It moves to the middle of the top edge, clear of Back on the left and the
+   close control on the right at 360 and at 390. */
+@media (max-width: 767px) and (min-height: 561px) {
+html .gl-pv .gl-piece-img img.gl-piece-logo { left: 50% !important; right: auto !important;
+    margin-left: -27px !important; margin-right: 0 !important; transform: none !important;
+    top: 8px !important; }
+}
