@@ -211,3 +211,14 @@ html body .gl-ed-delrow b { font-size: 11px !important; font-weight: 600 !import
 /* Jo: a place with no price yet shows an empty box with the words in it, so he can see at a glance
    which places are still to be priced. */
 html body .gl-ed-delrow input::placeholder { color: #b6b0a6 !important; font-size: 12px !important; }
+
+/* Jo: the All page is two columns on his phone, and both of them have to fit. The grid was
+   repeat(2, 1fr), whose automatic minimum is the widest word inside a card - so a long name made
+   the columns 220 px each and the second one ran past the right edge, cutting its photos in half.
+   The columns can now shrink to the screen, the cards shrink with them, and a long name wraps
+   instead of pushing the page sideways. */
+html body .gl-all-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+@media (min-width: 700px) { html body .gl-all-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+html body .gl-all-card { min-width: 0 !important; }
+html body .gl-all-name { min-width: 0 !important; overflow-wrap: anywhere !important; }
+html body .gl-all-img { min-width: 0 !important; }
