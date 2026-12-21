@@ -1,7 +1,5 @@
 import { FOOT_RIGHT, FOOT_LEFT, footPath } from './footprint';
-import { SPARROW_SOUND } from './sparrowSound';
-import { STEP_TAKES } from './stepSound';
-import { DOOR_CREAK } from './doorCreak';
+// the sounds are fetched only when sound actually starts, so they no longer weigh on the first load
 import skyArt from './photos/sky.webp';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Caption, Closing, Facts, FileCard, Paragraph, TextLink } from '@instinct/files';
@@ -47,6 +45,8 @@ import cImg34 from './photos/c-34.webp';
 import cImg35 from './photos/c-35.webp';
 import cImg36 from './photos/c-36.webp';
 import doorArt from './photos/door.webp';
+import doorLeafArt from './photos/door-leaf.webp';
+import doorLeafArtR from './photos/door-leaf-r.webp';
 import doorCover from './photos/door-cover.webp';
 import redCap from './photos/redcap.webp';
 import pBanner from './photos/p-banner.webp';
@@ -184,7 +184,15 @@ type Piece = {
     sold?: boolean;
     num?: string;
     added?: boolean;
+    // measurements in cm, for new pieces: fill what is known and the piece page shows it.
+    // e.g. { length: 72, width: 58 } for a tee, { length: 30, width: 24, depth: 8 } for a bag
+    size?: { length?: number; width?: number; depth?: number; sleeve?: number; waist?: number; note?: string; noteAr?: string };
 };
+// the measurements line on the piece page, only for pieces that carry them
+const SIZE_LABELS: [keyof NonNullable<Piece['size']>, string, string][] = [
+    ['length', 'Length', 'الطول'], ['width', 'Width', 'العرض'], ['depth', 'Depth', 'العمق'], ['sleeve', 'Sleeve', 'الكم'], ['waist', 'Waist', 'الوسط'],
+];
+const sizeRows = (p: Piece) => SIZE_LABELS.filter(([k]) => typeof p.size?.[k] === 'number' && (p.size?.[k] as number) > 0).map(([k, en, ar]) => ({ k, en, ar, v: p.size?.[k] as number }));
 
 import b01_1 from './photos/b-01-1.webp';
 import b01_2 from './photos/b-01-2.webp';
@@ -386,7 +394,16 @@ const GOVS: { en: string; ar: string }[] = [
 // Jo: a place is only orderable once it has a price. Cairo is the one he ships from and he set it
 // at 100 by name, so it is the only one priced to begin with; every other place has no price until
 // he types one in the Delivery tile, and until then the order sheet does not offer it at all.
-const DELIVERY: Record<string, number> = { Cairo: 100 };
+// Delivery by governorate, in EGP. Cairo is the one he ships from (100); the rest step up with the
+// distance: Greater Cairo, then the Delta and the Canal, then Upper Egypt, then the far ones.
+const DELIVERY: Record<string, number> = {
+    Cairo: 100, Giza: 100, Qalyubia: 100,
+    Alexandria: 120, Dakahlia: 120, Sharqia: 120, Gharbia: 120, Menofia: 120, Beheira: 120,
+    'Kafr El Sheikh': 120, Damietta: 120, 'Port Said': 120, Ismailia: 120, Suez: 120,
+    Fayoum: 130, 'Beni Suef': 130, Minya: 130,
+    Assiut: 150, Sohag: 150, Qena: 150, Luxor: 150, Aswan: 150,
+    'Red Sea': 170, 'South Sinai': 170, 'North Sinai': 170, Matrouh: 170, 'New Valley': 170,
+};
 const GOV_DEFAULT = 'Cairo';
 const priced = (g: string) => { const v = DELIVERY[g]; return typeof v === 'number' && v >= 0; };
 const feeFor = (g: string) => (priced(g) ? DELIVERY[g] : 0);
@@ -720,6 +737,22 @@ const archTf = (side: number, z: number, c: number) => {
     return `translate(-50%, -50%) translate3d(${(side * (wallX - 4)).toFixed(1)}px, ${(floorOff - h / 2).toFixed(1)}px, ${-rel}px) rotateY(${-side * 90}deg)`;
 };
 
+// The iron gate across the corridor, just before the doorways: shut and in full view as he
+// comes down the hall, it swings open on its two wall hinges as he walks up to it, and what lies
+// beyond comes into view. One leaf per side, hinged on its own wall, opening away from him.
+const XGATE = { back: 380, openFrom: 2700, standAt: 1500, standMs: 2300 };
+// it stands clear of the doorways: a doorway on the wall reaches half its width toward him, and a
+// gate inside that span crossed the doorway's plane - the place where phones drew the right-hand
+// leaf white. Half the doorway's width plus a margin keeps the two apart on every screen.
+const xgateZ = () => ARCHZ - (ROOM.archW * corridorGeom().S) / 2 - XGATE.back;
+const xgateSize = () => { const { wallX, floorOff, ceilOff } = corridorGeom(); const H = Math.min(floorOff + ceilOff * 0.8, wallX * 2.15); return { W: wallX * 2, H }; };
+const xgateTf = (c: number) => {
+    const { floorOff } = corridorGeom();
+    const { H } = xgateSize();
+    const rel = Math.max(xgateZ() - c, 40);
+    return `translate(-50%, -50%) translate3d(0px, ${(floorOff - H / 2).toFixed(1)}px, ${-rel}px)`;
+};
+
 // curved-perspective wireframe (the bent hallway): every corridor line is a
 // smooth quadratic arc converging on the vanishing point
 const VP = { x: 500, y: 500 };
@@ -748,6 +781,11 @@ const PRESENT_AT = 620;
 // his walking pace down the corridor, metres per second: the ground and the trail move at this
 // speed, and the prints land one step apart in time because of it
 const WALK_SPEED = CFG.corridor.walkSpeed;
+// The guided walk: the corridor moves on by itself, slowly, one piece at a time, and stands at each
+// one for a moment - the shop showing its own pieces. A touch of any kind hands control back.
+type AutoWalkCfg = { on?: boolean; moveMs?: number; dwellMs?: number; resumeAfterMs?: number };
+const AUTO_CFG: AutoWalkCfg = ((CFG.corridor as { autoWalk?: AutoWalkCfg }).autoWalk) || {};
+const AUTO = { on: AUTO_CFG.on !== false, moveMs: AUTO_CFG.moveMs || 4200, dwellMs: AUTO_CFG.dwellMs || 2400, resumeAfterMs: AUTO_CFG.resumeAfterMs || 7000 };
 const EDGE_LINES_ONLY = true;                                    // walls lean inward, degrees
 // The room, in real dimensions. Every plane of the corridor is derived from these
 // numbers and the viewport: nothing here is a tuned pixel value.
@@ -835,6 +873,13 @@ const TRANSFER_METHODS = [
 type TransferId = (typeof TRANSFER_METHODS)[number]['id'];
 const priceOf = (p: Piece) => (String(p.meta || '').match(/EGP\s*[\d,]+/) || [''])[0];
 const priceNum = (p: Piece) => { const m = String(p.meta || '').match(/EGP\s*([\d,]+)/); return m ? +m[1].replace(/,/g, '') : 0; };
+// The dollar figure is a guide for visitors abroad, next to the EGP price; the order stays in EGP.
+const USD_RATE = +((CFG.order as { usdRate?: number }).usdRate || 0);
+const usdOf = (egp: number) => (egp > 0 && USD_RATE > 0 ? `≈ $${Math.max(1, Math.round(egp / USD_RATE)).toLocaleString('en-US')}` : '');
+const egpIn = (t: string) => { const m = String(t || '').match(/([\d,]+)/); return m ? +m[1].replace(/,/g, '') : 0; };
+type ShipInfo = { deliveryDays?: string; deliveryDaysAr?: string; abroad?: string; abroadAr?: string };
+const SHIP: ShipInfo = ((CFG.order as { shipping?: ShipInfo }).shipping) || {};
+const TIKTOK = String((CFG.order as { tiktok?: string }).tiktok || '');
 // A customer types what they see: English name, Arabic name, or a number. Case, spaces,
 // punctuation, Arabic harakat and the alef/ya/ta-marbuta variants are all folded away, so
 // "الرحلة" and "الرحله" and "el r7r7a" all land on the same piece.
@@ -889,11 +934,13 @@ const flushCreak = () => { const q = creakPending; creakPending = []; q.forEach(
 const loadCreak = (ctx: AudioContext) => {
     if (creakBuf || creakLoading) return;
     creakLoading = true;
-    try {
-        const bin = atob(DOOR_CREAK.split(',')[1]); const ab = new Uint8Array(bin.length);
-        for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
-        ctx.decodeAudioData(ab.buffer, (b) => { creakBuf = b; creakLoading = false; flushCreak(); }, () => { creakLoading = false; });
-    } catch { creakLoading = false; }
+    import('./doorCreak').then(({ DOOR_CREAK }) => {
+        try {
+            const bin = atob(DOOR_CREAK.split(',')[1]); const ab = new Uint8Array(bin.length);
+            for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
+            ctx.decodeAudioData(ab.buffer, (b) => { creakBuf = b; creakLoading = false; flushCreak(); }, () => { creakLoading = false; });
+        } catch { creakLoading = false; }
+    }, () => { creakLoading = false; });
 };
 // real old-door creak (CC0, BigSoundBank "Creaking Door #2"), played once as the door swings open
 const playCreak = (dur?: number, _vol?: number) => {
@@ -943,12 +990,14 @@ let sparrowLoading = false;
 const loadSparrow = (ctx: AudioContext) => {
     if (sparrowBuf || sparrowLoading) return;
     sparrowLoading = true;
-    try {
-        const bin = atob(SPARROW_SOUND.split(',')[1]);
-        const ab = new Uint8Array(bin.length);
-        for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
-        ctx.decodeAudioData(ab.buffer, (b) => { sparrowBuf = b; sparrowLoading = false; }, () => { sparrowLoading = false; });
-    } catch { sparrowLoading = false; }
+    import('./sparrowSound').then(({ SPARROW_SOUND }) => {
+        try {
+            const bin = atob(SPARROW_SOUND.split(',')[1]);
+            const ab = new Uint8Array(bin.length);
+            for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
+            ctx.decodeAudioData(ab.buffer, (b) => { sparrowBuf = b; sparrowLoading = false; }, () => { sparrowLoading = false; });
+        } catch { sparrowLoading = false; }
+    }, () => { sparrowLoading = false; });
 };
 const playBird = (ctx: AudioContext, out: AudioNode, wet: AudioNode, at: number, far: number) => {
     if (!sparrowBuf) return;
@@ -980,6 +1029,28 @@ const playBird = (ctx: AudioContext, out: AudioNode, wet: AudioNode, at: number,
 // keeps the original, which is the only place a piece is shown big.
 export const variantUrl = (key: string | undefined, q: number) =>
     key ? `img/${key}-${q}.webp` : '';
+// A file change on a work no longer swaps the src straight away: the new file is fetched and
+// decoded off the main thread first, and only then put on the wall. Before, every change made the
+// browser decode a photo in the middle of a walk frame - the stutter, and the moment of a blurred
+// or empty work while the sharper file arrived.
+const swapIn = (im: HTMLImageElement, url: string) => {
+    if (!url || im.dataset.pending === url || im.getAttribute('src') === url) return;
+    im.dataset.pending = url;
+    const pre = new Image();
+    pre.decoding = 'async';
+    pre.src = url;
+    const put = () => { if (im.dataset.pending === url) { im.src = url; delete im.dataset.pending; } };
+    if (typeof pre.decode === 'function') pre.decode().then(put, put); else { pre.onload = put; pre.onerror = put; }
+};
+// warm the browser cache with the files a walk is about to ask for, a few at a time, when idle
+const warmed = new Set<string>();
+const warm = (urls: (string | undefined)[]) => {
+    const todo = urls.filter((u): u is string => !!u && !warmed.has(u));
+    if (!todo.length) return;
+    const run = () => todo.forEach((u) => { warmed.add(u); const im = new Image(); im.decoding = 'async'; im.src = u; });
+    const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+    if (ric) ric(run, { timeout: 1500 }); else window.setTimeout(run, 200);
+};
 // The photos whose own file is wide enough to give the work he stands at a 640-pixel variant.
 // The rest top out at 384, which is already four fifths of their source. Only the nearest work
 // ever asks for one, so the walk costs the same as before for everything else.
@@ -1161,16 +1232,18 @@ const loadSteps = (ctx: AudioContext) => {
     if (stepLoading || stepTried) return;
     stepTried = true;
     stepLoading = true;
-    let left = STEP_TAKES.length;
-    const done = () => { if (--left === 0) stepLoading = false; };
-    STEP_TAKES.forEach((url, i) => {
-        try {
-            const bin = atob(url.split(',')[1]);
-            const ab = new Uint8Array(bin.length);
-            for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
-            ctx.decodeAudioData(ab.buffer, (b) => { stepBufs[i] = b; done(); }, done);
-        } catch { done(); }
-    });
+    import('./stepSound').then(({ STEP_TAKES }) => {
+        let left = STEP_TAKES.length;
+        const done = () => { if (--left === 0) stepLoading = false; };
+        STEP_TAKES.forEach((url, i) => {
+            try {
+                const bin = atob(url.split(',')[1]);
+                const ab = new Uint8Array(bin.length);
+                for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
+                ctx.decodeAudioData(ab.buffer, (b) => { stepBufs[i] = b; done(); }, done);
+            } catch { done(); }
+        });
+    }, () => { stepLoading = false; });
 };
 // one footfall: a take, a hair louder or quieter and a hair slower or quicker, because a person
 // is not a metronome
@@ -1522,6 +1595,10 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     // animation loop, started lazily by the first interaction (and by the
     // unlock effect below) — scheduling first inside tick makes it unkillable
     const loopOnRef = useRef(false);
+    // the guided walk: the move under way (if any), how long it stands at a piece, and how long it
+    // keeps out of the way after the visitor touches anything
+    const autoRef = useRef<{ seg: { from: number; to: number; t0: number } | null; holdUntil: number; pausedUntil: number }>({ seg: null, holdUntil: 0, pausedUntil: 0 });
+    const autoPause = () => { const a = autoRef.current; a.seg = null; a.pausedUntil = performance.now() + AUTO.resumeAfterMs; };
     const lastWalkAtRef = useRef(performance.now());
     const framesRef = useRef<HTMLElement[] | null>(null);
     // where each work hangs, worked out once per viewport instead of once per work per frame
@@ -1669,7 +1746,26 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
               });
             }
             { const sa: any = scene; if (!sa.__a) sa.__a = Array.from(scene.querySelectorAll<HTMLElement>('.gl-archdemo')); (sa.__a as HTMLElement[]).forEach((el) => { const z = +(el.dataset.z || 0); const rel = z - c; el.style.transform = archTf(+(el.dataset.s || 1), z, c); el.style.visibility = (rel < 30 || rel > 3600 || (ROOM.archW * corridorGeom().S * (corridorGeom().persp / (corridorGeom().persp + Math.max(rel, 1))) < 18)) ? 'hidden' : 'visible'; const op = Math.round(Math.max(0, Math.min(1, (950 - rel) / 650)) * 100) / 100; if ((el as any).__o !== op) { (el as any).__o = op; el.style.setProperty('--open', String(op)); } el.classList.toggle('near', rel > 60 && rel < 760); const sd = +(el.dataset.s || 1); el.style.setProperty('--ox', Math.max(-260, Math.min(430, 86 + sd * rel * 0.25)) + 'px'); // the door swings into its own room as he comes level with it, the way the gate at the end does: shut on the wall while it is far, // clear of the corridor before it is big enough to crowd him or to meet the door opposite. One transform on the leaf, no CSS.
-const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLElement>('.gl-archleaf')); if (leaf) { if (!(leaf as any).__hinge) { (leaf as any).__hinge = 1; leaf.style.transformOrigin = sd < 0 ? '100% 50%' : '0% 50%'; leaf.style.transition = 'none'; leaf.style.backfaceVisibility = 'visible'; } const sw = Math.max(0, Math.min(1, (2400 - rel) / 1000)); const deg = Math.round(sw * 92) * (sd < 0 ? -1 : 1); if ((leaf as any).__deg !== deg) { (leaf as any).__deg = deg; leaf.style.transform = `rotateY(${deg}deg)`; } } }); }
+const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLElement>('.gl-archleaf')); if (leaf) { if (!(leaf as any).__hinge) { (leaf as any).__hinge = 1; leaf.style.transformOrigin = sd < 0 ? '100% 50%' : '0% 50%'; leaf.style.transition = 'none'; leaf.style.backfaceVisibility = 'visible'; } const sw = 0 * Math.max(0, Math.min(1, (2400 - rel) / 1000)); const deg = Math.round(sw * 92) * (sd < 0 ? -1 : 1); if ((leaf as any).__deg !== deg) { (leaf as any).__deg = deg; leaf.style.transform = `rotateY(${deg}deg)`; } } }); }
+            { const sa: any = scene; if (sa.__xg === undefined) sa.__xg = scene.querySelector<HTMLElement>('.gl-xgate');
+              const xg = sa.__xg as HTMLElement | null;
+              if (xg) {
+                  const rel = xgateZ() - c;
+                  const vis = rel > 30 && rel < 9000;
+                  if ((xg as any).__vis !== vis) { (xg as any).__vis = vis; xg.style.visibility = vis ? 'visible' : 'hidden'; }
+                  if (vis) {
+                      xg.style.transform = xgateTf(c);
+                      const { W, H } = xgateSize();
+                      const wk = `${W.toFixed(0)}x${H.toFixed(0)}`;
+                      if ((xg as any).__wk !== wk) { (xg as any).__wk = wk; xg.style.width = `${W.toFixed(1)}px`; xg.style.height = `${H.toFixed(1)}px`; }
+                      // it opens on its own clock once he is close enough, rather than frame by frame with
+                      // the walk: an even swing however fast or slow he comes, run by the browser's own
+                      // transition so a busy phone does not stutter it. It shuts again if he backs away.
+                      const isOpen = (xg as any).__open === true;
+                      if (!isOpen && rel < XGATE.openFrom) { (xg as any).__open = true; xg.dataset.open = '1'; try { playCreak(1.0, 0.32); } catch { /* sound is a bonus */ } }
+                      else if (isOpen && rel > XGATE.openFrom + 450) { (xg as any).__open = false; xg.dataset.open = ''; }
+                  }
+              } }
             // the door's label: one per opening, pinned to the opening's own projected place on
             // screen, sized in screen pixels so it is legible at any distance, and only drawn once
             // the gate has swung. It never floats on the floor and never appears on a shut door.
@@ -1820,7 +1916,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                       // arithmetic below measures where it hangs, not where it is drawn, and would
                       // pull it back down to the 256 the moment it is presented.
                       const pinned = i === liveI && cur >= 384;
-                      if (!pinned && want !== cur) { im.dataset.q = String(want); im.src = variantUrl(im.dataset.key, want) || im.dataset.full || ''; }
+                      if (!pinned && want !== cur) { im.dataset.q = String(want); swapIn(im, variantUrl(im.dataset.key, want) || im.dataset.full || ''); }
                   } }
                 // the corridor's own shade: the piece he stands at stays at normal light, the
                 // ones further in carry a light shadow, and the whole grade eases back toward
@@ -1863,7 +1959,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         // camera happens to be mid-ease - the entrance eases in a thousand pixels
                         // after the work is picked, and measuring from there drove the work through
                         // the camera: a fragment of a bag filling the screen, cropped top and bottom.
-                        const relGoal = DEPTHS[i] - targetRef.current;
+                        const relGoal = DEPTHS[i] - (autoRef.current.seg ? autoRef.current.seg.to : targetRef.current);
                         el.style.setProperty('--closer', `${Math.max(0, relGoal - PRESENT_AT).toFixed(1)}px`);
                         // Jo: the work he stands at is drawn at its reading size, about 970 device px,
                         // but its file was chosen from where it hangs on the wall - 312 px there - so
@@ -1874,7 +1970,10 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         { const imL = el.querySelector<HTMLImageElement>('img.gl-front');
                           if (imL && imL.dataset.key && imL.dataset.fallback !== '1') {
                               const best = imL.dataset.big === '1' ? 640 : 384;
-                              if (+(imL.dataset.q || 64) < best) { imL.dataset.q = String(best); imL.src = variantUrl(imL.dataset.key, best) || imL.dataset.full || ''; }
+                              if (+(imL.dataset.q || 64) < best) { imL.dataset.q = String(best); swapIn(imL, variantUrl(imL.dataset.key, best) || imL.dataset.full || ''); }
+                              // and the next works along the walk get their files ready before he reaches them
+                              if (!warmed.size) warm(PIECES.map((x) => variantUrl(x.key, 256)));
+                              warm([1, 2, 3].flatMap((d) => { const nx = PIECES[i + d]; return nx ? [variantUrl(nx.key, 384), nx.key && BIG640.has(nx.key) ? variantUrl(nx.key, 640) : undefined] : []; }));
                           } }
                         // the work is about to cross the corridor, and the caption is pinned to it:
                         // keep the loop awake through the move and read the box once it has settled,
@@ -2348,11 +2447,29 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     momRef.current *= Math.exp(-dt / 1100);
                     if (Math.abs(momRef.current) < 0.02 || targetRef.current <= 0 || targetRef.current >= MAXCAM) momRef.current = 0;
                 }
+                if (AUTO.on && !EDIT_MODE && !dragRef.current && momRef.current === 0 && flyingRef.current == null && holdRef.current == null) {
+                    const a = autoRef.current;
+                    if (now >= a.pausedUntil && camRef.current >= ENTRY - 60) {
+                        if (!a.seg && now >= a.holdUntil) {
+                            const cur = targetRef.current;
+                            // only the pieces: it walks through the doorway and past the gate without stopping there
+                            // and once in front of the iron gate, long enough to watch it swing open
+                            const next = [...DEPTHS.map((x) => x - STOPREL), xgateZ() - XGATE.standAt].filter((st) => st < DOORTRIG).sort((x, y) => x - y).find((st) => st > cur + 40);
+                            if (next != null) a.seg = { from: cur, to: next, t0: now };
+                        }
+                        if (a.seg) {
+                            const k = Math.min(1, (now - a.seg.t0) / AUTO.moveMs);
+                            const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+                            targetRef.current = a.seg.from + (a.seg.to - a.seg.from) * e;
+                            if (k >= 1) { const atGate = Math.abs(a.seg.to - (xgateZ() - XGATE.standAt)) < 1; a.seg = null; a.holdUntil = now + (atGate ? XGATE.standMs : AUTO.dwellMs); }
+                        }
+                    }
+                }
                 const beforeEaseCam = camRef.current;
                 ease(1 - Math.exp(-dt / (dragRef.current ? 190 : 380)));
                 if (Math.abs(camRef.current - beforeEaseCam) > 0.05) lastWalkAtRef.current = now;
                 const goal = flyingRef.current != null ? DEPTHS[flyingRef.current] + 90 : (hoverRef.current ?? targetRef.current);
-                if (!dragRef.current && momRef.current === 0 && Math.abs(goal - camRef.current) < .12 && Math.abs(goal - goalSRef.current) < .12) {
+                if (!dragRef.current && momRef.current === 0 && !autoRef.current.seg && Math.abs(goal - camRef.current) < .12 && Math.abs(goal - goalSRef.current) < .12) {
                     loopOnRef.current = false; lastTRef.current = 0; return;
                 }
             } catch { /* keep walking */ }
@@ -2363,6 +2480,18 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         openDoorRef.current = openDoor;
     };
 
+    // the walk loop sleeps when nothing moves; this wakes it when the guided walk is due to move on
+    useEffect(() => {
+        if (!AUTO.on || EDIT_MODE) return;
+        const id = window.setInterval(() => {
+            const a = autoRef.current, now = performance.now();
+            if (loopOnRef.current || openRef.current || catalogRef.current || roomRef.current !== null || dragRef.current) return;
+            if (document.hidden || now < a.pausedUntil || now < a.holdUntil || camRef.current < ENTRY - 60) return;
+            if (!DEPTHS.some((x) => x - STOPREL > targetRef.current + 40 && x - STOPREL < DOORTRIG)) return;
+            try { startLoop(); } catch { /* not wired yet */ }
+        }, 400);
+        return () => window.clearInterval(id);
+    }, []);
     const freeMoveRef = useRef(false);
     const momRef = useRef(0);          // inertia velocity, camera units per ms
     const vSampleRef = useRef({ t: 0, raw: 0, v: 0 });
@@ -2370,6 +2499,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
     const capDirtyRef = useRef(false);  // the work moved under the caption: re-read its box once
     const keepAtRef = useRef(0);
     const keepWalking = () => {
+        autoPause();
         const n = Date.now();
         if (n - keepAtRef.current < 400) return;   // touchend and the click that follows it count once
         keepAtRef.current = n;
@@ -2387,6 +2517,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         if (holdRef.current != null) { window.clearInterval(holdRef.current); holdRef.current = null; }
     }, []);
     const walk = useCallback((dir: number) => {
+        autoPause();
         startLoop();
         setHintOn(false);
         freeMoveRef.current = false; momRef.current = 0;
@@ -2460,6 +2591,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         try { easeRef.current(0.14, 1); } catch { /* timers will catch up */ }
     };
     const dragStart = (clientX: number, clientY: number, target: EventTarget | null) => {
+        autoPause();
         startLoop();
         // the hand going down arms the first footfall: the first pixel of travel fires it
         walkSteps.first = true;
@@ -2623,6 +2755,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         el.addEventListener('touchend', (e) => dragEnd(e.changedTouches[0]?.target ?? e.target), { passive: true });
         el.addEventListener('touchcancel', (e) => dragEnd(e.target), { passive: true });
         el.addEventListener('wheel', (e) => {
+            autoPause();
             startLoop();
             walkSteps.first = true;
             freeMoveRef.current = true;
@@ -2650,6 +2783,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
 
     // opening a piece from a list (search, cart) uses the same camera move the All grid does
     const openFromList = (p: Piece) => {
+        autoPause();
         const i = PIECES.findIndex((x) => x.n === p.n);
         if (i >= 0) { targetRef.current = DEPTHS[i] + 90; camRef.current = Math.max(0, DEPTHS[i] + 60); }
         openRef.current = p; setOpen(p);
@@ -2662,6 +2796,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
     })();
     const openPiece = (p: Piece, i: number) => {
         if (dragRef.current?.moved) return;
+        autoPause();
         hoverRef.current = null;
         freeMoveRef.current = false; momRef.current = 0;
         targetRef.current = DEPTHS[i] + 90;
@@ -2953,7 +3088,8 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 <div className="gl-world" ref={worldRef}>
                     <div className="gl-wallsurf gl-wall-l" style={{ width: 1000, height: 2 * corridorGeom().halfH, top: '50%', transform: `translate(-50%, -50%) translate3d(calc(-1 * (min(56vw, 540px) + 90px)), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
                     <div className="gl-wallsurf gl-wall-r" style={{ width: 1000, height: 2 * corridorGeom().halfH, top: '50%', transform: `translate(-50%, -50%) translate3d(calc(min(56vw, 540px) + 90px), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(-90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
-                    {!EDIT_MODE && ARCH_DEMO.map((a) => { const cn = CATS[a.k]; const az = ARCHZ; const g = corridorGeom(); return <div key={a.k} className="gl-archdemo" role="button" aria-label={`ادخل ${cn.en}`} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoomSide(a.side); setRoom(a.k); }} data-s={a.side} data-z={az} style={{ transform: archTf(a.side, az, cam), visibility: 'hidden', width: `${(ROOM.archW * g.S).toFixed(1)}px`, height: `${(ROOM.archH * g.S).toFixed(1)}px` }}><span className="gl-archrecess" aria-hidden="true" /><img src={doorArt} alt="" aria-hidden="true" className="gl-archleaf" draggable={false} decoding="async" /></div>; })}
+                    {!EDIT_MODE && ARCH_DEMO.map((a) => { const cn = CATS[a.k]; const az = ARCHZ; const g = corridorGeom(); return <div key={a.k} className="gl-archdemo" role="button" aria-label={`ادخل ${cn.en}`} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoomSide(a.side); setRoom(a.k); }} data-s={a.side} data-z={az} style={{ transform: archTf(a.side, az, cam), visibility: 'hidden', width: `${(ROOM.archW * g.S).toFixed(1)}px`, height: `${(ROOM.archH * g.S).toFixed(1)}px` }}><span className="gl-archrecess" aria-hidden="true" /><img src={doorLeafArt} alt="" aria-hidden="true" className="gl-archleaf" draggable={false} decoding="async" /></div>; })}
+                    {!EDIT_MODE && <div className="gl-xgate" aria-hidden="true" style={{ transform: xgateTf(cam), visibility: 'hidden' }}><img src={doorLeafArt} alt="" className="gl-xleaf gl-xleaf-l" draggable={false} decoding="async" /><img src={doorLeafArtR} alt="" className="gl-xleaf gl-xleaf-r" draggable={false} decoding="async" /></div>}
                     <div className="gl-cap" aria-hidden="true" />
                     <div className="gl-pieces" style={{ transform: `translateZ(${cam}px)` }}>
                     {PIECES.map((p, i) => (
@@ -3067,6 +3203,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     </div>
                     <div className="gl-arch-foot">
                         <TextLink className="gl-order" href="https://www.instagram.com/69_r7r7a/" target="_blank" rel="noopener noreferrer"><span>@69_r7r7a ↗</span></TextLink>
+                        {TIKTOK && <TextLink className="gl-order" href={TIKTOK} target="_blank" rel="noopener noreferrer"><span>TikTok ↗</span></TextLink>}
                     </div>
                 </div>
             </div>
@@ -3161,7 +3298,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                 ))}
                             </ul>
                             <div className="gl-cart-foot">
-                                <div className="gl-cart-total"><span>Total</span><b>EGP {cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0).toLocaleString('en-US')}</b></div>
+                                <div className="gl-cart-total"><span>Total</span><b>EGP {cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0).toLocaleString('en-US')}<small className="gl-usd">{usdOf(cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0))}</small></b></div>
                                 <a className="gl-cart-order" href={cartHref} target="_blank" rel="noopener noreferrer">Order on WhatsApp ↗</a>
                                 <div className="gl-cart-pay">
                                     <span className="gl-cart-paylabel">or pay by transfer · <span lang="ar" dir="rtl">أو ادفع بتحويل</span></span>
@@ -3366,6 +3503,14 @@ function About({ onBack }: { onBack: () => void }) {
 
                 <div className="gl-about-sec">Press · الصحافة</div>
                 <ul className="gl-about-press">{ABOUT_PRESS.map((p) => (<li key={p}>{p}</li>))}</ul>
+
+                <div className="gl-about-sec">Shipping &amp; orders · الشحن والطلبات</div>
+                <dl className="gl-about-card gl-ship">
+                    <div><dt>Egypt</dt><dd dir="auto">{SHIP.deliveryDaysAr ? `${SHIP.deliveryDaysAr}.` : ''}{SHIP.deliveryDays ? <><br /><bdi dir="ltr">{SHIP.deliveryDays}</bdi></> : null}{[...new Set(GOVS.filter((g) => priced(g.en)).map((g) => feeFor(g.en)))].sort((x, y) => x - y).map((fee) => (<span key={fee} className="gl-ship-tier"><b>{fee} جنيه</b> {GOVS.filter((g) => priced(g.en) && feeFor(g.en) === fee).map((g) => g.ar).join('، ')}</span>))}</dd></div>
+                    <div><dt>Worldwide</dt><dd dir="auto">{SHIP.abroadAr || 'بنشحن لكل العالم، وتكلفة الشحن وطريقة الدفع بتوصلك على واتساب.'}<br /><bdi dir="ltr">{SHIP.abroad || 'We ship worldwide: the cost and how to pay come to you on WhatsApp.'}</bdi></dd></div>
+                    <div><dt>Paying</dt><dd dir="auto">{TRANSFER_METHODS.map((t) => t.ar).join(' أو ')}، وبعدها صورة التحويل على واتساب. كل طلب بيتأكد بالإيد.<br /><bdi dir="ltr">{TRANSFER_METHODS.map((t) => t.label).join(' or ')}, then the screenshot on WhatsApp.</bdi></dd></div>
+                    <div><dt>Questions</dt><dd dir="auto"><a href={`https://wa.me/${ORDER_PHONE}`} target="_blank" rel="noopener noreferrer">واتساب · WhatsApp ↗</a></dd></div>
+                </dl>
 
                 <div className="gl-about-sec">Find us · الحضور</div>
                 <p className="gl-about-p">إنستجرام وتيك توك: <bdi dir="ltr">@69_r7r7a</bdi><br /><span className="gl-about-addr" dir="ltr"><span className="gl-addr-seg"><bdi dir="rtl">رحرحة · الله المستعان</bdi> ·</span>{" "}<span className="gl-addr-seg">1 of 69 For Immortality ·</span>{" "}<span className="gl-addr-seg">Handmade Stuff ·</span>{" "}<span className="gl-addr-seg">Cairo → Worldwide</span></span></p>
@@ -3794,6 +3939,14 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                             {piece.sub && piece.sub !== piece.name && <div className="gl-piece-sub">{piece.sub}</div>}
                             <p className="gl-piece-desc">Handmade in Cairo. One of one.</p>
                             <p className="gl-piece-desc-ar" lang="ar" dir="rtl">معمول في القاهرة. قطعة واحدة بس.</p>
+                            {(sizeRows(piece).length > 0 || piece.size?.note || piece.size?.noteAr) && (
+                                <div className="gl-piece-size">
+                                    <b>Measurements · المقاسات</b>
+                                    {sizeRows(piece).length > 0 && <ul>{sizeRows(piece).map((r) => <li key={r.k}><span>{r.en} · {r.ar}</span><i>{r.v} cm</i></li>)}</ul>}
+                                    {piece.size?.note && <p>{piece.size.note}</p>}
+                                    {piece.size?.noteAr && <p lang="ar" dir="rtl">{piece.size.noteAr}</p>}
+                                </div>
+                            )}
                             <div className="gl-piece-tag">1 / 1 ♻</div>
                             </div>
                             <div className="gl-piece-buy">
@@ -3808,6 +3961,7 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                                     <div className="gl-buy">
                                         <div className="gl-buy-l">
                                             <div className="gl-price">{m[1]}</div>
+                                            {usdOf(egpIn(m[1])) && <div className="gl-price-usd">{usdOf(egpIn(m[1]))}</div>}
                                         </div>
                                         <div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : (<><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer" onClick={(e: React.MouseEvent) => { if (openOrderForm) { e.preventDefault(); openOrderForm(piece); } }}>{/* Jo: the mark says where the tap goes - a proper small icon, never an emoji in the type */}Order now<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style={{ width: '1.05em', height: '1.05em', marginLeft: '8px', marginRight: '0', verticalAlign: '-0.12em', fill: 'currentColor' }}><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg></TextLink>{onAdd && <button type="button" className="gl-addcart" onClick={() => onAdd(piece)}>{inCart ? 'In your cart ✓' : 'Add to cart'}</button>}</>)}</div>
                                     </div>
@@ -4114,12 +4268,13 @@ function OrderSheet() {
         if (name.length < 2) { setErr('اكتب اسمك · please write your name'); return; }
         if (!/[0-9]{6,}/.test(phone.replace(/[^0-9]/g, ''))) { setErr('رقم تليفون صحيح · a phone number we can reach'); return; }
         const m = splitMeta(piece.meta);
-        const fee = feeFor(gov);
+        const abroad = gov === 'Outside Egypt';
+        const fee = abroad ? 0 : feeFor(gov);
         const base = feeOfPrice(m.price);
         const lines = ['طلب · Order', `${piece.num} · ${piece.name}`, m.price, '',
-            `المحافظة · Governorate: ${gov}`,
-            `التوصيل · Delivery: EGP ${fee}`,
-            ...(base ? [`الإجمالي · Total: EGP ${(base + fee).toLocaleString('en-US')}`] : []),
+            abroad ? 'من برة مصر · Ordering from outside Egypt' : `المحافظة · Governorate: ${gov}`,
+            abroad ? 'ابعتلي تكلفة الشحن وطريقة الدفع من برة مصر · please send me the shipping cost and how to pay from abroad' : `التوصيل · Delivery: EGP ${fee}`,
+            ...(base ? [`الإجمالي · Total: EGP ${(base + fee).toLocaleString('en-US')}${abroad ? ` (${usdOf(base)}) + shipping` : ''}`] : []),
             '', `الاسم · Name: ${name}`, `التليفون · Phone: ${phone}`];
         if (f.address.trim()) lines.push(`العنوان · Address: ${f.address.trim()}`);
         if (f.email.trim()) lines.push(`الإيميل · Email: ${f.email.trim()}`);
@@ -4149,13 +4304,15 @@ function OrderSheet() {
                     <span className="gl-of-i">{OF_ICONS.place}</span>
                     <select value={gov} onChange={(e) => { setGov(e.target.value); setErr(''); }} aria-label="Governorate">
                         {GOVS.filter((g) => priced(g.en)).map((g) => <option key={g.en} value={g.en}>{g.ar} · {g.en} · EGP {feeFor(g.en)}</option>)}
+                        <option value="Outside Egypt">خارج مصر · Outside Egypt · on WhatsApp</option>
                     </select>
                     <b>المحافظة · Governorate</b>
                 </label>
                 <p className="gl-of-sum">
-                    <span>التوصيل · Delivery <i>{priced(gov) ? `EGP ${feeFor(gov)}` : '—'}</i></span>
-                    {feeOfPrice(splitMeta(piece.meta).price) > 0 && <span>الإجمالي · Total <b>EGP {(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov)).toLocaleString('en-US')}</b></span>}
+                    <span>التوصيل · Delivery <i>{gov === 'Outside Egypt' ? 'على واتساب · on WhatsApp' : priced(gov) ? `EGP ${feeFor(gov)}` : '—'}</i></span>
+                    {feeOfPrice(splitMeta(piece.meta).price) > 0 && <span>الإجمالي · Total <b>EGP {(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov)).toLocaleString('en-US')}</b> <span className="gl-usd">{usdOf(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov))}</span></span>}
                 </p>
+                {gov === 'Outside Egypt' && <p className="gl-of-lead">بنشحن لكل العالم. ابعت الطلب وهيوصلك على واتساب تكلفة الشحن وطريقة الدفع من بلدك · We ship worldwide: send the order and the shipping cost and how to pay from your country come to you on WhatsApp.</p>}
                 {field('email', 'الإيميل · Email', 'you@example.com', 'email')}
                 {err && <p className="gl-of-err">{err}</p>}
                 <button type="button" className="gl-of-send" onClick={send}>أرسل على واتساب · Send on WhatsApp</button>

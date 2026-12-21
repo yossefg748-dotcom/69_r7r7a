@@ -405,3 +405,45 @@ html body .gl-endwall .gl-door-enter {
     pointer-events: none !important; z-index: 3 !important;
 }
 html.gl-door-near body .gl-endwall .gl-door-enter { opacity: 1; }
+
+/* Smoothness on phones: a drop-shadow filter is re-drawn every frame while the walk moves the
+   works, and it was on all 37 of them at once. The contact shadow now stays on the work he is at
+   (and the one he is reaching); the rest, small and far, carry none. The hidden halos also stop
+   asking for their own compositor layers. */
+html body .gl-scene .gl-frame:not([data-live="1"]):not([data-near="1"]) .gl-mat img.gl-front { filter: none !important; }
+html body .gl-frame .gl-halo { will-change: auto !important; animation: none !important; }
+
+/* Dollar guide next to EGP prices, and the shipping & orders block on the archive page */
+.gl-price-usd { font-size: 12.5px; color: #6b665e; margin-top: 2px; letter-spacing: .02em; }
+.gl-usd { font-size: .8em; font-weight: 500; color: #6b665e; margin-left: 6px; letter-spacing: 0; white-space: nowrap; }
+.gl-cart-total b .gl-usd { display: block; text-align: right; margin: 2px 0 0; font-size: 12px; }
+.gl-about .gl-ship dd a { color: inherit; font-weight: 700; text-decoration: underline; }
+html body .gl-archive .gl-arch-foot { display: flex; gap: 14px; flex-wrap: wrap; }
+.gl-ship-tier { display: block; margin-top: 8px; font-size: .92em; line-height: 1.6; }
+.gl-ship-tier b { font-weight: 700; margin-left: 6px; white-space: nowrap; }
+.gl-piece-size { margin: 12px 0 4px; padding: 10px 0 2px; border-top: 1px solid rgba(22,19,15,.12); font-size: 13.5px; }
+.gl-piece-size > b { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; }
+.gl-piece-size ul { list-style: none; margin: 0; padding: 0; }
+.gl-piece-size li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.gl-piece-size li i { font-style: normal; font-weight: 700; white-space: nowrap; }
+.gl-piece-size p { margin: 6px 0 0; line-height: 1.5; }
+
+/* The doorway gates: the leaf is drawn from a transparent copy of the door drawing, so it no
+   longer needs multiply or a filter. A blend mode or a filter flattens an element out of the 3D
+   scene on some phones, and the swung leaf was then cut by the recess behind it - the right-hand
+   gate came out half erased. The recess sits a hair behind the opening, the leaf a hair in front. */
+html body .gl-archdemo .gl-archleaf { mix-blend-mode: normal !important; filter: none !important; }
+html body .gl-archdemo { transform-style: preserve-3d; }
+html body .gl-archdemo .gl-archrecess { transform: translateZ(-2px); }
+
+/* the iron gate across the corridor: two leaves, each hinged on its own wall. The gate is one flat
+   plane in the scene (its leaves are drawn into it), so a swung leaf can never cross a wall or a
+   doorway and be cut by it; the swing itself is a browser transition, even on a busy phone. */
+html body .gl-xgate { position: absolute; left: 50%; top: 50%; transform-style: flat !important; pointer-events: none; }
+html body .gl-xgate .gl-xleaf { position: absolute; top: 0; width: 50%; height: 100%; object-fit: fill; backface-visibility: visible;
+    transition: transform 1.9s cubic-bezier(.42,.08,.22,1); }
+html body .gl-xgate .gl-xleaf-l { left: 0; transform-origin: 0% 50%; transform: perspective(1100px) rotateY(0deg); }
+html body .gl-xgate .gl-xleaf-r { right: 0; transform-origin: 100% 50%; transform: perspective(1100px) rotateY(0deg); }
+html body .gl-xgate[data-open="1"] .gl-xleaf-l { transform: perspective(1100px) rotateY(76deg); }
+html body .gl-xgate[data-open="1"] .gl-xleaf-r { transform: perspective(1100px) rotateY(-76deg); }
+@media (prefers-reduced-motion: reduce) { html body .gl-xgate .gl-xleaf { transition: none; } }

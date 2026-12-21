@@ -71,3 +71,19 @@ corridor renders.
 - Nothing the settings change reaches visitors until it is published.
 
 Photos and the artwork belong to 69 رحرحة.
+
+## Measurements on a new piece
+
+A new piece can carry its measurements, in cm, and the piece page shows them under the description.
+In `src/App.tsx`, in the piece's entry in `PIECES`, add a `size` with whatever is known:
+
+    size: { length: 72, width: 58, sleeve: 60, note: 'Fits M to L.', noteAr: 'بيلبس M لـ L.' },
+
+Fields: `length`, `width`, `depth`, `sleeve`, `waist` (numbers, cm), `note` and `noteAr` (text).
+A piece with no `size` shows nothing extra.
+
+## Delivery and shipping text
+
+Delivery prices by governorate are in `DELIVERY` in `src/App.tsx`. The delivery time and the
+outside-Egypt line on the About page are in `site.config.json` under `order.shipping`.
+`order.usdRate` (EGP per dollar) drives the approximate dollar price; 0 hides it.
