@@ -2958,8 +2958,9 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                 {/* laid out with the corridor, fetched only when he opens All: an image with no
                                     src asks the network for nothing, and the card's box is fixed by its own
                                     aspect ratio, so the layout he already paid for does not change on the tap */}
-                                <span className="gl-all-img"><img src={allImgs ? (CATALOG_IMG[`./photos/c-${p.n}.webp`] || p.img) : undefined} alt={p.alt} loading="lazy" decoding="async" draggable={false} />{p.sold && <em>sold out</em>}</span>
+                                <span className="gl-all-img"><img src={allImgs ? (CATALOG_IMG[`./photos/c-${p.n}.webp`] || p.img) : undefined} alt={p.alt} loading="lazy" decoding="async" draggable={false} /></span>
                                 <span className="gl-all-name">{p.name}</span>
+                                {p.sold && <em className="gl-all-sold">SOLD OUT</em>}
                             </button>
                         ) : (
                             <div key="redcap" className="gl-all-card gl-all-static">

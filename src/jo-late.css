@@ -262,3 +262,18 @@ html body .gl-pv .gl-order-wrap a[href*="wa.me"]::after {
     content: "" !important; position: absolute !important;
     left: -6px !important; right: -6px !important; top: -18px !important; bottom: 0 !important;
 }
+
+/* ---- Jo: the grid does not paste a box over the photo ----
+   The black SOLD OUT chip sat on the bottom-left corner of the photograph and he wants his
+   products shown clean. Nothing is drawn over the image now: the words move under the piece
+   name, in the same brick red the product page uses (#a33127, 6.94:1 on white), small and
+   letter-spaced so it reads as a note rather than a sticker. */
+html body .gl-all-card > .gl-all-sold {
+    display: block !important; position: static !important;
+    margin: 3px 0 0 !important; padding: 0 !important;
+    background: none !important; border-radius: 0 !important;
+    color: #a33127 !important;
+    font-size: 10px !important; line-height: 1.2 !important; font-style: normal !important;
+    letter-spacing: .16em !important; text-transform: uppercase !important; font-weight: 600 !important;
+    white-space: nowrap !important;
+}
