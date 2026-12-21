@@ -763,6 +763,11 @@ const PRESENT_AT = 620;
 // his walking pace down the corridor, metres per second: the ground and the trail move at this
 // speed, and the prints land one step apart in time because of it
 const WALK_SPEED = CFG.corridor.walkSpeed;
+// The guided walk: the corridor moves on by itself, slowly, one piece at a time, and stands at each
+// one for a moment - the shop showing its own pieces. A touch of any kind hands control back.
+type AutoWalkCfg = { on?: boolean; moveMs?: number; dwellMs?: number; resumeAfterMs?: number };
+const AUTO_CFG: AutoWalkCfg = ((CFG.corridor as { autoWalk?: AutoWalkCfg }).autoWalk) || {};
+const AUTO = { on: AUTO_CFG.on !== false, moveMs: AUTO_CFG.moveMs || 4200, dwellMs: AUTO_CFG.dwellMs || 2400, resumeAfterMs: AUTO_CFG.resumeAfterMs || 7000 };
 const EDGE_LINES_ONLY = true;                                    // walls lean inward, degrees
 // The room, in real dimensions. Every plane of the corridor is derived from these
 // numbers and the viewport: nothing here is a tuned pixel value.
@@ -1569,6 +1574,10 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     // animation loop, started lazily by the first interaction (and by the
     // unlock effect below) — scheduling first inside tick makes it unkillable
     const loopOnRef = useRef(false);
+    // the guided walk: the move under way (if any), how long it stands at a piece, and how long it
+    // keeps out of the way after the visitor touches anything
+    const autoRef = useRef<{ seg: { from: number; to: number; t0: number } | null; holdUntil: number; pausedUntil: number }>({ seg: null, holdUntil: 0, pausedUntil: 0 });
+    const autoPause = () => { const a = autoRef.current; a.seg = null; a.pausedUntil = performance.now() + AUTO.resumeAfterMs; };
     const lastWalkAtRef = useRef(performance.now());
     const framesRef = useRef<HTMLElement[] | null>(null);
     // where each work hangs, worked out once per viewport instead of once per work per frame
@@ -2398,11 +2407,27 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     momRef.current *= Math.exp(-dt / 1100);
                     if (Math.abs(momRef.current) < 0.02 || targetRef.current <= 0 || targetRef.current >= MAXCAM) momRef.current = 0;
                 }
+                if (AUTO.on && !EDIT_MODE && !dragRef.current && momRef.current === 0 && flyingRef.current == null && holdRef.current == null) {
+                    const a = autoRef.current;
+                    if (now >= a.pausedUntil && camRef.current >= ENTRY - 60) {
+                        if (!a.seg && now >= a.holdUntil) {
+                            const cur = targetRef.current;
+                            const next = STOPS.find((st) => st > cur + 40 && st < DOORTRIG);
+                            if (next != null) a.seg = { from: cur, to: next, t0: now };
+                        }
+                        if (a.seg) {
+                            const k = Math.min(1, (now - a.seg.t0) / AUTO.moveMs);
+                            const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+                            targetRef.current = a.seg.from + (a.seg.to - a.seg.from) * e;
+                            if (k >= 1) { a.seg = null; a.holdUntil = now + AUTO.dwellMs; }
+                        }
+                    }
+                }
                 const beforeEaseCam = camRef.current;
                 ease(1 - Math.exp(-dt / (dragRef.current ? 190 : 380)));
                 if (Math.abs(camRef.current - beforeEaseCam) > 0.05) lastWalkAtRef.current = now;
                 const goal = flyingRef.current != null ? DEPTHS[flyingRef.current] + 90 : (hoverRef.current ?? targetRef.current);
-                if (!dragRef.current && momRef.current === 0 && Math.abs(goal - camRef.current) < .12 && Math.abs(goal - goalSRef.current) < .12) {
+                if (!dragRef.current && momRef.current === 0 && !autoRef.current.seg && Math.abs(goal - camRef.current) < .12 && Math.abs(goal - goalSRef.current) < .12) {
                     loopOnRef.current = false; lastTRef.current = 0; return;
                 }
             } catch { /* keep walking */ }
@@ -2413,6 +2438,18 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         openDoorRef.current = openDoor;
     };
 
+    // the walk loop sleeps when nothing moves; this wakes it when the guided walk is due to move on
+    useEffect(() => {
+        if (!AUTO.on || EDIT_MODE) return;
+        const id = window.setInterval(() => {
+            const a = autoRef.current, now = performance.now();
+            if (loopOnRef.current || openRef.current || catalogRef.current || roomRef.current !== null || dragRef.current) return;
+            if (document.hidden || now < a.pausedUntil || now < a.holdUntil || camRef.current < ENTRY - 60) return;
+            if (!STOPS.some((st) => st > targetRef.current + 40 && st < DOORTRIG)) return;
+            try { startLoop(); } catch { /* not wired yet */ }
+        }, 400);
+        return () => window.clearInterval(id);
+    }, []);
     const freeMoveRef = useRef(false);
     const momRef = useRef(0);          // inertia velocity, camera units per ms
     const vSampleRef = useRef({ t: 0, raw: 0, v: 0 });
@@ -2420,6 +2457,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
     const capDirtyRef = useRef(false);  // the work moved under the caption: re-read its box once
     const keepAtRef = useRef(0);
     const keepWalking = () => {
+        autoPause();
         const n = Date.now();
         if (n - keepAtRef.current < 400) return;   // touchend and the click that follows it count once
         keepAtRef.current = n;
@@ -2437,6 +2475,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         if (holdRef.current != null) { window.clearInterval(holdRef.current); holdRef.current = null; }
     }, []);
     const walk = useCallback((dir: number) => {
+        autoPause();
         startLoop();
         setHintOn(false);
         freeMoveRef.current = false; momRef.current = 0;
@@ -2510,6 +2549,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         try { easeRef.current(0.14, 1); } catch { /* timers will catch up */ }
     };
     const dragStart = (clientX: number, clientY: number, target: EventTarget | null) => {
+        autoPause();
         startLoop();
         // the hand going down arms the first footfall: the first pixel of travel fires it
         walkSteps.first = true;
@@ -2673,6 +2713,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         el.addEventListener('touchend', (e) => dragEnd(e.changedTouches[0]?.target ?? e.target), { passive: true });
         el.addEventListener('touchcancel', (e) => dragEnd(e.target), { passive: true });
         el.addEventListener('wheel', (e) => {
+            autoPause();
             startLoop();
             walkSteps.first = true;
             freeMoveRef.current = true;
@@ -2700,6 +2741,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
 
     // opening a piece from a list (search, cart) uses the same camera move the All grid does
     const openFromList = (p: Piece) => {
+        autoPause();
         const i = PIECES.findIndex((x) => x.n === p.n);
         if (i >= 0) { targetRef.current = DEPTHS[i] + 90; camRef.current = Math.max(0, DEPTHS[i] + 60); }
         openRef.current = p; setOpen(p);
@@ -2712,6 +2754,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
     })();
     const openPiece = (p: Piece, i: number) => {
         if (dragRef.current?.moved) return;
+        autoPause();
         hoverRef.current = null;
         freeMoveRef.current = false; momRef.current = 0;
         targetRef.current = DEPTHS[i] + 90;

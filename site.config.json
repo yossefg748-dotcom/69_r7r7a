@@ -63,7 +63,14 @@
         "doorClearancePx": 1400,
         "doorwayStopBack": 1400,
         "doorAirPx": 1800,
-        "spaceOut": 1.7
+        "spaceOut": 1.7,
+        "autoWalk": {
+            "_comment": "The corridor walks itself, slowly, from one piece to the next and pauses at each, like a guided showing. Any touch, swipe, button or wheel hands control to the visitor; the tour picks up again after resumeAfterMs of no touch. moveMs: how long one piece-to-piece move takes. dwellMs: how long it stands at each piece. on: false turns it off.",
+            "on": true,
+            "moveMs": 4200,
+            "dwellMs": 2400,
+            "resumeAfterMs": 7000
+        }
     },
     "captions": {
         "align": "left",
