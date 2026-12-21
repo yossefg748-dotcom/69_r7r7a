@@ -1419,7 +1419,8 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 const statics = staticsRef.current;
                 statics.length = 0;
                 // Every work is written exactly once here, at the position it has always had.
-                // Every work stays at its wall transform; the loop below only updates the near work's light.
+                // Frame transforms are set once per viewport. The loop only updates live and light
+                // state; the live mat's single CSS turn is declared in jo-late.css.
                 framesRef.current.forEach((el, i) => {
                     const st = frameStatic(PIECES[i], i);
                     const tf = `translate(-50%, -50%) translate3d(${st.x.toFixed(1)}px, ${st.hang.toFixed(1)}px, ${-st.rel}px) rotateY(${st.rot}deg)`;
@@ -1432,7 +1433,8 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 framesRef.current.forEach((el, i) => { if (statics[i]) statics[i].fh = el.offsetHeight || statics[i].fh; });
                 void gw;
             }
-            // Jo: the piece he is nearest stays fixed on the wall; the only near response is its light.
+            // Jo: the nearest frame stays fixed on its wall; its mat gets one CSS state change.
+            // No transform is calculated or written per frame.
             { // a doorway is a moment of discovery: walking up to one, the passage breathes a warm
               // light through it and a door creaks once. It happens once per visit, costs one CSS
               // animation and one already-loaded sound, and nothing at the pieces ever does it.
@@ -1598,11 +1600,10 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 // shade and lifts over the last few strides as he closes in, then falls back as
                 // he leaves it. At arm's length it is full light.
                 const ap = Math.max(0, Math.min(1, (900 - rel) / 700));
-                // The one piece he is level with comes up a little more into the light the faster
-                // the walk is going. It is light, not movement: the work never leaves the wall.
+                // The frame remains fixed on its wall. Only the nearest mat turns through its CSS
+                // state; the light and shade values below stay quantised and unchanged in meaning.
                 const glow = liveNow ? Math.min(0.2, Math.max(0, walkRate - 0.9) * 0.11) : 0;
-                // Jo: the work he is level with does not step out of the wall either. It stays
-                // where it hangs; only the light on it changes.
+                // JS only updates the light values; the one mat transition is handled by CSS.
                 const qa = Math.round(Math.min(1, ap + glow) * 24) / 24;
                 if (el.dataset.apv !== String(qa)) {
                     el.dataset.apv = String(qa);
@@ -1712,9 +1713,17 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     // at the door the walls are beside him and out of frame: the whole room drawing
                     // goes as he arrives, so the last thing is his door on white and nothing else.
                     const wallOn = Math.max(0, Math.min(1, (MAXCAM - c) / 600));
-                    if (cp) cp.style.opacity = wallOn.toFixed(3);
-                    if (fw) fw.style.opacity = wallOn.toFixed(3);
-                    { const tg = cached(svg, 'tlg', () => svg.querySelector('.gl-tlines')); if (tg) (tg as unknown as HTMLElement).style.opacity = wallOn.toFixed(3); }
+                    // the room's own drawing only dims at the door, and only once: the same value
+                    // was being written to three elements on every frame of the walk
+                    const wOn = wallOn.toFixed(3);
+                    const svgOn = (svg as unknown as { __on?: string }).__on;
+                    if (svgOn !== wOn) {
+                        (svg as unknown as { __on?: string }).__on = wOn;
+                        if (cp) cp.style.opacity = wOn;
+                        if (fw) fw.style.opacity = wOn;
+                        const tg = cached(svg, 'tlg', () => svg.querySelector('.gl-tlines'));
+                        if (tg) (tg as unknown as HTMLElement).style.opacity = wOn;
+                    }
                     cached(svg, 'fill', () => svg.querySelector('path.gl-floorfill'))?.setAttribute('d', `M ${at(-1,true,nearRel)} L ${at(1,true,nearRel)} L ${at(1,true,relE)} L ${at(-1,true,relE)} Z`);
                     cached(svg, 'cfill', () => svg.querySelector('path.gl-ceilfill'))?.setAttribute('d', `M ${at(-1,false,nearRel)} L ${at(1,false,nearRel)} L ${at(1,false,relE)} L ${at(-1,false,relE)} Z`);
                     // ---- the run ---------------------------------------------------------
@@ -3119,9 +3128,6 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
     }, [onClose]);
     const photos = (PHOTO_OVERRIDES[piece.n] && PHOTO_OVERRIDES[piece.n].length) ? PHOTO_OVERRIDES[piece.n] : (PHOTOS[piece.n] || [piece.img]);
     const [idx, setIdx] = useState(0);
-    // the shape of the piece itself: tall stays tall, wide stays wide. The frame gives it room,
-    // it never stretches the work to fill it.
-    const [ratio, setRatio] = useState(0);
     const idxRef = useRef(0);
     const closeRef = useRef(onClose);
     closeRef.current = onClose;
@@ -3129,10 +3135,6 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
     const layer = useRef<HTMLDivElement>(null);
     const st = useRef({ s: 1, x: 0, y: 0 });
     const trackRef = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        const active = trackRef.current?.children[idx] as HTMLImageElement | undefined;
-        if (active?.naturalWidth && active.naturalHeight) setRatio(active.naturalWidth / active.naturalHeight);
-    }, [idx, piece.n]);
     const setTrack = useCallback((pos: number, smooth: boolean) => {
         const tr = trackRef.current;
         if (!tr) return;
@@ -3293,11 +3295,11 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                 <div className="gl-dialog">
                     <div className="gl-piece">
                         <div className="gl-piece-img">
-                            <div className="gl-stage" style={{ ['--psz' as string]: String(piece.psz ?? 1), ['--par' as string]: ratio ? String(ratio) : 'auto' } as React.CSSProperties}>
+                            <div className="gl-stage" style={{ ['--psz' as string]: String(piece.psz ?? 1) } as React.CSSProperties}>
                                 <div className="gl-backglow" aria-hidden="true" />
                                 <div ref={trackRef} className="gl-track">
                                     {photos.map((src, i) => (
-                                        <img key={i} src={src} alt={i === idx ? piece.alt : ''} draggable={false} decoding="async" loading="lazy" onLoad={(e) => { const im = e.currentTarget; if (i === idx && im.naturalWidth && im.naturalHeight) setRatio(im.naturalWidth / im.naturalHeight); }} style={{ transform: `translate3d(${(i - idx) * 104}%,0,0)`, opacity: i === idx ? 1 : 0, visibility: i === idx ? 'visible' : 'hidden' }} />
+                                        <img key={i} src={src} alt={i === idx ? piece.alt : ''} draggable={false} decoding="async" loading="lazy" style={{ position: i === idx ? 'relative' : 'absolute', transform: `translate3d(${(i - idx) * 104}%,0,0)`, opacity: i === idx ? 1 : 0, visibility: i === idx ? 'visible' : 'hidden' }} />
                                     ))}
                                 </div>
                             </div>

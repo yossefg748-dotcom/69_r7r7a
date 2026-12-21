@@ -1523,10 +1523,10 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-archdemo::before { content: '' !important; position: absolute !important; left: -8px !important; right: -8px !important;
     top: 100% !important; height: 0 !important; border-top: 3px solid var(--line, rgba(24,20,18,.5)) !important; }
 
-/* nothing on the wall turns or moves as he comes up to it: the work he stands at is only lit */
+/* the works are nailed to the wall; the near work's one reaction lives in jo-late.css */
 .gl-frame .gl-mat { transition: none; }
-.gl-frame.gl-left[data-near="1"] .gl-mat,
-.gl-frame.gl-right[data-near="1"] .gl-mat { transform: none; }
+.gl-frame.gl-left[data-live="1"] .gl-mat,
+.gl-frame.gl-right[data-live="1"] .gl-mat { transform: none; }
 
 /* light and shade together on the pair he has stopped at */
 
@@ -1873,11 +1873,7 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 .gl-beam, .gl-bloom, .gl-endwall .gl-doorvoid::after { display: none !important; }
 .gl-frame[data-near="1"]::before, .gl-frame::before { display: none !important; }
 
-/* the pieces are hung on the wall: they hold still while the camera moves, the way a hung
-   painting does. No tilt as he comes up to one, no per-piece motion of any kind. */
-.gl-frame[data-near="1"] .gl-mat,
-.gl-frame.gl-left[data-near="1"] .gl-mat,
-.gl-frame.gl-right[data-near="1"] .gl-mat,
+/* the pieces stay hung on the wall. Only the nearest mat turns, by one CSS transition. */
 .gl-frame .gl-mat { transform: none !important; transition: none !important; animation: none !important; }
 
 /* the prints are filled, not drawn: the corridor's line style (fill:none, thin stroke) is for
