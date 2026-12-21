@@ -135,6 +135,10 @@ html body .gl-pv .gl-piece-img .gl-backglow, html body .gl-pv .gl-piece-img .gl-
    applies, the frame also gives up the height the words need so nothing has to be scrolled for. */
 @media (min-width: 768px) {
   html body .gl-pv { box-sizing: border-box !important; overflow-y: auto !important; overflow-x: hidden !important; }
+  /* the phone block above makes the piece page pan-y so a finger can scroll it; the shared rule
+     (touch-action: none) still applied from 768px up, so on an iPad the panel had a scrollbar it
+     could not move. Same value the phone uses, at the same width where the scroll starts. */
+  html body .gl-pv, html body .gl-pv * { touch-action: pan-y !important; }
   html body .gl-pv .gl-piece-img .gl-stage { max-height: calc(100dvh - 400px) !important; }
 }
 @media (min-width: 900px) {
