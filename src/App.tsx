@@ -993,7 +993,7 @@ let walkRate = 0;
 // how loud one footfall sits under the room. The takes are all normalised to one peak, so this is
 // the only level the walk has, and it is the level the old recording played at: quiet, under the
 // space, never in front of it.
-const STEP_GAIN = 0.32;
+const STEP_GAIN = 0.26;
 // one footfall every 620 ms at his own pace, quicker as he moves: the cadence the walk always
 // had, now carried by single steps instead of by the rate of a loop
 const STEP_PERIOD_S = 0.62;
@@ -1038,7 +1038,7 @@ const fireStep = (ctx: AudioContext, at: number) => {
 const stepByDistance = (dC: number) => {
     // one stride of ground, in the corridor's own units: about a pace for a man walking the hall,
     // so the whole corridor is a few dozen steps rather than a handful
-    const stridePx = Math.max(90, ROOM.stride * corridorGeom().S * 0.42);
+    const stridePx = Math.max(140, ROOM.stride * corridorGeom().S * 0.62);
     if (!(stridePx > 1)) return;
     const rig = audioRig;
     if (!rig || audioMuted || rig.ctx.state !== 'running' || !CFG.sound.steps) { walkSteps.acc = 0; walkSteps.first = false; return; }
