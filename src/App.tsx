@@ -1038,7 +1038,7 @@ const fireStep = (ctx: AudioContext, at: number) => {
 const stepByDistance = (dC: number) => {
     // one stride of ground, in the corridor's own units: about a pace for a man walking the hall,
     // so the whole corridor is a few dozen steps rather than a handful
-    const stridePx = Math.max(140, ROOM.stride * corridorGeom().S * 0.62);
+    const stridePx = Math.max(200, ROOM.stride * corridorGeom().S * 0.92);
     if (!(stridePx > 1)) return;
     const rig = audioRig;
     if (!rig || audioMuted || rig.ctx.state !== 'running' || !CFG.sound.steps) { walkSteps.acc = 0; walkSteps.first = false; return; }
