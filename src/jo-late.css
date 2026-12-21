@@ -355,3 +355,10 @@ html body .rm .rm-back {
     transform: none !important; white-space: nowrap !important;
     margin: 0 !important;
 }
+
+/* Smoothness on phones: a drop-shadow filter is re-drawn every frame while the walk moves the
+   works, and it was on all 37 of them at once. The contact shadow now stays on the work he is at
+   (and the one he is reaching); the rest, small and far, carry none. The hidden halos also stop
+   asking for their own compositor layers. */
+html body .gl-scene .gl-frame:not([data-live="1"]):not([data-near="1"]) .gl-mat img.gl-front { filter: none !important; }
+html body .gl-frame .gl-halo { will-change: auto !important; animation: none !important; }

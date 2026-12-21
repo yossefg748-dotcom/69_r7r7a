@@ -962,6 +962,28 @@ const playBird = (ctx: AudioContext, out: AudioNode, wet: AudioNode, at: number,
 // keeps the original, which is the only place a piece is shown big.
 export const variantUrl = (key: string | undefined, q: number) =>
     key ? `img/${key}-${q}.webp` : '';
+// A file change on a work no longer swaps the src straight away: the new file is fetched and
+// decoded off the main thread first, and only then put on the wall. Before, every change made the
+// browser decode a photo in the middle of a walk frame - the stutter, and the moment of a blurred
+// or empty work while the sharper file arrived.
+const swapIn = (im: HTMLImageElement, url: string) => {
+    if (!url || im.dataset.pending === url || im.getAttribute('src') === url) return;
+    im.dataset.pending = url;
+    const pre = new Image();
+    pre.decoding = 'async';
+    pre.src = url;
+    const put = () => { if (im.dataset.pending === url) { im.src = url; delete im.dataset.pending; } };
+    if (typeof pre.decode === 'function') pre.decode().then(put, put); else { pre.onload = put; pre.onerror = put; }
+};
+// warm the browser cache with the files a walk is about to ask for, a few at a time, when idle
+const warmed = new Set<string>();
+const warm = (urls: (string | undefined)[]) => {
+    const todo = urls.filter((u): u is string => !!u && !warmed.has(u));
+    if (!todo.length) return;
+    const run = () => todo.forEach((u) => { warmed.add(u); const im = new Image(); im.decoding = 'async'; im.src = u; });
+    const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+    if (ric) ric(run, { timeout: 1500 }); else window.setTimeout(run, 200);
+};
 // The photos whose own file is wide enough to give the work he stands at a 640-pixel variant.
 // The rest top out at 384, which is already four fifths of their source. Only the nearest work
 // ever asks for one, so the walk costs the same as before for everything else.
@@ -1751,7 +1773,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                       // arithmetic below measures where it hangs, not where it is drawn, and would
                       // pull it back down to the 256 the moment it is presented.
                       const pinned = i === liveI && cur >= 384;
-                      if (!pinned && want !== cur) { im.dataset.q = String(want); im.src = variantUrl(im.dataset.key, want) || im.dataset.full || ''; }
+                      if (!pinned && want !== cur) { im.dataset.q = String(want); swapIn(im, variantUrl(im.dataset.key, want) || im.dataset.full || ''); }
                   } }
                 // the corridor's own shade: the piece he stands at stays at normal light, the
                 // ones further in carry a light shadow, and the whole grade eases back toward
@@ -1798,7 +1820,10 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         { const imL = el.querySelector<HTMLImageElement>('img.gl-front');
                           if (imL && imL.dataset.key && imL.dataset.fallback !== '1') {
                               const best = imL.dataset.big === '1' ? 640 : 384;
-                              if (+(imL.dataset.q || 64) < best) { imL.dataset.q = String(best); imL.src = variantUrl(imL.dataset.key, best) || imL.dataset.full || ''; }
+                              if (+(imL.dataset.q || 64) < best) { imL.dataset.q = String(best); swapIn(imL, variantUrl(imL.dataset.key, best) || imL.dataset.full || ''); }
+                              // and the next works along the walk get their files ready before he reaches them
+                              if (!warmed.size) warm(PIECES.map((x) => variantUrl(x.key, 256)));
+                              warm([1, 2, 3].flatMap((d) => { const nx = PIECES[i + d]; return nx ? [variantUrl(nx.key, 384), nx.key && BIG640.has(nx.key) ? variantUrl(nx.key, 640) : undefined] : []; }));
                           } }
                         // the work is about to cross the corridor, and the caption is pinned to it:
                         // keep the loop awake through the move and read the box once it has settled,
