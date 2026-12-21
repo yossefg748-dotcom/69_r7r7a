@@ -1152,7 +1152,8 @@ let walkRate = 0;
 // how loud one footfall sits under the room. The takes are all normalised to one peak, so this is
 // the only level the walk has, and it is the level the old recording played at: quiet, under the
 // space, never in front of it.
-const STEP_GAIN = 0.34;          // was 0.26: more present, still a footstep and not a knock
+const STEP_GAIN = 0.27;          // Jo, 21 Dec: the heel sat too far forward, so it comes down
+                                 // about 2 dB from 0.34 and the weight comes off with the low end
 // one footfall every 620 ms at his own pace, quicker as he moves: the cadence the walk always
 // had, now carried by single steps instead of by the rate of a loop
 const STEP_PERIOD_S = 0.62;
@@ -1182,21 +1183,28 @@ const fireStep = (ctx: AudioContext, at: number) => {
     const src = ctx.createBufferSource();
     src.buffer = ready[pick];
     src.playbackRate.value = 0.97 + Math.random() * 0.06;
-    // the heel's own attack lives between about 2 and 5 kHz, so that is where presence comes from;
-    // hiss lives above 8 kHz and is left alone, and the body is a gentle lift under 140 Hz. Both
-    // shelves are fixed - nothing is measured, analysed or adapted per step.
+    // Jo's ear on the first build: the heel was too thick and too heavy. The takes themselves are
+    // re-cut with everything under about 320 Hz gone, so this filter is only insurance against any
+    // low end left in them, the presence lift is smaller than it was, and the level comes down a
+    // touch. The envelope is what makes it a click on stone: full in a millisecond and a half,
+    // gone in a tenth of a second, with no tail hanging under the room. Fixed, never per frame and
+    // never measured - the same three nodes on every step.
     const presence = ctx.createBiquadFilter();
     presence.type = 'highshelf';
-    presence.frequency.value = 2400;
-    presence.gain.value = 3.5;
+    presence.frequency.value = 2600;
+    presence.gain.value = 2;
     const body = ctx.createBiquadFilter();
-    body.type = 'lowshelf';
-    body.frequency.value = 140;
-    body.gain.value = 2.5;
+    body.type = 'highpass';
+    body.frequency.value = 220;
+    body.Q.value = 0.7;
     const g = ctx.createGain();
-    g.gain.value = STEP_GAIN * (0.94 + Math.random() * 0.12);
+    const level = STEP_GAIN * (0.94 + Math.random() * 0.12);
+    const t0 = Math.max(ctx.currentTime + 0.002, at);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(level, t0 + 0.0015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.13);
     src.connect(presence); presence.connect(body); body.connect(g); g.connect(ctx.destination);
-    try { src.start(Math.max(ctx.currentTime + 0.002, at)); } catch { return; }
+    try { src.start(t0); } catch { return; }
     src.onended = () => { try { presence.disconnect(); body.disconnect(); g.disconnect(); } catch { /* already gone */ } };
     stepFired++;
     (window as unknown as { __steps?: number }).__steps = stepFired;
