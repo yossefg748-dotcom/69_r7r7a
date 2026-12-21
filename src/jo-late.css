@@ -160,11 +160,20 @@ html body .gl-scene .gl-frame[data-live="1"] .gl-mat img.gl-front {
     filter: drop-shadow(0 2px 2px rgba(26,22,18,.32)) drop-shadow(0 5px 7px rgba(26,22,18,.13)) !important;
 }
 
-/* The All page is a static page of 37 works: it should scroll like one. A card that is off screen
-   is not laid out or painted until it comes into view. Nothing here runs on scroll. */
-html body .gl-all-grid { contain: layout paint style !important; }
-html body .gl-all-card { content-visibility: auto !important;
-    contain-intrinsic-size: auto 265px !important; }
+/* The All page is a static page of 37 works: it should scroll like one. Nothing here runs on
+   scroll. */
+html body .gl-all-grid { contain: layout style !important; }
+/* Jo: cards went missing while he flicked the grid, twice, on an iPhone inside Instagram.
+   content-visibility:auto was the one rule that let the browser skip laying out and painting a
+   card until it came into view. That is a known WebKit fault, not a guess: WebKit bug 321501,
+   revealed content keeps stale zero-height layout until something forces a layout flush, which
+   leaves whole blocks blank while you scroll an inner container, does not recover while the page
+   sits idle, and does not reproduce from scripted scrolling because measuring forces the layout.
+   It was fixed in WebKit in November 2026, so any iPhone that has not taken that build still has
+   it. The cards are 37 cheap thumbnails; they are laid out and painted like any other page now,
+   and the fixed card height that keeps the grid still is untouched. */
+html body .gl-all-card { content-visibility: visible !important;
+    contain-intrinsic-size: none !important; }
 /* Every card is the same height: the photo box plus two lines of name. A one-line name used to
    make a card 248 and a two-line name 265, so a row grew and shrank as it entered and left the
    screen - 536 px of scroll height was created and destroyed over one pass of the page, and the
