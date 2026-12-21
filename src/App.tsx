@@ -552,7 +552,7 @@ function exportLayout(): Layout {
 // the corridor is rebuilt when the settings sheet changes its spacing: same geometry, one multiplier
 let DEPTHS: number[] = [];
 let EXTRA = 0;
-const GATE_PULLBACK = 150;   // stand closer to the door: it fills the frame instead of reading as a slot
+const GATE_PULLBACK = 420;   // far enough back that the whole gate is in frame with a clean band above it for his line
 let ENDWALL = 0;
 let ARCHZ = 0;        // the category door's place on the wall - set by buildCorridor
 let ARCHZ_STOP = 0;   // where he stands in front of a doorway - set by buildCorridor
@@ -582,6 +582,7 @@ const gateFit = () => gateFrame().drawn / Math.max(1, ROOM.doorH * corridorGeom(
 let MAXCAM = 0;
 let DOORTRIG = 0;
 let DOORZ = 0;
+let AT_GATE = false;   // he is standing at the end gate: the shop chrome steps aside
 let DOORFLY = 0;
 let STOPS: number[] = [];
 const ENTRY = CFG.corridor.entry;
@@ -1735,6 +1736,17 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 // ones further in carry a light shadow, and the whole grade eases back toward
                 // normal as he walks deeper, so it never piles up down the hall. Quantised to
                 // 1/24 steps and written only when the step changes.
+                // Jo: at the end of the corridor he is standing in front of his own door, and a row
+                // of shop chrome across the top of it is the wrong thing to see. The header steps
+                // aside as he arrives; Back stays, because that is how he leaves. Flipped once on
+                // the threshold, never written per frame.
+                if (i === 0) {
+                    const atGate = c > MAXCAM - 700;
+                    if (atGate !== AT_GATE) {
+                        AT_GATE = atGate;
+                        document.documentElement.classList.toggle('gl-at-gate', atGate);
+                    }
+                }
                 const dimEase = Math.max(0, 1 - c / (MAXCAM * 0.45));
                 const dim = Math.min(DIM_MAX, Math.max(0, (rel - DIM_NEAR) / DIM_SPAN)) * dimEase;
                 // The visitor walks and the art stays still. Every work keeps its own size
@@ -2838,7 +2850,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         </button>
                     ))}
                     </div>
-                    <div className="gl-endwall" style={{ transform: `translate(-50%, -50%) translate3d(0px, 0px, ${-(DOORZ - 60 - cam)}px)`, ['--gl-doorw' as any]: `${(ROOM.doorW * corridorGeom().S * gateFit()).toFixed(1)}px`, ['--gl-doorh' as any]: `${(ROOM.doorH * corridorGeom().S * gateFit()).toFixed(1)}px` }}>
+                    <div className="gl-endwall" style={{ transform: `translate(-50%, -50%) translate3d(0px, 0px, ${-(DOORZ - 60 - cam)}px)`, ['--gl-doorw' as any]: `${(ROOM.doorW * corridorGeom().S * gateFit()).toFixed(1)}px`, ['--gl-doorh' as any]: `${(ROOM.doorH * corridorGeom().S * gateFit()).toFixed(1)}px` }}><div className="gl-doorrecess" aria-hidden="true" />
                         <div className={`gl-doorvoid${doorOpen ? ' open' : ''}`}><Sky active={doorOpen && !archive && room === null && !open} />
                             {/* What is through the gate: the same room carrying on, in the corridor's own
                                 line work, with one work hanging at the far end of that short view. It is a
