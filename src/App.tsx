@@ -823,13 +823,13 @@ const ORDER_PHONE = String(CFG.order.whatsappNumber).replace(/[^0-9]/g, '');
 const TRANSFER_METHODS = [
     {
         id: 'instapay', label: 'InstaPay', ar: 'إنستاباي', number: '01144263092',
-        lead: 'Send the total to this InstaPay number from your banking app, then send the screenshot on WhatsApp.',
-        leadAr: 'حوّل المبلغ على رقم إنستاباي ده من تطبيق البنك، وبعدها ابعت صورة التحويل على واتساب.',
+        lead: 'Send the total, then the screenshot on WhatsApp.',
+        leadAr: 'حوّل المبلغ، وبعدها ابعت صورة التحويل على واتساب.',
     },
     {
         id: 'wallet', label: 'Mobile wallet', ar: 'محفظة موبايل', number: '01032030775',
-        lead: 'Send the total to this mobile wallet number from your wallet app, then send the screenshot on WhatsApp.',
-        leadAr: 'حوّل المبلغ على رقم المحفظة ده من تطبيق المحفظة، وبعدها ابعت صورة التحويل على واتساب.',
+        lead: 'Send the total, then the screenshot on WhatsApp.',
+        leadAr: 'حوّل المبلغ، وبعدها ابعت صورة التحويل على واتساب.',
     },
 ] as const;
 type TransferId = (typeof TRANSFER_METHODS)[number]['id'];
@@ -3160,10 +3160,10 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                 <div className="gl-cart-total"><span>Total</span><b>EGP {cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0).toLocaleString('en-US')}</b></div>
                                 <a className="gl-cart-order" href={cartHref} target="_blank" rel="noopener noreferrer">Order on WhatsApp ↗</a>
                                 <div className="gl-cart-pay">
-                                    <span className="gl-cart-paylabel">or pay by transfer · أو ادفع بتحويل</span>
+                                    <span className="gl-cart-paylabel">or pay by transfer · <span lang="ar" dir="rtl">أو ادفع بتحويل</span></span>
                                     <div className="gl-cart-payrow">
                                         {TRANSFER_METHODS.map((m) => (
-                                            <button key={m.id} type="button" className={`gl-cart-paybtn${payOpen && payMethod === m.id ? ' on' : ''}`} aria-expanded={payOpen && payMethod === m.id} aria-controls={`gl-pay-${m.id}`} onClick={() => { if (payOpen && payMethod === m.id) { setPayOpen(false); } else { setPayMethod(m.id); setPayOpen(true); } setPayCopied(''); }}>{m.label} <i lang="ar" dir="rtl">{m.ar}</i></button>
+                                            <button key={m.id} type="button" className={`gl-cart-paybtn${payOpen && payMethod === m.id ? ' on' : ''}`} aria-expanded={payOpen && payMethod === m.id} aria-controls={`gl-pay-${m.id}`} onClick={() => { if (payOpen && payMethod === m.id) { setPayOpen(false); } else { setPayMethod(m.id); setPayOpen(true); } setPayCopied(''); }}>{m.label} · <i lang="ar" dir="rtl">{m.ar}</i></button>
                                         ))}
                                     </div>
                                     {payOpen && (
@@ -3175,11 +3175,10 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                             </div>
                                             {payCopied === 'manual' && <p className="gl-transfer-manual">Long-press the number to copy it.{' '}<span lang="ar" dir="rtl">اضغط مطوّلاً على الرقم عشان تنسخه.</span></p>}
                                             <a className="gl-transfer-wa" href={cartHref} target="_blank" rel="noopener noreferrer">Send the screenshot on WhatsApp ↗</a>
-                                            <p className="gl-transfer-note">A transfer you make yourself in your own app, not an automatic checkout.{' '}<span lang="ar" dir="rtl">تحويل بتعمله بنفسك من تطبيقك، مش دفع أوتوماتيك.</span></p>
                                         </div>
                                     )}
                                 </div>
-                                <p className="gl-cart-note">Prices in EGP. The order opens a WhatsApp message to the studio and every order is confirmed by hand. Nothing is charged on this site.</p>
+                                <p className="gl-cart-note">Nothing is charged on this site. Every order is confirmed by hand.{' '}<span lang="ar" dir="rtl">مفيش دفع على الموقع، وكل أوردر بيتأكد منه بالإيد.</span></p>
                             </div>
                         </>
                     )}
