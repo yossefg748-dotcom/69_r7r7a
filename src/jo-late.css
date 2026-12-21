@@ -336,3 +336,12 @@ html body .gl-pv .gl-piece-img .gl-stage {
     background-repeat: no-repeat !important;
     background-position: center center !important;
 }
+/* ---- Jo: Back at the top left of the room ----
+   Inside a room the way out was a pill along the bottom centre, where his thumb has to travel
+   the whole screen to find it. Back sits at the top left, where he looks for it, and stays a
+   44 px target. The swipe out and the walk out through the door are untouched. */
+html body .rm .rm-back {
+    left: 14px !important; top: 12px !important; bottom: auto !important;
+    transform: none !important; white-space: nowrap !important;
+    margin: 0 !important;
+}
