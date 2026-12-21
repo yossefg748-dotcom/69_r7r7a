@@ -222,3 +222,11 @@ html body .gl-all-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !impor
 html body .gl-all-card { min-width: 0 !important; }
 html body .gl-all-name { min-width: 0 !important; overflow-wrap: anywhere !important; }
 html body .gl-all-img { min-width: 0 !important; }
+
+/* The price line wraps, and it used to leave one word alone on the second line - "handmade"
+   under "EGP 1,500 · Layered long-sleeve, printed guard graphic ·". A label that ends on a
+   stranded word reads as typesetting nobody looked at. pretty moves the separator down with
+   it, so the second line reads "handmade" as a continuation rather than a leftover. balance
+   does nothing here: the caption is one text run after a <br>, and the forced break wins.
+   A caption that fits on one line is untouched, and older browsers wrap as before. */
+html body .gl-scene .gl-cap { text-wrap: pretty !important; }
