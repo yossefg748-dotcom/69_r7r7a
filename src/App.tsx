@@ -1330,7 +1330,12 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             const f = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
             return f ? f(cb, o) : window.setTimeout(cb, 300);
         };
-        const go = () => idleIds.push(ric(() => { if (!dead) setAllCount((c) => Math.min(ALL_CARDS, c + ALL_BATCH)); }, { timeout: 4000 }));
+        const go = () => idleIds.push(ric(() => {
+            if (dead) return;
+            // A queued idle callback can fire in the gap between two frames of a walk. The walk owns the thread: keep the batch queued until the camera settles.
+            if (loopOnRef.current || performance.now() - lastWalkAtRef.current < 2000) { timers.push(window.setTimeout(go, 400)); return; }
+            setAllCount((c) => Math.min(ALL_CARDS, c + ALL_BATCH));
+        }, { timeout: 4000 }));
         if (allCount > 0) {
             // every later batch waits for the next idle window: the walk always has the thread first
             go();
@@ -1426,6 +1431,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     // animation loop, started lazily by the first interaction (and by the
     // unlock effect below) — scheduling first inside tick makes it unkillable
     const loopOnRef = useRef(false);
+    const lastWalkAtRef = useRef(performance.now());
     const framesRef = useRef<HTMLElement[] | null>(null);
     // where each work hangs, worked out once per viewport instead of once per work per frame
     const staticsRef = useRef<{ side: number; rot: number; fw: number; fh: number; x: number; hang: number; rel: number; tf: string }[]>([]);
@@ -2204,7 +2210,9 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     momRef.current *= Math.exp(-dt / 1100);
                     if (Math.abs(momRef.current) < 0.02 || targetRef.current <= 0 || targetRef.current >= MAXCAM) momRef.current = 0;
                 }
+                const beforeEaseCam = camRef.current;
                 ease(1 - Math.exp(-dt / (dragRef.current ? 190 : 380)));
+                if (Math.abs(camRef.current - beforeEaseCam) > 0.05) lastWalkAtRef.current = now;
                 const goal = flyingRef.current != null ? DEPTHS[flyingRef.current] + 90 : (hoverRef.current ?? targetRef.current);
                 if (!dragRef.current && momRef.current === 0 && Math.abs(goal - camRef.current) < .12 && Math.abs(goal - goalSRef.current) < .12) {
                     loopOnRef.current = false; lastTRef.current = 0; return;
