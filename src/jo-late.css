@@ -1,0 +1,29 @@
+/* ---- Jo: the piece fills the phone, the details are a scroll below it ----
+   The product page squeezed the photo and every word into one screen, so the photo gave ground
+   until it all fitted and the artwork ended up small - and the dialog's own settle animation kept
+   a 3.5% scale on the box, which pushed everything past the right edge. On a phone the animation is
+   off, the artwork owns the whole screen under the logo, and the name, the Arabic name, the price
+   and ORDER NOW come after it, one scroll down. */
+@media (max-width: 767px) and (min-height: 561px) {
+html .gl-app:has(.gl-pv) { margin: 0 !important; }
+html .gl-pv { overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch;
+        height: 100dvh !important; max-height: 100dvh !important; padding: 0 !important;
+        left: 0 !important; right: 0 !important; width: 100% !important; }
+html .gl-pv, html .gl-pv * { touch-action: pan-y !important; }
+html .gl-pv .gl-dialog { animation: none !important; transform: none !important; border: 0 !important;
+        box-shadow: none !important; width: 100% !important; max-width: 100% !important; }
+html .gl-pv .gl-pv-layer { transform: none !important; height: auto !important; min-height: 100% !important;
+        width: 100% !important; max-width: 100% !important; }
+html .gl-pv .gl-piece { display: block !important; height: auto !important; min-height: 100% !important; }
+html .gl-pv .gl-piece-img { display: block !important; height: 100dvh !important; padding: 0 !important;
+        width: 100% !important; max-width: 100% !important; }
+html .gl-pv .gl-stage { width: 100% !important; max-width: 100% !important;
+        height: calc(100dvh - 96px) !important; aspect-ratio: auto !important;
+        margin: 52px 0 0 !important; left: 0 !important; }
+html .gl-pv .gl-stage img { object-fit: contain !important; object-position: center center !important;
+        width: 100% !important; height: 100% !important; }
+html .gl-pv .gl-count { margin: 6px 0 0 !important; }
+html .gl-pv .gl-piece-text { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important;
+        padding: 18px 20px calc(48px + env(safe-area-inset-bottom, 0px)) !important; }
+html .gl-pv .gl-piece-text h3 { margin-top: 0 !important; }
+}
