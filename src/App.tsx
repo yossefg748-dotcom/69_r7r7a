@@ -855,22 +855,33 @@ let soundUI: ((on: boolean) => void) | null = null;
 // ---- door foley: creak (stick-slip saw through a band-pass) + a soft whoosh for the pass-through ----
 let creakBuf: AudioBuffer | null = null;
 let creakLoading = false;
+// Jo: a door that opens in silence is the whole complaint. The recording is decoded on the
+// first gesture, not on the first door, and a creak asked for while it is still decoding is
+// played the moment it lands instead of being dropped.
+let creakPending: Array<() => void> = [];
+const flushCreak = () => { const q = creakPending; creakPending = []; q.forEach((f) => { try { f(); } catch { /* sound is a bonus */ } }); };
 const loadCreak = (ctx: AudioContext) => {
     if (creakBuf || creakLoading) return;
     creakLoading = true;
     try {
         const bin = atob(DOOR_CREAK.split(',')[1]); const ab = new Uint8Array(bin.length);
         for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
-        ctx.decodeAudioData(ab.buffer, (b) => { creakBuf = b; creakLoading = false; }, () => { creakLoading = false; });
+        ctx.decodeAudioData(ab.buffer, (b) => { creakBuf = b; creakLoading = false; flushCreak(); }, () => { creakLoading = false; });
     } catch { creakLoading = false; }
 };
 // real old-door creak (CC0, BigSoundBank "Creaking Door #2"), played once as the door swings open
 const playCreak = (dur?: number, _vol?: number) => {
     const rig = audioRig;
-    if (!rig || audioMuted || rig.ctx.state !== 'running') return;
+    if (!rig || audioMuted) return;
+    // iOS parks the context on an interruption; a resume asked for inside the tap is allowed
+    if (rig.ctx.state !== 'running') { void rig.ctx.resume().catch(() => { /* a silent door is not a broken door */ }); }
     try {
         loadCreak(rig.ctx);
-        if (!creakBuf) return;
+        if (!creakBuf) {
+            // still decoding: play it as soon as it lands, once
+            if (creakPending.length < 2) creakPending.push(() => playCreak(dur, _vol));
+            return;
+        }
         const src = rig.ctx.createBufferSource(); src.buffer = creakBuf;
         const g = rig.ctx.createGain(); g.gain.value = 0.55;
         src.connect(g); g.connect(rig.ctx.destination); const t0 = rig.ctx.currentTime; src.start(t0); if (dur) { g.gain.setValueAtTime(0.55, t0 + Math.max(0, dur - 0.35)); g.gain.linearRampToValueAtTime(0, t0 + dur); src.stop(t0 + dur + 0.02); }
@@ -1239,7 +1250,7 @@ const ensureAudio = (): AudioRig | null => {
             audioRig = buildAudio(); audioStartedAt = Date.now();
             // decode the heels on the tap, not on the first step: the stride starts the moment the
             // corridor opens, and a step whose recording is still decoding is a step he never hears
-            if (audioRig) { loadSteps(audioRig.ctx); audioRig.ctx.onstatechange = () => { soundUI?.(!!audioRig && audioRig.ctx.state === 'running' && !audioMuted); }; }
+            if (audioRig) { loadSteps(audioRig.ctx); loadCreak(audioRig.ctx); audioRig.ctx.onstatechange = () => { soundUI?.(!!audioRig && audioRig.ctx.state === 'running' && !audioMuted); }; }
         }
         const fadeIn = () => {
             soundUI?.(true);
@@ -2318,8 +2329,13 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
     const startAudio = () => { ensureAudio(); };
     const toggleSound = (e: React.MouseEvent) => {
         e.stopPropagation();
+        // Jo: the first tap on "tap for sound" used to unlock the audio and then mute it in the
+        // same gesture, so the control said sound off and he heard nothing. The tap that starts
+        // the sound only starts it; a second tap is what turns it off.
+        const wasRunning = !!audioRig && audioRig.ctx.state === 'running';
         const rig = ensureAudio();
         if (!rig) return;
+        if (!wasRunning) { audioMuted = false; setMuted(false); return; }
         if (Date.now() - audioStartedAt < 600) return;
         // the whole audio behaviour: one short sound turning it on, one turning it off, and
         // nothing in between. There is no bed and no music under the walk.
@@ -3255,7 +3271,18 @@ function Room({ k, from, onBack, onPiece }: { k: number; from: number; onBack: (
     const rmRaf = useRef(0);
     const exiting = useRef(false);
     const backAcc = useRef(0);   // how far the finger has swiped left-to-right in this gesture (= leave the room)
-    const leaveRoom = () => { if (exiting.current) return; exiting.current = true; cancelAnimationFrame(rmRaf.current); rv.current = { t: 0, yaw: 0, walk: 0 }; window.setTimeout(onBack, 60); };
+    // Jo: every way out of a room makes the same sound, exactly once. Back, the room door and the
+    // swipe all come through here, and `exiting` is the latch that keeps it to one creak per exit.
+    const exitRoom = (delay: number) => {
+        if (exiting.current) return;
+        exiting.current = true;
+        cancelAnimationFrame(rmRaf.current);
+        rv.current = { t: 0, yaw: 0, walk: 0 };
+        try { ensureAudio(); } catch { /* sound is a bonus */ }
+        playCreak(1.1, 0.3);
+        window.setTimeout(onBack, delay);
+    };
+    const leaveRoom = () => exitRoom(60);
     // Jo: the way out of a room is a swipe, from anywhere on the screen - not only the small Back
     // at the top or walking out through the door. This listens on the document, so a finger that
     // starts on a work, on the wall or on the floor all count, and it fires as soon as the swipe is
@@ -3342,7 +3369,7 @@ function Room({ k, from, onBack, onPiece }: { k: number; from: number; onBack: (
         const nz = p.z - Math.cos(r) * d;
         p.z = Math.max(-200, Math.min(300, nz));
         // walking back into the door (front wall) leaves through it, back to the corridor
-        if (nz > 300 && Math.abs(p.x) < 130 && !exiting.current) { exiting.current = true; cancelAnimationFrame(rmRaf.current); rv.current = { t: 0, yaw: 0, walk: 0 }; window.setTimeout(onBack, 120); }
+        if (nz > 300 && Math.abs(p.x) < 130 && !exiting.current) exitRoom(120);
     };
     const items: RoomItem[] = (ROOM_IDS[k] || []).map((id) => {
         if (id === 'RED') return { n: 'RED', img: redCap, name: 'Red Eyes Cap', price: '' } as RoomItem;   // no price: Jo never gave one for this cap, and a made-up figure on a live page is worse than none
@@ -3368,7 +3395,7 @@ function Room({ k, from, onBack, onPiece }: { k: number; from: number; onBack: (
                     {[0, 1, 2, 3].map((w) => (
                         <div key={w} className={`rm-wall rm-w${w}`}>
                             {w === 2 && (
-                                <button type="button" className="rm-door" onClick={() => { if (drag.current?.moved || performance.now() - movedAt.current < 600 || rv.current.t && performance.now() - rv.current.t < 600) return; onBack(); }} aria-label="Back to the corridor"><span>‹ corridor<i>رجوع للممر</i></span></button>
+                                <button type="button" className="rm-door" onClick={() => { if (drag.current?.moved || performance.now() - movedAt.current < 600 || rv.current.t && performance.now() - rv.current.t < 600) return; exitRoom(0); }} aria-label="Back to the corridor"><span>‹ corridor<i>رجوع للممر</i></span></button>
                             )}
                             {walls[w].map((it, i) => {
                                 const cnt = walls[w].length;
@@ -3394,7 +3421,7 @@ function Room({ k, from, onBack, onPiece }: { k: number; from: number; onBack: (
                 </div>
             </div>
             <div className="rm-title"><span>{name.en}</span><i>{name.ar}</i></div>
-            <button type="button" className="rm-back" onClick={onBack}>‹ Back to corridor · رجوع للممر</button>
+            <button type="button" className="rm-back" onClick={() => exitRoom(0)}>‹ Back to corridor · رجوع للممر</button>
             <button type="button" className="rm-turn rm-l" onClick={() => { yaw.current -= 90; apply(true); }} aria-label="Turn left">‹</button>
             <button type="button" className="rm-turn rm-r" onClick={() => { yaw.current += 90; apply(true); }} aria-label="Turn right">›</button>
             <div className="rm-walk"><button type="button" onClick={() => { step(170); apply(true); }} aria-label="Walk forward">▲</button><button type="button" onClick={() => { step(-170); apply(true); }} aria-label="Walk back">▼</button></div>
