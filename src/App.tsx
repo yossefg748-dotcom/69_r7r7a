@@ -1512,6 +1512,20 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
             framesRef.current.forEach((el, i) => {
                 const rel = DEPTHS[i] - c;
                 const st0 = statics[i] || (statics[i] = frameStatic(PIECES[i], i));
+                // Jo: a work squeezed to a hairline, or behind the camera, is not a picture on a wall.
+                // Hide it instantly below 15 projected px or behind the camera plane. The nearest
+                // work is always drawn, regardless of its size. display:none avoids the scene's
+                // opacity transition, so no wall work fades as he walks.
+                { const persp0 = G0.persp;
+                  const wpx = st0.fw * Math.abs(Math.cos((st0.rot * Math.PI) / 180)) * (persp0 / (persp0 + Math.max(rel, 1)));
+                  const hide = i !== liveI && (rel < 24 || wpx < 15);
+                  const flag = hide ? '1' : '0';
+                  if (el.dataset.hide !== flag) {
+                      el.dataset.hide = flag;
+                      el.style.visibility = hide ? 'hidden' : 'visible';
+                      el.style.pointerEvents = hide ? 'none' : 'auto';
+                      el.style.display = hide ? 'none' : '';
+                  } }
                 // The photo this piece draws: one image pixel per device pixel, at every
                 // distance, so each work reads as a photograph. It used to change file only
                 // when the piece became the nearest one, which left the other thirty-five on
@@ -1546,22 +1560,6 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                       }
                       if (want !== cur) { im.dataset.q = String(want); im.src = variantUrl(im.dataset.key, want) || im.dataset.full || ''; }
                   } }
-                // which cut-down photo this piece should be drawing: 64 for the far end, 128 in
-                // the middle, 256 for the ones close enough to fill a good part of the screen.
-                // The thresholds have a dead band, so a piece resting near one cannot flip back
-                // and forth between two files.
-                const gone = rel < 24;
-                if ((el.dataset.gone === '1') !== gone) {
-                    el.dataset.gone = gone ? '1' : '0';
-                    el.style.visibility = gone ? 'hidden' : 'visible';
-                    el.style.pointerEvents = gone ? 'none' : 'auto';
-                    // a piece behind the camera is frozen at rel 50, which lays it out at
-                    // hundreds of px wide and builds a surface of several megapixels for
-                    // something nobody can see. Taking it out of layout entirely means no
-                    // surface is ever built for it - it is behind him, so nothing changes
-                    // on screen, and it comes back the moment he walks back past it.
-                    el.style.display = gone ? 'none' : '';
-                }
                 // the corridor's own shade: the piece he stands at stays at normal light, the
                 // ones further in carry a light shadow, and the whole grade eases back toward
                 // normal as he walks deeper, so it never piles up down the hall. Quantised to
