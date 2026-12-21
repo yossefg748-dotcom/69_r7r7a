@@ -207,3 +207,7 @@ html body .gl-ed-delrow input { margin-inline-start: auto !important; width: 84p
     padding: 8px 10px !important; font: inherit !important; font-size: 14px !important;
     text-align: end !important; background: #fff !important; color: #16130f !important; }
 html body .gl-ed-delrow b { font-size: 11px !important; font-weight: 600 !important; color: #8b857a !important; }
+
+/* Jo: a place with no price yet shows an empty box with the words in it, so he can see at a glance
+   which places are still to be priced. */
+html body .gl-ed-delrow input::placeholder { color: #b6b0a6 !important; font-size: 12px !important; }

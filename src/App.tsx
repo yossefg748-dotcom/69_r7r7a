@@ -383,10 +383,13 @@ const GOVS: { en: string; ar: string }[] = [
     { en: 'Aswan', ar: 'أسوان' }, { en: 'New Valley', ar: 'الوادي الجديد' }, { en: 'Matrouh', ar: 'مطروح' },
     { en: 'Outside Egypt', ar: 'خارج مصر' },
 ];
-const DELIVERY: Record<string, number> = {};
-GOVS.forEach((g) => { DELIVERY[g.en] = 100; });
+// Jo: a place is only orderable once it has a price. Cairo is the one he ships from and he set it
+// at 100 by name, so it is the only one priced to begin with; every other place has no price until
+// he types one in the Delivery tile, and until then the order sheet does not offer it at all.
+const DELIVERY: Record<string, number> = { Cairo: 100 };
 const GOV_DEFAULT = 'Cairo';
-const feeFor = (g: string) => { const v = DELIVERY[g]; return typeof v === 'number' && v >= 0 ? v : 100; };
+const priced = (g: string) => { const v = DELIVERY[g]; return typeof v === 'number' && v >= 0; };
+const feeFor = (g: string) => (priced(g) ? DELIVERY[g] : 0);
 // the price on a piece is written the way it is shown ("EGP 690"); the total needs the number
 const feeOfPrice = (price: string) => { const m = /([0-9][0-9,\s]*)/.exec(price || ''); return m ? +m[1].replace(/[^0-9]/g, '') : 0; };
 
@@ -3691,12 +3694,19 @@ function Editor({ onPreview }: { onPreview: () => void }) {
             </div>
             </>)}
             {sec === 'delivery' && (<>
-            <div className="gl-ed-sec-head"><b>التوصيل · Delivery</b><small>What it costs to send a piece to each place, in EGP. Every place starts at 100; set the real numbers. The order sheet shows the delivery and the total before it goes to WhatsApp.</small></div>
+            <div className="gl-ed-sec-head"><b>التوصيل · Delivery</b><small>What it costs to send a piece to each place, in EGP. A place with no price is not offered on the order sheet - type a number and it becomes orderable at that fee. Cairo is set at 100.</small></div>
             <div className="gl-ed-deliv">
                 {GOVS.map((g) => (
                     <label key={g.en} className="gl-ed-delrow">
                         <span>{g.ar}<i>{g.en}</i></span>
-                        <input type="number" min={0} step={5} inputMode="numeric" value={feeFor(g.en)} onChange={(e) => { DELIVERY[g.en] = Math.max(0, Math.round(+e.target.value || 0)); save(); force((n) => n + 1); }} />
+                        <input type="number" min={0} step={5} inputMode="numeric" placeholder="not set yet"
+                            value={priced(g.en) ? DELIVERY[g.en] : ''}
+                            onChange={(e) => {
+                                const raw = e.target.value.trim();
+                                if (raw === '') delete DELIVERY[g.en];
+                                else DELIVERY[g.en] = Math.max(0, Math.round(+raw || 0));
+                                save(); force((n) => n + 1);
+                            }} />
                         <b>EGP</b>
                     </label>
                 ))}
@@ -3818,12 +3828,12 @@ function OrderSheet() {
                 <label className="gl-of-f gl-of-gov">
                     <span className="gl-of-i">{OF_ICONS.place}</span>
                     <select value={gov} onChange={(e) => { setGov(e.target.value); setErr(''); }} aria-label="Governorate">
-                        {GOVS.map((g) => <option key={g.en} value={g.en}>{g.ar} · {g.en}</option>)}
+                        {GOVS.filter((g) => priced(g.en)).map((g) => <option key={g.en} value={g.en}>{g.ar} · {g.en} · EGP {feeFor(g.en)}</option>)}
                     </select>
                     <b>المحافظة · Governorate</b>
                 </label>
                 <p className="gl-of-sum">
-                    <span>التوصيل · Delivery <i>EGP {feeFor(gov)}</i></span>
+                    <span>التوصيل · Delivery <i>{priced(gov) ? `EGP ${feeFor(gov)}` : '—'}</i></span>
                     {feeOfPrice(splitMeta(piece.meta).price) > 0 && <span>الإجمالي · Total <b>EGP {(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov)).toLocaleString('en-US')}</b></span>}
                 </p>
                 {field('email', 'الإيميل · Email', 'you@example.com', 'email')}
