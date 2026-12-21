@@ -5,20 +5,17 @@
    off, the artwork owns the whole screen under the logo, and the name, the Arabic name, the price
    and ORDER NOW come after it, one scroll down. */
 
-/* ---- Jo: a sold piece says so in a whisper ----
-   On a sold-out piece the one fact that decides the visit is the quietest thing on the page:
-   "Sold out" was set at 45% ink, 12 px, and its box ran 12 px past the bottom of the phone,
-   while the price next to it is solid ink at 24 px. A buyer reads the price, looks for the
-   way to order, finds an empty space where ORDER NOW was, and has to hunt for the reason.
-   Full stop, same size and tracking, dark enough to read at a glance, and it takes the slot ORDER
-   NOW would have taken: on the price row, level with the amount, so the eye finds it where it
-   already looks for the way to buy, and it can never be pushed off the bottom of the phone. */
+/* ---- Jo: a sold piece says so, under the price, in red ----
+   Jo asked for the sold-out line under the product and in red. It sits on its own row under
+   the amount, flush with the left edge of the info block, in a brick red that reads as sold
+   without shouting: #a33127, 6.94:1 against white. The price row keeps its own place and the
+   photo does not move - the line is added below both, and the page already scrolls past them. */
 html body .gl-pv .gl-buy > .gl-order-wrap > .gl-sold-out {
-    grid-row: 1 !important; grid-column: 2 !important;
-    justify-self: end !important; align-self: end !important;
-    padding: 0 !important;
-    color: rgba(22, 19, 15, .78) !important;
-    height: 26px !important; line-height: 26px !important;
+    grid-row: 2 !important; grid-column: 1 / -1 !important;
+    justify-self: start !important; align-self: start !important;
+    padding: 0 !important; margin: 7px 0 0 !important;
+    color: #a33127 !important;
+    height: auto !important; line-height: 1.25 !important;
     font-size: 12.5px !important;
     white-space: nowrap !important;
 }
