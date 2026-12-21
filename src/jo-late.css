@@ -88,45 +88,28 @@ html .gl-ed-phadd svg { width: 18px; height: 18px; fill: none; stroke: #16130f; 
 html .gl-ed-phadd span { font-size: 12px !important; letter-spacing: .04em; color: #16130f !important; }
 
 /* ---- the piece's own page ---------------------------------------------------------------
-   Jo: the mark stays above the work and the work never covers it; each piece shows at the size
-   set for it in the editor, in its own proportions - tall stays tall, wide stays wide - with
-   air around it, never stretched, never cropped. The frame only gives it room. */
-/* the mark, the work, the count and the details are one column, weighed together in the
-   viewport: the work is balanced under the mark and nothing follows it but its own details */
+   A fixed 3:4 frame, same size for every piece and every photo. The per-piece size setting scales
+   the work within that frame; the frame, count and details do not move when photos change. */
 html body .gl-pv .gl-piece { display: flex !important; flex-direction: column !important;
-    justify-content: center !important; min-height: 100dvh !important;
-    box-sizing: border-box !important; padding: 0 !important; }
-html body .gl-pv .gl-piece-img { display: flex !important; flex-direction: column !important;
-    align-items: stretch !important; justify-content: flex-start !important;
-    height: auto !important; min-height: 0 !important; flex: 0 0 auto !important;
+    justify-content: center !important; min-height: 100dvh !important; box-sizing: border-box !important; padding: 0 !important; }
+html body .gl-pv .gl-piece-img { display: flex !important; flex-direction: column !important; align-items: stretch !important;
+    justify-content: flex-start !important; height: auto !important; min-height: 0 !important; flex: 0 0 auto !important;
     padding: 62px 0 0 !important; box-sizing: border-box !important; }
-html body .gl-pv .gl-piece-img img.gl-piece-logo { position: absolute !important; top: 8px !important;
-    left: 50% !important; right: auto !important; bottom: auto !important; margin: 0 0 0 -21px !important;
-    width: 42px !important; height: 42px !important; transform: none !important; z-index: 6 !important; }
-html body .gl-pv .gl-piece-img .gl-stage { flex: 0 0 auto !important; min-height: 0 !important;
-    width: calc(100% * var(--psz, 1)) !important; max-width: 100% !important;
-    height: auto !important; max-height: none !important; aspect-ratio: auto !important;
-    margin: 0 auto !important; padding: 0 !important; overflow: visible !important; border: 0 !important;
-    background: none !important; }
-html body .gl-pv .gl-piece-img .gl-track { position: relative !important; inset: auto !important;
-    width: 100% !important; height: auto !important; }
-/* the photo in view sets the height, so the count and the details follow the work itself and
-   the piece is weighed in the space under the mark instead of parked against the top */
-html body .gl-pv .gl-piece-img .gl-track img[style*="relative"] { display: block !important;
-    width: auto !important; max-width: 100% !important; height: auto !important;
-    max-height: calc((100dvh - 190px) * var(--psz, 1)) !important; margin: 0 auto !important;
-    object-fit: contain !important; object-position: center center !important; }
-html body .gl-pv .gl-piece-img .gl-track img[style*="absolute"] { position: absolute !important;
-    inset: 0 !important; width: 100% !important; height: 100% !important;
-    object-fit: contain !important; object-position: center center !important; }
-html body .gl-pv .gl-piece-img .gl-stage img { margin: 0 auto !important; padding: 0 !important;
-    border: 0 !important; object-fit: contain !important; object-position: center center !important; }
-/* the count sits right under the work, not at the bottom of the screen */
+html body .gl-pv .gl-piece-img img.gl-piece-logo { position: absolute !important; top: 8px !important; left: 50% !important;
+    right: auto !important; bottom: auto !important; margin: 0 0 0 -21px !important; width: 42px !important; height: 42px !important;
+    transform: none !important; z-index: 6 !important; }
+html body .gl-pv .gl-piece-img .gl-stage { position: relative !important; flex: 0 0 auto !important; width: 100% !important;
+    max-width: min(100%, calc((100dvh - 210px) * .75)) !important; aspect-ratio: 3 / 4 !important; height: auto !important;
+    max-height: calc(100dvh - 210px) !important; margin: 0 auto !important; padding: 0 !important; overflow: hidden !important;
+    border: 0 !important; background: none !important; }
+html body .gl-pv .gl-piece-img .gl-track { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; }
+html body .gl-pv .gl-piece-img .gl-stage img, html body .gl-pv .gl-piece-img .gl-track img { position: absolute !important;
+    inset: 0 !important; width: 100% !important; height: 100% !important; max-width: 100% !important; max-height: 100% !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important; object-fit: contain !important; object-position: center center !important;
+    transform-origin: center center !important; }
 html body .gl-pv .gl-piece-img .gl-count { flex: 0 0 auto !important; margin: 6px 0 0 !important; }
-/* the details start right after the work, not pinned to the bottom of the screen */
 html body .gl-pv .gl-piece-text { margin-top: 0 !important; flex: 0 0 auto !important; }
-html body .gl-pv .gl-piece-img .gl-backglow,
-html body .gl-pv .gl-piece-img .gl-pedestal { display: none !important; }
+html body .gl-pv .gl-piece-img .gl-backglow, html body .gl-pv .gl-piece-img .gl-pedestal { display: none !important; }
 
 
 /* Jo: the works are nailed to the wall and only the one he is standing at reacts. The walk loop
@@ -138,10 +121,14 @@ html body .gl-frame.gl-left[data-live="1"] .gl-mat { transform: rotateY(11deg) !
 html body .gl-frame.gl-right[data-live="1"] .gl-mat { transform: rotateY(-11deg) !important; }
 @media (prefers-reduced-motion: reduce) { html body .gl-frame .gl-mat { transition: none !important; } }
 
+/* The works were being projected twice: each frame carries its own depth, and the layer that
+   carries all of them was translated in Z as he walks. Preserved in 3D, the frames keep their own
+   positions and the scene projects each one once. */
+html body .gl-scene .gl-pieces { transform-style: preserve-3d !important; }
+html body .gl-scene .gl-frame { transform-style: preserve-3d !important; }
 
 /* Jo: each work sits on the wall instead of floating in front of it. One light contact shadow,
-   soft and neutral, drawn from the work's own silhouette (the photos are cut-outs), fixed on the
-   element - nothing here is computed per frame, animated or repeated. No halo, no dark plate. */
+   soft and neutral, drawn from the work's own silhouette. No halo, no plate. */
 html body .gl-scene .gl-frame .gl-mat img.gl-front {
     filter: drop-shadow(0 10px 12px rgba(26,22,18,.20)) drop-shadow(0 2px 4px rgba(26,22,18,.14)) !important;
 }
@@ -149,11 +136,8 @@ html body .gl-scene .gl-frame[data-live="1"] .gl-mat img.gl-front {
     filter: drop-shadow(0 12px 14px rgba(26,22,18,.22)) drop-shadow(0 2px 5px rgba(26,22,18,.15)) !important;
 }
 
-
-/* The works were being projected twice: each frame carries its own depth, and the layer that
-   carries all of them was translated in Z as he walks. With the layer flattened, the browser
-   scaled each frame inside the layer and then scaled the whole layer again, and the two steps do
-   not agree - which is what moved the works sideways along the wall as they grew. Preserved in
-   3D, the frames keep their own positions and the scene projects each one once. */
-html body .gl-scene .gl-pieces { transform-style: preserve-3d !important; }
-html body .gl-scene .gl-frame { transform-style: preserve-3d !important; }
+/* The All page is a static page of 37 works: it should scroll like one. A card that is off screen
+   is not laid out or painted until it comes into view. Nothing here runs on scroll. */
+html body .gl-all-grid { contain: layout paint style !important; }
+html body .gl-all-card { content-visibility: auto !important;
+    contain-intrinsic-size: 220px 300px !important; }

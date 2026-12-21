@@ -180,7 +180,7 @@ type Piece = {
     note?: string;
     side: 'left' | 'right';
     top: number;
-    psz?: number;   // how much of the frame the piece takes on its own page, 0.5-1
+    psz?: number;   // size of the work inside its fixed product frame
     sold?: boolean;
     num?: string;
     added?: boolean;
@@ -1260,6 +1260,8 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const [archLeaving, setArchLeaving] = useState(false);
     const archSw = useRef<{ x: number; y: number } | null>(null);
     const [catalog, setCatalog] = useState(false);
+    const catalogRef = useRef(false);
+    catalogRef.current = catalog;
     const [roomSide, setRoomSide] = useState(1);   // which wall the doorway he tapped is on
     const [searchOpen, setSearchOpen] = useState(false);
     const [query, setQuery] = useState('');
@@ -1966,7 +1968,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         };
         const tick = () => {
             try {
-                if (roomRef.current !== null || openRef.current) { loopOnRef.current = false; lastTRef.current = 0; return; }
+                if (roomRef.current !== null || openRef.current || catalogRef.current) { loopOnRef.current = false; lastTRef.current = 0; return; }
                 const now = performance.now();
                 const dt = Math.min(48, lastTRef.current ? now - lastTRef.current : 16.7);
                 lastTRef.current = now;
@@ -2448,7 +2450,14 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
     const frameStatic = (p: Piece, i: number) => {
         const { wallX, S } = corridorGeom();
         const side = p.side === 'left' ? -1 : 1;
-        const TILT = 50;                                  // face turned into the corridor, toward the walker
+        // Jo: the works were turned 50 degrees into the corridor and they crept along the wall as
+        // he walked - a turned plane's ends sit at different depths, so its projected place moves
+        // faster than it grows. Flat on the wall there is no creep at all, but measured flat in
+        // this corridor a work is a sliver (90 px wide against 294 tall at the stop, and 10x85 for
+        // the next one), and even at 4 m wide with an 800 px lens the hall reads as coloured
+        // sticks rather than hung work. So they hang at 25 degrees: a third of the turn, the
+        // creep cut to a third of what it was, and the works still read as work on a wall.
+        const TILT = 25;
         const fw = ROOM.pieceW * S;                        // a real work, 66 cm on its long side
         const xoff = wallX - ROOM.wallGap * S - (fw / 2) * Math.sin((TILT * Math.PI) / 180);
         const hang = (ROOM.eyeH - ROOM.pieceHang) * S;     // world px below the horizon: the work hangs low
@@ -2685,12 +2694,12 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                 openRef.current = p;
                                 setOpen(p);
                             }}>
-                                <span className="gl-all-img"><img src={CATALOG_IMG[`./photos/c-${p.n}.webp`] || p.img} alt={p.alt} loading="eager" decoding="async" draggable={false} />{p.sold && <em>sold out</em>}</span>
+                                <span className="gl-all-img"><img src={CATALOG_IMG[`./photos/c-${p.n}.webp`] || p.img} alt={p.alt} loading="lazy" decoding="async" draggable={false} />{p.sold && <em>sold out</em>}</span>
                                 <span className="gl-all-name">{p.name}</span>
                             </button>
                         ) : (
                             <div key="redcap" className="gl-all-card gl-all-static">
-                                <span className="gl-all-img"><img src={redCap} alt="Red Eyes Cap" loading="eager" decoding="async" draggable={false} /></span>
+                                <span className="gl-all-img"><img src={redCap} alt="Red Eyes Cap" loading="lazy" decoding="async" draggable={false} /></span>
                                 <span className="gl-all-name">Red Eyes Cap</span>
                             </div>
                         ))}
@@ -3132,6 +3141,14 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
     const closeRef = useRef(onClose);
     closeRef.current = onClose;
     const ov = useRef<HTMLDivElement>(null);
+    const iw0 = () => (typeof window === 'undefined' ? 390 : window.innerWidth);
+    const pvGlideOut = (direction: number, speedPxPerMs: number) => {
+        const o = ov.current; const W = iw0();
+        const speed = Math.max(0.45, Math.abs(speedPxPerMs));
+        const dur = Math.max(140, Math.min(420, W / speed));
+        if (o) { o.style.transition = `transform ${Math.round(dur)}ms cubic-bezier(.2,.7,.2,1), opacity ${Math.round(dur)}ms linear`; o.style.transform = `translate3d(${direction * W}px, 0, 0)`; o.style.opacity = '0'; }
+        window.setTimeout(() => closeRef.current(), Math.round(dur));
+    };
     const layer = useRef<HTMLDivElement>(null);
     const st = useRef({ s: 1, x: 0, y: 0 });
     const trackRef = useRef<HTMLDivElement>(null);
@@ -3153,9 +3170,9 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
             else el.style.transition = 'none';
             el.style.opacity = off ? '0' : '1';
             el.style.visibility = off ? 'hidden' : 'visible';
-            el.style.transform = `translate3d(${(i - pos) * 104}%,0,0)`;
+            el.style.transform = `translate3d(${(i - pos) * 104}%,0,0) scale(${piece.psz ?? 1})`;
         });
-    }, []);
+    }, [piece.psz]);
     const firstTrack = useRef(true);
     useEffect(() => { setTrack(idx, !firstTrack.current); firstTrack.current = false; }, [idx, setTrack]);
     const go = useCallback((d: number) => {
@@ -3231,6 +3248,16 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                 setTrack(pos, false);
             }
             else if (!swiped && Math.abs(e.clientY - p.sy) > Math.abs(e.clientX - p.sx)) { t.y += dy; clampY(); apply(); }
+            // one photo, no zoom: the page itself is what he is dragging aside. It follows his
+            // finger, and when he lets go it carries on the way it was going instead of cutting.
+            if (photos.length <= 1 && Math.abs(t.s - 1) <= 0.02 && Math.abs(e.clientX - p.sx) > 8
+                && Math.abs(e.clientX - p.sx) > Math.abs(e.clientY - p.sy) * 1.1) {
+                const dx0 = e.clientX - p.sx;
+                if (ov.current) { ov.current.style.transition = 'none'; ov.current.style.transform = `translate3d(${dx0.toFixed(1)}px, 0, 0)`; ov.current.style.opacity = String(Math.max(0.45, 1 - Math.abs(dx0) / (iw0() * 0.9))); }
+                const now = performance.now();
+                if (now > lastT) vel = 0.8 * vel + 0.2 * ((e.clientX - lastX) / (now - lastT));
+                lastX = e.clientX; lastT = now;
+            }
         };
         const up = (e: PointerEvent) => {
             const p = pts.get(e.pointerId);
@@ -3245,11 +3272,16 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                 dragging = false; swiped = true; dirty = true;
                 const before = idxRef.current;
                 if (e.type === 'pointerup' && (Math.abs(ddx) > w * 0.2 || Math.abs(vel) > 0.45)) go(ddx < 0 ? 1 : -1);
-                const fastRight = e.type === 'pointerup' && ddx > 0 && (Math.abs(ddx) > w * 0.2 || vel > 0.45);
-                if (idxRef.current === before && fastRight && before === 0) { closeRef.current(); return; }
+                const fastExit = e.type === 'pointerup' && (Math.abs(ddx) > w * 0.2 || Math.abs(vel) > 0.45);
+                const atEdge = (ddx > 0 && before === 0) || (ddx < 0 && before === photos.length - 1);
+                if (idxRef.current === before && fastExit && atEdge) { pvGlideOut(ddx < 0 ? -1 : 1, vel); return; }
                 if (idxRef.current === before) setTrack(before, true);
             }
-            else if (pts.size === 0 && !swiped && Math.abs(t.s - 1) <= 0.02 && e.type === 'pointerup' && !isUi(e.target) && photos.length <= 1 && ddx > 60 && Math.abs(ddy) < Math.abs(ddx) * 0.6) { closeRef.current(); return; }
+            else if (pts.size === 0 && Math.abs(t.s - 1) <= 0.02 && e.type === 'pointerup' && !isUi(e.target) && photos.length <= 1 && Math.abs(ddy) < Math.abs(ddx) * 0.7 && (Math.abs(ddx) > 60 || Math.abs(vel) > 0.45)) {
+                // let go mid-swipe: it keeps the speed it had, so the exit reads as one movement
+                pvGlideOut(ddx < 0 ? -1 : 1, vel);
+                return;
+            }
             if (wasSingle && !isUi(e.target) && e.type === 'pointerup') {
                 const now = Date.now();
                 if (now - lastTap < 300) {
@@ -3299,7 +3331,7 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                                 <div className="gl-backglow" aria-hidden="true" />
                                 <div ref={trackRef} className="gl-track">
                                     {photos.map((src, i) => (
-                                        <img key={i} src={src} alt={i === idx ? piece.alt : ''} draggable={false} decoding="async" loading="lazy" style={{ position: i === idx ? 'relative' : 'absolute', transform: `translate3d(${(i - idx) * 104}%,0,0)`, opacity: i === idx ? 1 : 0, visibility: i === idx ? 'visible' : 'hidden' }} />
+                                        <img key={i} src={src} alt={i === idx ? piece.alt : ''} draggable={false} decoding="async" loading="lazy" style={{ position: 'absolute', transform: `translate3d(${(i - idx) * 104}%,0,0) scale(${piece.psz ?? 1})`, opacity: i === idx ? 1 : 0, visibility: i === idx ? 'visible' : 'hidden' }} />
                                     ))}
                                 </div>
                             </div>
