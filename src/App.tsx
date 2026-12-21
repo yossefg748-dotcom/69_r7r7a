@@ -368,9 +368,9 @@ const PIECES: Piece[] = [
 const CAP_PULL: Record<string, number> = {'01': -6.2, '02': -20.8, '03': -11.7, '04': -38.3, '05': -9.8, '06': -37.3, '07': -6.2, '08': -13.6, '09': -37.8, '10': -26.7, '11': -36.9, '12': -39.2, '13': -33.5, '14': -39.0, '15': -35.1, '16': -36.1, '17': -6.2, '18': -36.1, '19': -35.0, '20': -36.8, '21': -0.0, '22': -0.0, '23': -0.0, '24': -0.0, '25': -0.0, '26': -0.0, '27': -0.0, '28': -0.0, '29': -0.0, '30': -0.0, '31': -0.0, '32': -0.0, '33': -0.0, '34': -0.0, '35': -0.0, '36': -0.0};
 
 // ---- delivery ----
-// Jo: the 27 governorates and outside Egypt, with what it costs to send a piece there. Cairo is the
-// one he ships from, so it is the one the order sheet starts on; every place starts at 100 EGP so no
-// price is ever blank, and he sets the real numbers himself in the editor.
+// Jo: delivery is configurable by governorate and outside Egypt. Cairo is the only place with a
+// confirmed rate so far; it is the initial order-sheet choice, and other places stay unavailable
+// until he enters their prices in the editor.
 const GOVS: { en: string; ar: string }[] = [
     { en: 'Cairo', ar: 'القاهرة' }, { en: 'Giza', ar: 'الجيزة' }, { en: 'Alexandria', ar: 'الإسكندرية' },
     { en: 'Qalyubia', ar: 'القليوبية' }, { en: 'Dakahlia', ar: 'الدقهلية' }, { en: 'Sharqia', ar: 'الشرقية' },
