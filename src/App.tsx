@@ -463,6 +463,10 @@ const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns=
 // Jo changes a piece's photos himself in the editor. They live here, as compressed data URLs, and
 // travel with the rest of the layout through the same code he already copies to publish.
 const PHOTO_OVERRIDES: Record<string, string[]> = {};
+// Jo: a photo he picks in the editor is the piece's photo, in the corridor and the grid as well as
+// on its page. Both of those used to prefer the catalog file or the small corridor variant and
+// quietly ignore what he had chosen.
+const customPhoto = (p: { n: string }) => (PHOTO_OVERRIDES[p.n] && PHOTO_OVERRIDES[p.n][0]) || '';
 const ORIG_IMG: Record<string, string> = {};
 PIECES.forEach((p) => { ORIG_IMG[p.n] = p.img; });
 const ORIG_SIDES = PIECES.map((p) => p.side);
@@ -513,8 +517,11 @@ PIECES.forEach((p, i) => { p.side = SIDES[i]; p.num = String(i + 1).padStart(2, 
 // A photo must not make the shop slow on his phone: every file is drawn down to at most 1000px on
 // its long edge and re-encoded as JPEG, stepping the quality down until it fits the budget. That is
 // roughly 90-150 KB a photo, and the editor shows the running total.
-const PHOTO_MAX_EDGE = 1000;
+const PHOTO_MAX_EDGE = 1200;
 const PHOTO_BUDGET = 150 * 1024;
+// A photo that will not come down to something a code can carry is refused plainly rather than
+// baked into a code that fails when it is pasted back.
+const PHOTO_MAX_OUT = 320 * 1024;
 const compressPhoto = (file: File): Promise<string> => new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -2882,7 +2889,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         <button key={p.n} type="button" data-i={i} className={`gl-frame gl-${p.side}${PED.has(p.n) ? " gl-hasped" : ""}`} style={frameStyleFor(p, i, 0)} onClick={() => { if (!suppressClick.current) { openPiece(p, i); try { easeRef.current(0.22, 64); } catch { /* loop finishes it */ } } }} onPointerEnter={() => hoverPiece(i)} onPointerLeave={() => hoverPiece(null)} aria-label={`${p.name} — open the piece`}>
                             <span className="gl-shade" aria-hidden="true" />
                             <span className="gl-halo" aria-hidden="true" />
-                            <span className="gl-art"><span className="gl-mat"><img src={variantUrl(p.key, 64) || p.img} data-key={p.key} data-q="64" data-big={BIG640.has(p.key) ? '1' : '0'} data-full={p.img} alt={p.alt} draggable={false} decoding="async" onError={(e) => { const el = e.currentTarget as HTMLImageElement; const full = el.dataset.full; if (full && !el.src.endsWith(full)) { el.dataset.fallback = '1'; el.src = full; } }} className={`gl-front${p.sold ? " gl-soldimg" : ""}`} /></span></span>
+                            <span className="gl-art"><span className="gl-mat"><img src={customPhoto(p) || variantUrl(p.key, 64) || p.img} data-key={customPhoto(p) ? undefined : p.key} data-q={customPhoto(p) ? undefined : '64'} data-big={customPhoto(p) ? undefined : (BIG640.has(p.key) ? '1' : '0')} data-full={customPhoto(p) || p.img} alt={p.alt} draggable={false} decoding="async" onError={(e) => { const el = e.currentTarget as HTMLImageElement; const full = el.dataset.full; if (full && !el.src.endsWith(full)) { el.dataset.fallback = '1'; el.src = full; } }} className={`gl-front${p.sold ? " gl-soldimg" : ""}`} /></span></span>
                             <span className="gl-plaque" style={{ marginTop: `calc(${CAP_PULL[p.n] ?? 0}% + 10px)` }}><b>{p.num} · {p.name}{p.sold ? ' · SOLD OUT' : ''}</b><br />{p.meta}</span>
                         </button>
                     ))}
@@ -3011,7 +3018,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                 {/* laid out with the corridor, fetched only when he opens All: an image with no
                                     src asks the network for nothing, and the card's box is fixed by its own
                                     aspect ratio, so the layout he already paid for does not change on the tap */}
-                                <span className="gl-all-img"><img src={allImgs ? (CATALOG_IMG[`./photos/c-${p.n}.webp`] || p.img) : undefined} alt={p.alt} loading="lazy" decoding="async" draggable={false} /></span>
+                                <span className="gl-all-img"><img src={customPhoto(p) || (allImgs ? (CATALOG_IMG[`./photos/c-${p.n}.webp`] || p.img) : undefined)} alt={p.alt} loading="lazy" decoding="async" draggable={false} /></span>
                                 <span className="gl-all-name">{p.name}</span>
                                 <em className="gl-all-sold">{p.sold ? 'SOLD OUT' : ''}</em>
                             </button>
@@ -3818,8 +3825,26 @@ function Editor({ onPreview }: { onPreview: () => void }) {
         if (!files || !files.length) return;
         setBusyPhoto(p.n);
         const list = (PHOTO_OVERRIDES[p.n] || []).slice();
+        let tooBig = 0;
+        let added = 0;
         for (const f of Array.from(files).slice(0, 6)) {
-            try { list.push(await compressPhoto(f)); } catch { /* skip a file that will not read */ }
+            try {
+                const out = await compressPhoto(f);
+                // a photo the code cannot carry is refused plainly, in his words, instead of being
+                // baked in and producing a code that fails when it is pasted back
+                if (photoBytes(out) > PHOTO_MAX_OUT) { tooBig++; continue; }
+                list.push(out); added++;
+            } catch { /* skip a file that will not read */ }
+        }
+        if (tooBig && !added) {
+            setBusyPhoto('');
+            setMsg('الصورة دي كبيرة على الكود. ابعتيها لي وأنا أحطها لك. · This photo is too big for the code - send it to me and I will add it.');
+            return;
+        }
+        if (tooBig) setMsg('بعض الصور كبيرة على الكود، ابعتيها لي. · Some of those were too big for the code - send those to me.');
+        else if (added) {
+            const kb = Math.round(photoBytes(list[list.length - 1]) / 1024);
+            setMsg(`Photo added: about ${kb} KB of code for this one.`);
         }
         PHOTO_OVERRIDES[p.n] = list.slice(0, 6);
         const piece = PIECES.find((x) => x.n === p.n);
@@ -3939,7 +3964,7 @@ function Editor({ onPreview }: { onPreview: () => void }) {
                             <label className="gl-ed-phadd" title="Change or add photos">
                                 <input type="file" accept="image/*" multiple onChange={(e) => { void addPhotos(p, e.currentTarget.files); e.currentTarget.value = ''; }} />
                                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5h3l1.4-2h7.2L17 8.5h3v9.5H4z" /><circle cx="12" cy="13" r="3.1" /></svg>
-                                <span>{busyPhoto === p.n ? '…' : 'photo'}</span>
+                                <span>{busyPhoto === p.n ? '…' : 'تغيير الصورة · Change photo'}</span>
                             </label>
                         </div>
                         {isOpen && !photoOnly && (
