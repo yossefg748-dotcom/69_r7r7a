@@ -2858,7 +2858,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 {/* no instructions in the corridor: it carries no hint text */}
                 {!EDIT_MODE && ARCH_DEMO.map((a) => (<span key={`l${a.k}`} className="gl-archlabel" lang="ar" dir="rtl" aria-hidden="true">ادخل</span>))}
                 <div className="gl-topright">
-                    <button type="button" className="gl-corner gl-topbtn" onClick={() => setCatalog(true)} aria-label="All products">All</button>
+                    <button type="button" className="gl-corner gl-topbtn" onClick={() => { setAllCount(ALL_CARDS); setCatalog(true); }} aria-label="All products">All</button>
                     <button type="button" className="gl-corner gl-topbtn gl-iconbtn" onClick={() => { setQuery(''); setSearchOpen(true); }} aria-label="Search the pieces by name">
                         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.4" fill="none" stroke="currentColor" strokeWidth="1.2" /><path d="M10.5 10.5 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
                     </button>
