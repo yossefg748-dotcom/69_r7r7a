@@ -302,7 +302,10 @@ html.gl-locked .gl-app { position: fixed; left: 0; right: 0; top: var(--vt, 0px)
 .gl-zoom { overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; width: 88%; margin: 0 auto; position: relative; z-index: 1; }
 .gl-zoom img { width: 100% !important; transform-origin: 50% 50%; will-change: transform; -webkit-touch-callout: none; pointer-events: none; }
 
-.gl-piece-img video.gl-piece-logo { position: absolute; top: -10px; left: 50%; width: 48px; height: 48px; margin: 0 0 0 -24px; z-index: 3; padding: 0; border: none; border-radius: 50%; background: #fff; object-fit: contain; filter: none; animation: none; pointer-events: none; }
+/* Jo: the piece page carries the moving logo, not the outline drawing. Same box the outline
+   mark occupied on a phone: top centre, 42 px, clear of Back on the left and the close
+   control on the right. Same video the cover plays, so the phone already has it cached. */
+.gl-piece-img video.gl-piece-logo { position: absolute; top: 8px; left: 50%; width: 42px; height: 42px; margin: 0 0 0 -21px; z-index: 6; padding: 0; border: none; border-radius: 0; background: transparent; object-fit: contain; filter: none; animation: none; pointer-events: auto; cursor: pointer; }
 
 .gl-zoom { overflow: visible; z-index: 5; }
 

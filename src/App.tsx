@@ -3600,7 +3600,7 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                                     ))}
                                 </div>
                             </div>
-                            <img className="gl-piece-logo" src={logoWhite} alt="Back to the gallery" role="button" draggable={false} decoding="async" onClick={onClose} />
+                            <video className="gl-piece-logo" src={heroVideo} poster={heroPoster} autoPlay muted loop playsInline preload="auto" role="button" aria-label="Back to the gallery" onClick={onClose} />
                             {photos.length > 1 && (
                                 <div className="gl-count">
                                     <button type="button" onClick={() => go(-1)} aria-label="Previous photo" disabled={idx === 0}>‹</button>
