@@ -2565,16 +2565,14 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         hoverRef.current = null;
         freeMoveRef.current = false; momRef.current = 0;
         targetRef.current = DEPTHS[i] + 90;
+        // Jo: the page opens on the tap. It used to wait for the corridor to fly the work in and
+        // only open when that flight ended - and when the flight did not finish on a slow phone a
+        // 2.6 s failsafe dropped him into a half-travelled screen with the old page still showing
+        // at the edge. Measured from a tap in the corridor, the page arrived at 2651 ms. The flight
+        // still runs, behind the page, so the corridor is where it always was when he closes it.
         flyingRef.current = i;
-        // failsafe: if the fly-in stalls on a slow phone, open the piece anyway
-        window.setTimeout(() => {
-            if (flyingRef.current === i && !openRef.current) {
-                flyingRef.current = null;
-                camRef.current = Math.max(camRef.current, DEPTHS[i] + 60);
-                openRef.current = PIECES[i];
-                setOpen(PIECES[i]);
-            }
-        }, 2600);
+        openRef.current = p;
+        setOpen(p);
     };
     const doorTimers = useRef<number[]>([]);
     // a tap on the gate from partway down the corridor is a request to go to the gate, not to
@@ -3631,7 +3629,10 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                 <div className="gl-dialog">
                     <div className="gl-piece">
                         <div className="gl-piece-img">
-                            <div className="gl-stage" style={{ ['--psz' as string]: String(piece.psz ?? 1) } as React.CSSProperties}>
+                            {/* Jo: the artwork is on screen from the first frame. The full photo is
+                                decoded after the tap; the work's 64 px file is already in memory from
+                                the corridor and the grid, so it stands in underneath until it lands. */}
+                            <div className="gl-stage" style={{ ['--psz' as string]: String(piece.psz ?? 1), backgroundImage: variantUrl(piece.key, 64) ? `url("${new URL(variantUrl(piece.key, 64), document.baseURI).href}")` : undefined, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center' } as React.CSSProperties}>
                                 <div className="gl-backglow" aria-hidden="true" />
                                 <div ref={trackRef} className="gl-track">
                                     {photos.map((src, i) => (
@@ -3639,7 +3640,16 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                                     ))}
                                 </div>
                             </div>
-                            <video className="gl-piece-logo" src={heroVideo} poster={heroPoster} autoPlay muted loop playsInline preload="auto" role="button" aria-label="Back to the gallery" onClick={onClose} />
+                            <video className="gl-piece-logo" src={heroVideo} poster={heroPoster} autoPlay muted loop playsInline preload="auto" role="button" aria-label="Back to the gallery" onClick={onClose} style={{ visibility: 'hidden' }} onLoadedData={(e) => {
+                                    // show the mark only once a frame is actually presented: until then the
+                                    // element draws the browser's placeholder, which is what he caught on
+                                    // the arriving page
+                                    const v = e.currentTarget as HTMLVideoElement;
+                                    const show = () => { v.style.visibility = 'visible'; v.style.opacity = '1'; };
+                                    if (typeof (v as unknown as { requestVideoFrameCallback?: (cb: () => void) => void }).requestVideoFrameCallback === 'function') {
+                                        (v as unknown as { requestVideoFrameCallback: (cb: () => void) => void }).requestVideoFrameCallback(show);
+                                    } else { window.setTimeout(show, 60); }
+                                }} />
                             {photos.length > 1 && (
                                 <div className="gl-count">
                                     <button type="button" onClick={() => go(-1)} aria-label="Previous photo" disabled={idx === 0}>‹</button>

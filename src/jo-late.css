@@ -314,3 +314,16 @@ html body .gl-endwall .gl-doorrecess {
     z-index: 0 !important; pointer-events: none !important;
 }
 html body .gl-endwall .gl-doorvoid, html body .gl-endwall .gl-door { z-index: 2 !important; }
+
+/* ---- Jo: the piece page arrives, it does not snap ----
+   Opening a work used to wait for the corridor to fly it in, so on a slow phone he stared at a
+   half-travelled screen until a 2.6 s failsafe fired. The page now opens on the tap and glides
+   in over 170 ms, a small rise and a fade, which is cheap: opacity and transform only. */
+@keyframes glPieceIn { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+html body .gl-pv { animation: glPieceIn .17s cubic-bezier(.22,.6,.3,1) both !important; }
+@media (prefers-reduced-motion: reduce) {
+    html body .gl-pv { animation: none !important; }
+}
+/* the moving mark fades in when it can paint: until the first frame is ready the element showed
+   the browser's broken-media placeholder on the arriving page */
+html body .gl-pv .gl-piece-img video.gl-piece-logo { opacity: 0; transition: opacity .16s ease; }
