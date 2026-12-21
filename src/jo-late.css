@@ -139,12 +139,24 @@ html body .gl-pv .gl-piece-img .gl-backglow, html body .gl-pv .gl-piece-img .gl-
      (touch-action: none) still applied from 768px up, so on an iPad the panel had a scrollbar it
      could not move. Same value the phone uses, at the same width where the scroll starts. */
   html body .gl-pv, html body .gl-pv * { touch-action: pan-y !important; }
-  html body .gl-pv .gl-piece-img .gl-stage { max-height: calc(100dvh - 400px) !important; }
+  html body .gl-pv .gl-piece-img .gl-stage { max-height: max(160px, calc(100dvh - 400px)) !important; }
+}
+/* A window shorter than the words need - a phone turned sideways, a short laptop. The phone block
+   above needs 561px of height, so a landscape phone got neither its scroll nor this one and the
+   buy buttons sat below a panel that clips. Height, not width, is what runs out here. */
+@media (max-height: 560px) {
+  html body .gl-pv { box-sizing: border-box !important; overflow-y: auto !important; overflow-x: hidden !important; }
+  html body .gl-pv, html body .gl-pv * { touch-action: pan-y !important; }
 }
 @media (min-width: 900px) {
   html body .gl-pv .gl-piece { min-height: 0 !important; height: auto !important; justify-content: flex-start !important; }
   html body .gl-pv .gl-piece-img { flex: 0 1 auto !important; min-height: 0 !important; }
   html body .gl-pv .gl-piece-img .gl-stage { flex: 0 1 auto !important; min-height: 0 !important; }
+}
+/* On a short wide window the flex column squashed the photo to a sliver instead of letting the
+   page scroll, so the frame keeps a floor whenever the height runs out. */
+@media (max-height: 560px) {
+  html body .gl-pv .gl-piece-img .gl-stage { flex: 0 0 auto !important; min-height: 160px !important; }
 }
 
 
