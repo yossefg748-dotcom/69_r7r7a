@@ -418,7 +418,7 @@ const cachedList = (host: Element, key: string, sel: string): HTMLElement[] => {
 // Jo edits the archive page himself. Its writing lives here, with the words it carries now as the
 // default, and the editor's archive section changes them; they travel with the rest of his layout.
 const ARCHIVE_TEXT = {
-    sub: 'أرشيف رحرحة — who we are, why we upcycle, where we stand',
+    sub: 'رحرحة — who we are, why we upcycle, where we stand',
     ar: [
         '٦٩ رحرحة فكرة قبل ما تكون حاجة تتشترى. إحنا بنفكر في اللي حوالينا: الحاجة اللي الناس شايفينها زبالة أو خلص دورها، إحنا شايفينها خامة وذاكرة وفرصة. البراند مساحة نعمل فيها فن ليه هدف، والفن ده بيوصل لوحده للملابس.',
         'والحاجات المادية هي الدليل على الفكرة، مش العرض: قطع واحدة من واحدة، بشغل إيد في ورشتنا في القاهرة، من كوفرتة تيتا، لوحة عربية، جينز خلص دوره. مفيش نسخة تانية، ومفيش إنتاج بالجملة، وكل قطعة معمولة تعيش وتتورّث، مش تترمي.',
