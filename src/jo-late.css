@@ -327,3 +327,12 @@ html body .gl-pv { animation: glPieceIn .17s cubic-bezier(.22,.6,.3,1) both !imp
 /* the moving mark fades in when it can paint: until the first frame is ready the element showed
    the browser's broken-media placeholder on the arriving page */
 html body .gl-pv .gl-piece-img video.gl-piece-logo { opacity: 0; transition: opacity .16s ease; }
+
+/* The 64px corridor variant stays behind the full photo only in the open piece stage. The
+   base stage is reset to no background elsewhere; this restores only this stand-in, not the glow. */
+html body .gl-pv .gl-piece-img .gl-stage {
+    background-image: var(--gl-stage-fallback, none) !important;
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+}

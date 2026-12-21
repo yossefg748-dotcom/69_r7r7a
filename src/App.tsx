@@ -3632,7 +3632,7 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                             {/* Jo: the artwork is on screen from the first frame. The full photo is
                                 decoded after the tap; the work's 64 px file is already in memory from
                                 the corridor and the grid, so it stands in underneath until it lands. */}
-                            <div className="gl-stage" style={{ ['--psz' as string]: String(piece.psz ?? 1), backgroundImage: variantUrl(piece.key, 64) ? `url("${new URL(variantUrl(piece.key, 64), document.baseURI).href}")` : undefined, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center' } as React.CSSProperties}>
+                            <div className="gl-stage" style={{ ['--psz' as string]: String(piece.psz ?? 1), ['--gl-stage-fallback' as string]: variantUrl(piece.key, 64) ? `url("${new URL(variantUrl(piece.key, 64), document.baseURI).href}")` : 'none' } as React.CSSProperties}>
                                 <div className="gl-backglow" aria-hidden="true" />
                                 <div ref={trackRef} className="gl-track">
                                     {photos.map((src, i) => (
