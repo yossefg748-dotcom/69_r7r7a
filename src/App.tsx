@@ -870,6 +870,10 @@ const TRANSFER_METHODS = [
         leadAr: 'حوّل المبلغ، وبعدها ابعت صورة التحويل على واتساب.',
     },
 ] as const;
+// Jo's own InstaPay pay link (his account, no fixed amount). Tapping InstaPay opens it, so a
+// buyer with the app lands straight in it; the number and Copy stay underneath for anyone who
+// does not have the app, and if the browser blocks the new tab the number is right there.
+const INSTAPAY_LINK = 'https://ipn.eg/S/joooza/instapay/0Y1QkH';
 type TransferId = (typeof TRANSFER_METHODS)[number]['id'];
 const priceOf = (p: Piece) => (String(p.meta || '').match(/EGP\s*[\d,]+/) || [''])[0];
 const priceNum = (p: Piece) => { const m = String(p.meta || '').match(/EGP\s*([\d,]+)/); return m ? +m[1].replace(/,/g, '') : 0; };
@@ -3328,14 +3332,16 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                     {cartAbroad ? <span className="gl-cart-paylabel">الدفع من برة مصر على واتساب · payment from abroad is agreed on WhatsApp</span> : <span className="gl-cart-paylabel">or pay by transfer · <span lang="ar" dir="rtl">أو ادفع بتحويل</span></span>}
                                     {!cartAbroad && <>
                                     <div className="gl-cart-payrow">
-                                        {TRANSFER_METHODS.map((m) => (
-                                            <button key={m.id} type="button" className={`gl-cart-paybtn${payOpen && payMethod === m.id ? ' on' : ''}`} aria-expanded={payOpen && payMethod === m.id} aria-controls={`gl-pay-${m.id}`} onClick={() => { if (payOpen && payMethod === m.id) { setPayOpen(false); } else { setPayMethod(m.id); setPayOpen(true); } setPayCopied(''); }}>{m.label} · <i lang="ar" dir="rtl">{m.ar}</i></button>
+                                        {TRANSFER_METHODS.map((m) => (m.id === 'instapay' && INSTAPAY_LINK
+                                            ? <a key={m.id} className={`gl-cart-paybtn${payOpen && payMethod === m.id ? ' on' : ''}`} href={INSTAPAY_LINK} target="_blank" rel="noopener noreferrer" aria-expanded={payOpen && payMethod === m.id} aria-controls={`gl-pay-${m.id}`} onClick={() => { setPayMethod(m.id); setPayOpen(true); setPayCopied(''); }}>{m.label} · <i lang="ar" dir="rtl">{m.ar}</i></a>
+                                            : <button key={m.id} type="button" className={`gl-cart-paybtn${payOpen && payMethod === m.id ? ' on' : ''}`} aria-expanded={payOpen && payMethod === m.id} aria-controls={`gl-pay-${m.id}`} onClick={() => { if (payOpen && payMethod === m.id) { setPayOpen(false); } else { setPayMethod(m.id); setPayOpen(true); } setPayCopied(''); }}>{m.label} · <i lang="ar" dir="rtl">{m.ar}</i></button>
                                         ))}
                                     </div>
                                     <p className="gl-cart-eg">مصر فقط · Egypt only</p>
                                     {payOpen && (
                                         <div className="gl-transfer" id={`gl-pay-${payPick.id}`}>
                                             <p className="gl-transfer-line">{payPick.lead}{' '}<span lang="ar" dir="rtl">{payPick.leadAr}</span></p>
+                                            {payPick.id === 'instapay' && INSTAPAY_LINK && <a className="gl-transfer-open" href={INSTAPAY_LINK} target="_blank" rel="noopener noreferrer">افتح إنستباي ↗ <i lang="en">Open InstaPay</i></a>}
                                             <div className="gl-transfer-row">
                                                 <bdi className="gl-transfer-num" dir="ltr" ref={payNumRef}>{payPick.number}</bdi>
                                                 <button type="button" className={`gl-transfer-copy${payCopied === 'done' ? ' done' : ''}`} onClick={copyTransferNumber}>{payCopied === 'done' ? 'Copied' : 'Copy'}{' '}<i lang="ar" dir="rtl">{payCopied === 'done' ? 'اتنسخ' : 'انسخ'}</i></button>

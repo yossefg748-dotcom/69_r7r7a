@@ -2251,6 +2251,10 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 .gl-transfer-copy.done { color: var(--ds-ink-2); text-decoration: none; }
 .gl-transfer-manual { margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: var(--ds-ink); }
 .gl-transfer-wa { display: inline-block; margin-top: 16px; padding-bottom: 2px; font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ds-ink); text-decoration: none; border-bottom: 1px solid currentColor; }
+/* Jo: InstaPay has a pay link, so the panel offers the app first and the number right under it */
+.gl-transfer-open { display: inline-block; margin: 0 0 14px; padding-bottom: 2px; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--ds-ink); text-decoration: none; border-bottom: 1px solid currentColor; }
+.gl-transfer-open i { font-style: normal; font-weight: 400; letter-spacing: .1em; font-size: 10.5px; text-transform: uppercase; color: var(--ds-ink-2); }
+
 .gl-transfer-note { margin: 14px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--ds-ink-2); }
 .gl-addcart { appearance: none; border: 0; background: none; font: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--ds-ink); padding: 16px 6px; margin-left: 14px; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 
