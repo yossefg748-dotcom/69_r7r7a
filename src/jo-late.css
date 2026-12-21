@@ -4,6 +4,24 @@
    a 3.5% scale on the box, which pushed everything past the right edge. On a phone the animation is
    off, the artwork owns the whole screen under the logo, and the name, the Arabic name, the price
    and ORDER NOW come after it, one scroll down. */
+
+/* ---- Jo: a sold piece says so in a whisper ----
+   On a sold-out piece the one fact that decides the visit is the quietest thing on the page:
+   "Sold out" was set at 45% ink, 12 px, and its box ran 12 px past the bottom of the phone,
+   while the price next to it is solid ink at 24 px. A buyer reads the price, looks for the
+   way to order, finds an empty space where ORDER NOW was, and has to hunt for the reason.
+   Full stop, same size and tracking, dark enough to read at a glance, and it takes the slot ORDER
+   NOW would have taken: on the price row, level with the amount, so the eye finds it where it
+   already looks for the way to buy, and it can never be pushed off the bottom of the phone. */
+html body .gl-pv .gl-buy > .gl-order-wrap > .gl-sold-out {
+    grid-row: 1 !important; grid-column: 2 !important;
+    justify-self: end !important; align-self: end !important;
+    padding: 0 !important;
+    color: rgba(22, 19, 15, .78) !important;
+    height: 26px !important; line-height: 26px !important;
+    font-size: 12.5px !important;
+    white-space: nowrap !important;
+}
 @media (max-width: 767px) and (min-height: 561px) {
 html .gl-app:has(.gl-pv) { margin: 0 !important; }
 html .gl-pv { overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch;
