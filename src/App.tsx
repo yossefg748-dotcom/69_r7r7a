@@ -2412,7 +2412,8 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     if (now >= a.pausedUntil && camRef.current >= ENTRY - 60) {
                         if (!a.seg && now >= a.holdUntil) {
                             const cur = targetRef.current;
-                            const next = STOPS.find((st) => st > cur + 40 && st < DOORTRIG);
+                            // only the pieces: it walks through the doorway and past the gate without stopping there
+                            const next = DEPTHS.map((x) => x - STOPREL).filter((st) => st < DOORTRIG).sort((x, y) => x - y).find((st) => st > cur + 40);
                             if (next != null) a.seg = { from: cur, to: next, t0: now };
                         }
                         if (a.seg) {
@@ -2445,7 +2446,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
             const a = autoRef.current, now = performance.now();
             if (loopOnRef.current || openRef.current || catalogRef.current || roomRef.current !== null || dragRef.current) return;
             if (document.hidden || now < a.pausedUntil || now < a.holdUntil || camRef.current < ENTRY - 60) return;
-            if (!STOPS.some((st) => st > targetRef.current + 40 && st < DOORTRIG)) return;
+            if (!DEPTHS.some((x) => x - STOPREL > targetRef.current + 40 && x - STOPREL < DOORTRIG)) return;
             try { startLoop(); } catch { /* not wired yet */ }
         }, 400);
         return () => window.clearInterval(id);
