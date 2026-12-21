@@ -41,3 +41,14 @@ html .gl-pv .gl-piece-text h3 { margin-top: 0 !important; }
     width: 44px; height: 44px; border-radius: 6px; border: 1px dashed #cfc9bd; color: #8a857c;
     font-size: 10px; letter-spacing: .04em; cursor: pointer; background: #fff; }
 .gl-ed-phadd input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+
+/* ---- the archive entry in the editor ---- */
+.gl-ed-arch { background: #fbfaf7; border: 1px solid #e8e4da; border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
+.gl-ed-archgo { display: flex; align-items: center; gap: 10px; width: 100%; appearance: none; border: 1px solid #d9d4c9;
+    background: #fff; border-radius: 10px; padding: 12px; font: inherit; font-size: 13.5px; color: #16130f; cursor: pointer; margin-bottom: 8px; text-align: left; }
+.gl-ed-archgo svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+.gl-ed-archf { display: block; margin: 8px 0; }
+.gl-ed-archf b { display: block; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: #8a857c; margin-bottom: 4px; }
+.gl-ed-archf input, .gl-ed-archf textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; line-height: 1.5;
+    padding: 9px 10px; border: 1px solid #d9d4c9; border-radius: 8px; background: #fff; color: #16130f; }
+.gl-ed-archf textarea { min-height: 84px; resize: vertical; }

@@ -368,7 +368,7 @@ const CAP_PULL: Record<string, number> = {'01': -6.2, '02': -20.8, '03': -11.7, 
 
 // ---- layout: baked default (published by the maker) + optional editor draft ----
 type Edit = { price?: string; name?: string; sub?: string; desc?: string; sold?: boolean };
-type Layout = { order?: string[]; gaps?: number[]; edits?: Record<string, Edit>; added?: string[]; cats?: { en: string; ar: string }[]; photos?: Record<string, string[]> };
+type Layout = { order?: string[]; gaps?: number[]; edits?: Record<string, Edit>; added?: string[]; cats?: { en: string; ar: string }[]; photos?: Record<string, string[]>; archive?: { sub?: string; ar?: string[]; en?: string[] } };
 const CATS: { en: string; ar: string }[] = [{ en: 'Bags', ar: 'الشنط' }, { en: 'Caps', ar: 'الكابات' }, { en: 'Hoodies & Jackets', ar: 'الهوديز والجواكت' }, { en: 'Tees', ar: 'التيشيرتات' }, { en: 'Stickers', ar: 'الستيكرز' }, { en: 'Accessories', ar: 'الإكسسوارات' }];
 const BAKED: Layout = {"order": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36"], "gaps": [1000, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300], "edits": {"10": {"price": "EGP 2,800", "name": "69 Jeans Skirt", "sub": "جيبة جينز ٦٩", "desc": "Upcycled · handmade", "sold": false}, "11": {"price": "EGP 690", "name": "Long Sleeve Black Mahroussa", "sub": "لونج سليف محروسة", "desc": "Upcycled · handmade", "sold": false}, "12": {"price": "EGP 750", "name": "Black Long Sleeve Guard", "sub": "لونج سليف جارد أسود", "desc": "Upcycled · handmade", "sold": false}, "13": {"price": "EGP 750", "name": "White Guard Sleeved T-shirt", "sub": "تيشيرت جارد أبيض", "desc": "Upcycled · handmade", "sold": false}, "14": {"price": "EGP 1,500", "name": "Green Guard T-shirt", "sub": "تيشيرت جارد أخضر", "desc": "Upcycled · handmade", "sold": false}, "15": {"price": "EGP 1,500", "name": "Mr. Tshirt", "sub": "مستر تيشيرت", "desc": "Upcycled · handmade", "sold": false}, "16": {"price": "EGP 1,500", "name": "Back To School T-shirt", "sub": "باك تو سكول", "desc": "Upcycled · handmade", "sold": false}, "17": {"price": "EGP 450", "name": "Oceanduntelle Lighter Case", "sub": "جراب ولاعة", "desc": "Upcycled · handmade", "sold": false}, "18": {"price": "EGP 1,500", "name": "Glitch T-shirt", "sub": "تيشيرت جلتش", "desc": "Upcycled · handmade", "sold": true}, "19": {"price": "EGP 1,500", "name": "Red Pop Guard T-shirt", "sub": "ريد بوب جارد", "desc": "Upcycled · handmade", "sold": true}, "20": {"price": "EGP 1,500", "name": "Red Graph T-shirt", "sub": "ريد جراف", "desc": "Upcycled · handmade", "sold": true}, "21": {"price": "EGP 1,500", "name": "Mr. Sayed The Cool Sleeved", "sub": "مستر سيد", "desc": "Black tee with printed cream sleeves · handmade", "sold": false}, "22": {"price": "EGP 3,200", "name": "The Garden Hoodie", "sub": "هودي الجاردن", "desc": "Blanket fabric · handmade", "sold": false}, "23": {"price": "EGP 1,500", "name": "Lines Guard T-shirt", "sub": "تيشيرت لاينز جارد", "desc": "Layered long-sleeve, printed guard graphic · handmade", "sold": false}, "24": {"price": "EGP 750", "name": "White Mahroussa Sleeved T-shirt", "sub": "محروسة أبيض", "desc": "White long-sleeve with the Mahroussa print · handmade", "sold": false}, "25": {"price": "EGP 450", "name": "R7R7A Lighter Case", "sub": "جراب ولاعة ر٧ر٧ا", "desc": "Denim lighter case with metal rings and a carabiner · handmade", "sold": false}, "26": {"price": "EGP 16,900", "name": "Ice Tower Coverta Jacket", "sub": "جاكت أيس تاور", "desc": "Jacket cut from a vintage blanket · handmade", "sold": false}, "27": {"price": "EGP 750", "name": "Red Mahroussa Long Sleeved T-shirt", "sub": "محروسة أحمر", "desc": "Black long-sleeve with the Mahroussa print · handmade", "sold": false}, "28": {"price": "EGP 3,500", "name": "Hacker Skirt", "sub": "جيبة هاكر", "desc": "Denim skirt printed with numbers · handmade", "sold": false}, "29": {"price": "EGP 800", "name": "Greenland Pocket", "sub": "جيب جرينلاند", "desc": "Patchwork pocket from old textile · handmade", "sold": false}, "30": {"price": "EGP 1,000", "name": "Pack of Cigarettes Bag", "sub": "شنطة علبة سجاير", "desc": "Shoulder bag in the shape of a cigarette pack · handmade", "sold": false}, "31": {"price": "EGP 30", "name": "المحروسة", "sub": "ستيكرز المحروسة", "desc": "Sticker pack", "sold": false}, "32": {"price": "EGP 30", "name": "The Guard الحارس", "sub": "ستيكرز الحارس", "desc": "Sticker pack", "sold": false}, "33": {"price": "EGP 30", "name": "R7R7A Tags", "sub": "ر٧ر٧ا تاجز", "desc": "Sticker pack", "sold": false}, "34": {"price": "EGP 300", "name": "69 Flag", "sub": "علم ٦٩", "desc": "Cotton · 40 × 40 cm", "sold": false}, "35": {"price": "EGP 30", "name": "أقوال مأثورة", "sub": "أقوال مأثورة", "desc": "Sticker pack", "sold": false}, "36": {"price": "EGP 1,200", "name": "Mahroussa 69 Bag", "sub": "شنطة محروسة ٦٩", "desc": "Cream shoulder bag, hand-printed · handmade", "sold": false}, "01": {"price": "EGP 1,200", "name": "Egyptian Car Banner Bag", "sub": "شنطة بنر العربية المصرية", "desc": "Upcycled car banner · handmade", "sold": false}, "02": {"price": "EGP 6,900", "name": "69 رحرحة Bag", "sub": "شنطة ٦٩", "desc": "Upcycled · handmade", "sold": false}, "03": {"price": "EGP 2,500", "name": "Dreamy Flower Blanket Hoodie", "sub": "هودي بطانية الزهور", "desc": "Upcycled blanket fabric · handmade", "sold": false}, "04": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve", "sub": "كم الشيتا", "desc": "Long-sleeve with leopard sleeves", "sold": false}, "05": {"price": "EGP 9,600", "name": "Contemporary Greek Vest", "sub": "فيست باتشورك", "desc": "Upcycled patchwork vest · handmade", "sold": false}, "06": {"price": "EGP 2,200", "name": "The Belt", "sub": "الحزام", "desc": "Studded leather · HR buckle", "sold": false}, "07": {"price": "EGP 1,500", "name": "Smart Guard Bag", "sub": "شنطة الجارد", "desc": "Upcycled · handmade", "sold": false}, "08": {"price": "EGP 1,500", "name": "Sparkle Light Cap", "sub": "كاب سباركل", "desc": "Upcycled · handmade", "sold": false}, "09": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve 2", "sub": "كم الشيتا ٢", "desc": "Upcycled · handmade", "sold": false}}};
 // the page runs sandboxed (no localStorage), so drafts live in window.name, which survives reloads of this frame
@@ -415,6 +415,21 @@ const cachedList = (host: Element, key: string, sel: string): HTMLElement[] => {
     (box as Record<string, unknown>)[key] = next;
     return next;
 };
+// Jo edits the archive page himself. Its writing lives here, with the words it carries now as the
+// default, and the editor's archive section changes them; they travel with the rest of his layout.
+const ARCHIVE_TEXT = {
+    sub: 'أرشيف رحرحة — who we are, why we upcycle, where we stand',
+    ar: [
+        '٦٩ رحرحة فكرة قبل ما تكون حاجة تتشترى. إحنا بنفكر في اللي حوالينا: الحاجة اللي الناس شايفينها زبالة أو خلص دورها، إحنا شايفينها خامة وذاكرة وفرصة. البراند مساحة نعمل فيها فن ليه هدف، والفن ده بيوصل لوحده للملابس.',
+        'والحاجات المادية هي الدليل على الفكرة، مش العرض: قطع واحدة من واحدة، بشغل إيد في ورشتنا في القاهرة، من كوفرتة تيتا، لوحة عربية، جينز خلص دوره. مفيش نسخة تانية، ومفيش إنتاج بالجملة، وكل قطعة معمولة تعيش وتتورّث، مش تترمي.',
+        'وده كمان اللي بيفرق على الكوكب: كل قطعة من غير خامات جديدة، فبتقلل الهدوم اللي بتتحرق وتتدفن، وبتوفّر الموارد والكربون اللي كانوا هيصرفوا على قطعة جديدة. عشان كده هي مستدامة بطبيعتها.',
+    ],
+    en: [
+        '69 R7R7A is an idea before it is a thing you buy. We think about what is already around us: what most people call waste, or finished, we see as material, memory and a chance. The brand is a space to make art with a purpose, and that art makes its way, on its own, to clothes.',
+        'The material side is the proof of the idea, not the pitch: one-of-one pieces, made by hand in our workshop in Cairo, from a coverlet, an Egyptian car plate, a pair of jeans at the end of their life. No second copy, no mass production, and every piece is made to last and be passed down rather than thrown away.',
+        'That is also what it means for the planet. Every piece uses no new material, so it keeps clothes out of burning and landfill and saves the resources and carbon a new garment would cost. That is why it is sustainable by nature.',
+    ],
+};
 const EDIT_MODE = (() => { try { return /edit(=|%3D)1/i.test(window.location.href); } catch { return false; } })();
 const splitMeta = (m: string) => { const parts = m.replace(/ · sold out$/, '').split(' · '); return { price: parts[0] || '', desc: parts.slice(1).join(' · ') }; };
 const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect x="30" y="30" width="540" height="740" rx="18" fill="#f3f1ee" stroke="#c9c4bd" stroke-width="3" stroke-dasharray="14 10"/><text x="300" y="410" font-family="Arial,sans-serif" font-size="34" fill="#8a847c" text-anchor="middle">Photo coming soon</text></svg>');
@@ -453,6 +468,12 @@ function applyLayout(L: Layout) {
         const piece = PIECES.find((p) => p.n === n);
         if (piece && PHOTO_OVERRIDES[n][0]) piece.img = PHOTO_OVERRIDES[n][0];
     });
+    if (L.archive) {
+        const a = L.archive;
+        if (typeof a.sub === 'string') ARCHIVE_TEXT.sub = a.sub;
+        if (Array.isArray(a.ar)) a.ar.slice(0, 6).forEach((t, i) => { if (typeof t === 'string') ARCHIVE_TEXT.ar[i] = t; });
+        if (Array.isArray(a.en)) a.en.slice(0, 6).forEach((t, i) => { if (typeof t === 'string') ARCHIVE_TEXT.en[i] = t; });
+    }
 }
 applyLayout(BAKED);
 if (EDIT_MODE) { try { const raw = stGet().layout; if (raw) applyLayout(JSON.parse(raw)); } catch { /* none */ } }
@@ -493,7 +514,8 @@ function exportLayout(): Layout {
     Object.keys(PHOTO_OVERRIDES).forEach((n) => { if (PHOTO_OVERRIDES[n].length) photos[n] = PHOTO_OVERRIDES[n]; });
     const edits: Record<string, Edit> = {};
     PIECES.forEach((p) => { const m = splitMeta(p.meta); edits[p.n] = { price: m.price, name: p.name, sub: p.sub, desc: m.desc, sold: !!p.sold }; });
-    return { order: PIECES.map((p) => p.n), gaps: [...GAPS], edits, added: PIECES.filter((p) => p.added).map((p) => p.n), cats: CATS.map((c) => ({ en: c.en, ar: c.ar })), ...(Object.keys(photos).length ? { photos } : {}) };
+    const archive = { sub: ARCHIVE_TEXT.sub, ar: [...ARCHIVE_TEXT.ar], en: [...ARCHIVE_TEXT.en] };
+    return { order: PIECES.map((p) => p.n), gaps: [...GAPS], edits, added: PIECES.filter((p) => p.added).map((p) => p.n), cats: CATS.map((c) => ({ en: c.en, ar: c.ar })), ...(Object.keys(photos).length ? { photos } : {}), archive };
 }
 // the corridor is rebuilt when the settings sheet changes its spacing: same geometry, one multiplier
 let DEPTHS: number[] = [];
@@ -1229,7 +1251,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const suppressClick = useRef(false);
     const openRef = useRef<Piece | null>(null);
     const flyingRef = useRef<number | null>(null);
-    const [archive, setArchive] = useState(false);
+    const [archive, setArchive] = useState(() => { try { return new URL(window.location.href).searchParams.get('archive') === '1'; } catch { return false; } });
     const [doorTeaser, setDoorTeaser] = useState(false);   // the line inside the opening, after the gate swings
     const TEASER_ON = false;   // the archive teaser is dropped: Jo's own line is the invitation
     const doorOpenedAt = useRef(0);   // when the gate finished swinging
@@ -2688,21 +2710,17 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     <div className="gl-arch-head">
                         <img src={logoWhite} alt="69 R7R7A graffiti logo" className="gl-arch-logo" draggable={false} decoding="async" />
                         <h3>رحرحة</h3>
-                        <div className="gl-piece-sub">أرشيف رحرحة — who we are, why we upcycle, where we stand</div>
+                        <div className="gl-piece-sub">{ARCHIVE_TEXT.sub}</div>
                     </div>
                     <div className="gl-arch-grid">
                         {/* The statement leads, Arabic first, and the English mirrors it the way
                             the rest of the site does. It says what the label is for, what it
                             makes, and why it matters, which is what he asked the page to do. */}
                         <div className="gl-arch-statement" lang="ar" dir="rtl">
-                            <p>٦٩ رحرحة فكرة قبل ما تكون حاجة تتشترى. إحنا بنفكر في اللي حوالينا: الحاجة اللي الناس شايفينها زبالة أو خلص دورها، إحنا شايفينها خامة وذاكرة وفرصة. البراند مساحة نعمل فيها فن ليه هدف، والفن ده بيوصل لوحده للملابس.</p>
-                            <p>والحاجات المادية هي الدليل على الفكرة، مش العرض: قطع واحدة من واحدة، بشغل إيد في ورشتنا في القاهرة، من كوفرتة تيتا، لوحة عربية، جينز خلص دوره. مفيش نسخة تانية، ومفيش إنتاج بالجملة، وكل قطعة معمولة تعيش وتتورّث، مش تترمي.</p>
-                            <p>وده كمان اللي بيفرق على الكوكب: كل قطعة من غير خامات جديدة، فبتقلل الهدوم اللي بتتحرق وتتدفن، وبتوفّر الموارد والكربون اللي كانوا هيصرفوا على قطعة جديدة. عشان كده هي مستدامة بطبيعتها.</p>
+                            {ARCHIVE_TEXT.ar.map((t, i) => <p key={i}>{t}</p>)}
                         </div>
                         <div className="gl-arch-mirror" lang="en" dir="ltr">
-                            <p>69 R7R7A is an idea before it is a thing you buy. We think about what is already around us: what most people call waste, or finished, we see as material, memory and a chance. The brand is a space to make art with a purpose, and that art makes its way, on its own, to clothes.</p>
-                            <p>The material side is the proof of the idea, not the pitch: one-of-one pieces, made by hand in our workshop in Cairo, from a grandmother's coverlet, an Egyptian car plate, a pair of jeans at the end of their life. No second copy, no mass production, and every piece is made to last and be passed down rather than thrown away.</p>
-                            <p>That is also what it means for the planet. Every piece uses no new material, so it keeps clothes out of burning and landfill and saves the resources and carbon a new garment would cost. That is why it is sustainable by nature.</p>
+                            {ARCHIVE_TEXT.en.map((t, i) => <p key={i}>{t}</p>)}
                         </div>
 
                         <div className="gl-arch-sec">Press · الصحافة</div>
@@ -3479,6 +3497,26 @@ function Editor({ onPreview }: { onPreview: () => void }) {
             <div className="gl-ed-spacing"><b>مسافات بين القطع · Spacing between pieces</b><div className="gl-ed-lv">{[650, 950, 1300, 1800, 2400].map((v, k) => { const cur = GAPS[0] ?? 1300; const on = [650, 950, 1300, 1800, 2400].reduce((b, x) => (Math.abs(x - cur) < Math.abs(b - cur) ? x : b), 650) === v; return <button type="button" key={v} className={on ? 'on' : ''} onClick={() => { GAPS.fill(v); save(); }}>{k + 1}</button>; })}</div><small>1 قريب · close &nbsp;···&nbsp; 5 بعيد · far</small></div>
             <div className="gl-ed-sec-head"><b>الأسماء · Names</b><small>The name of each room, in English and in Arabic.</small></div>
             <div className="gl-ed-cats"><b>Room names · أسماء القاعات</b>{CATS.map((c, i) => (<div key={i} className="gl-ed-catrow"><input value={c.en} placeholder="English" onChange={(e) => { CATS[i].en = e.target.value; save(); }} /><input dir="rtl" value={c.ar} placeholder="بالعربي" onChange={(e) => { CATS[i].ar = e.target.value; save(); }} /></div>))}<button type="button" className="gl-ed-addcat" onClick={() => { CATS.push({ en: '', ar: '' }); save(); }}>+ Add category · زوّد قاعة</button></div>
+            <div className="gl-ed-sec-head"><b>الأرشيف · The archive</b><small>What the page behind the final door says. Change the words here and they save with the rest of the layout.</small></div>
+            <div className="gl-ed-arch">
+                <button type="button" className="gl-ed-archgo" onClick={() => { try { const u = new URL(window.location.href); u.searchParams.set('edit', '1'); u.searchParams.set('archive', '1'); window.location.href = u.toString(); } catch { /* */ } }}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16M5.5 7.5V19h13V7.5M9.5 7.5V5h5v2.5M10 11.5h4M10 15h4" /></svg>
+                    <span>افتح صفحة الأرشيف · Open the archive page</span>
+                </button>
+                <label className="gl-ed-archf"><b>السطر تحت العنوان · Subtitle</b>
+                    <input value={ARCHIVE_TEXT.sub} onChange={(e) => { ARCHIVE_TEXT.sub = e.target.value; save(); }} />
+                </label>
+                {ARCHIVE_TEXT.ar.map((t, i) => (
+                    <label className="gl-ed-archf" key={'ar' + i}><b>عربي {i + 1}</b>
+                        <textarea dir="rtl" lang="ar" value={t} onChange={(e) => { ARCHIVE_TEXT.ar[i] = e.target.value; save(); }} />
+                    </label>
+                ))}
+                {ARCHIVE_TEXT.en.map((t, i) => (
+                    <label className="gl-ed-archf" key={'en' + i}><b>English {i + 1}</b>
+                        <textarea value={t} onChange={(e) => { ARCHIVE_TEXT.en[i] = e.target.value; save(); }} />
+                    </label>
+                ))}
+            </div>
             <div className="gl-ed-sec-head"><b>القطع · Pieces</b><small>Move a piece with the arrows, tap its name to edit its details, and set the space between each pair.</small></div>
             {PIECES.map((p, i) => {
                 const m = splitMeta(p.meta); const isOpen = open === p.n;
@@ -3596,9 +3634,9 @@ export function App() {
     const appCls = appClasses(look);
     const [view, setView] = useState<View>(() => {
         if (!EDIT_MODE) { const v = stGet().nav?.v; return v === 'gallery' || v === 'about' || v === 'house' ? (v as View) : 'hero'; }
-        let pv = false;
-        try { pv = new URL(window.location.href).searchParams.get('pv') === '1'; } catch { /* */ }
-        return pv || stGet().prev ? 'gallery' : 'editor';
+        let pv = false, toArchive = false;
+        try { const q = new URL(window.location.href).searchParams; pv = q.get('pv') === '1'; toArchive = q.get('archive') === '1'; } catch { /* */ }
+        return pv || toArchive || stGet().prev ? 'gallery' : 'editor';
     });
     const [leaving, setLeaving] = useState(false);
     const busyRef = useRef(false);
