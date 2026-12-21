@@ -27,3 +27,17 @@ html .gl-pv .gl-piece-text { width: 100% !important; max-width: 100% !important;
         padding: 18px 20px calc(48px + env(safe-area-inset-bottom, 0px)) !important; }
 html .gl-pv .gl-piece-text h3 { margin-top: 0 !important; }
 }
+
+/* ---- the photo control on each product row ----
+   Jo wants to change a piece's photos himself, but it is an option, not a step: the control sits
+   quietly under the row it belongs to, a small strip of thumbnails and a pale "+ photo" label, so
+   the editor still reads simply if he never touches it. */
+.gl-ed-photos { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 2px 0 4px; }
+.gl-ed-ph { position: relative; display: block; width: 44px; height: 44px; border-radius: 6px; overflow: hidden; background: #fff; border: 1px solid #e8e4da; }
+.gl-ed-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gl-ed-ph button { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; padding: 0; line-height: 1;
+    border-radius: 50%; border: 1px solid #d9d4c9; background: #fff; color: #16130f; font-size: 13px; cursor: pointer; }
+.gl-ed-phadd { position: relative; display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 6px; border: 1px dashed #cfc9bd; color: #8a857c;
+    font-size: 10px; letter-spacing: .04em; cursor: pointer; background: #fff; }
+.gl-ed-phadd input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }

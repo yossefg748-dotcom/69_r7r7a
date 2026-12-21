@@ -368,7 +368,7 @@ const CAP_PULL: Record<string, number> = {'01': -6.2, '02': -20.8, '03': -11.7, 
 
 // ---- layout: baked default (published by the maker) + optional editor draft ----
 type Edit = { price?: string; name?: string; sub?: string; desc?: string; sold?: boolean };
-type Layout = { order?: string[]; gaps?: number[]; edits?: Record<string, Edit>; added?: string[]; cats?: { en: string; ar: string }[] };
+type Layout = { order?: string[]; gaps?: number[]; edits?: Record<string, Edit>; added?: string[]; cats?: { en: string; ar: string }[]; photos?: Record<string, string[]> };
 const CATS: { en: string; ar: string }[] = [{ en: 'Bags', ar: 'الشنط' }, { en: 'Caps', ar: 'الكابات' }, { en: 'Hoodies & Jackets', ar: 'الهوديز والجواكت' }, { en: 'Tees', ar: 'التيشيرتات' }, { en: 'Stickers', ar: 'الستيكرز' }, { en: 'Accessories', ar: 'الإكسسوارات' }];
 const BAKED: Layout = {"order": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36"], "gaps": [1000, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300], "edits": {"10": {"price": "EGP 2,800", "name": "69 Jeans Skirt", "sub": "جيبة جينز ٦٩", "desc": "Upcycled · handmade", "sold": false}, "11": {"price": "EGP 690", "name": "Long Sleeve Black Mahroussa", "sub": "لونج سليف محروسة", "desc": "Upcycled · handmade", "sold": false}, "12": {"price": "EGP 750", "name": "Black Long Sleeve Guard", "sub": "لونج سليف جارد أسود", "desc": "Upcycled · handmade", "sold": false}, "13": {"price": "EGP 750", "name": "White Guard Sleeved T-shirt", "sub": "تيشيرت جارد أبيض", "desc": "Upcycled · handmade", "sold": false}, "14": {"price": "EGP 1,500", "name": "Green Guard T-shirt", "sub": "تيشيرت جارد أخضر", "desc": "Upcycled · handmade", "sold": false}, "15": {"price": "EGP 1,500", "name": "Mr. Tshirt", "sub": "مستر تيشيرت", "desc": "Upcycled · handmade", "sold": false}, "16": {"price": "EGP 1,500", "name": "Back To School T-shirt", "sub": "باك تو سكول", "desc": "Upcycled · handmade", "sold": false}, "17": {"price": "EGP 450", "name": "Oceanduntelle Lighter Case", "sub": "جراب ولاعة", "desc": "Upcycled · handmade", "sold": false}, "18": {"price": "EGP 1,500", "name": "Glitch T-shirt", "sub": "تيشيرت جلتش", "desc": "Upcycled · handmade", "sold": true}, "19": {"price": "EGP 1,500", "name": "Red Pop Guard T-shirt", "sub": "ريد بوب جارد", "desc": "Upcycled · handmade", "sold": true}, "20": {"price": "EGP 1,500", "name": "Red Graph T-shirt", "sub": "ريد جراف", "desc": "Upcycled · handmade", "sold": true}, "21": {"price": "EGP 1,500", "name": "Mr. Sayed The Cool Sleeved", "sub": "مستر سيد", "desc": "Black tee with printed cream sleeves · handmade", "sold": false}, "22": {"price": "EGP 3,200", "name": "The Garden Hoodie", "sub": "هودي الجاردن", "desc": "Blanket fabric · handmade", "sold": false}, "23": {"price": "EGP 1,500", "name": "Lines Guard T-shirt", "sub": "تيشيرت لاينز جارد", "desc": "Layered long-sleeve, printed guard graphic · handmade", "sold": false}, "24": {"price": "EGP 750", "name": "White Mahroussa Sleeved T-shirt", "sub": "محروسة أبيض", "desc": "White long-sleeve with the Mahroussa print · handmade", "sold": false}, "25": {"price": "EGP 450", "name": "R7R7A Lighter Case", "sub": "جراب ولاعة ر٧ر٧ا", "desc": "Denim lighter case with metal rings and a carabiner · handmade", "sold": false}, "26": {"price": "EGP 16,900", "name": "Ice Tower Coverta Jacket", "sub": "جاكت أيس تاور", "desc": "Jacket cut from a vintage blanket · handmade", "sold": false}, "27": {"price": "EGP 750", "name": "Red Mahroussa Long Sleeved T-shirt", "sub": "محروسة أحمر", "desc": "Black long-sleeve with the Mahroussa print · handmade", "sold": false}, "28": {"price": "EGP 3,500", "name": "Hacker Skirt", "sub": "جيبة هاكر", "desc": "Denim skirt printed with numbers · handmade", "sold": false}, "29": {"price": "EGP 800", "name": "Greenland Pocket", "sub": "جيب جرينلاند", "desc": "Patchwork pocket from old textile · handmade", "sold": false}, "30": {"price": "EGP 1,000", "name": "Pack of Cigarettes Bag", "sub": "شنطة علبة سجاير", "desc": "Shoulder bag in the shape of a cigarette pack · handmade", "sold": false}, "31": {"price": "EGP 30", "name": "المحروسة", "sub": "ستيكرز المحروسة", "desc": "Sticker pack", "sold": false}, "32": {"price": "EGP 30", "name": "The Guard الحارس", "sub": "ستيكرز الحارس", "desc": "Sticker pack", "sold": false}, "33": {"price": "EGP 30", "name": "R7R7A Tags", "sub": "ر٧ر٧ا تاجز", "desc": "Sticker pack", "sold": false}, "34": {"price": "EGP 300", "name": "69 Flag", "sub": "علم ٦٩", "desc": "Cotton · 40 × 40 cm", "sold": false}, "35": {"price": "EGP 30", "name": "أقوال مأثورة", "sub": "أقوال مأثورة", "desc": "Sticker pack", "sold": false}, "36": {"price": "EGP 1,200", "name": "Mahroussa 69 Bag", "sub": "شنطة محروسة ٦٩", "desc": "Cream shoulder bag, hand-printed · handmade", "sold": false}, "01": {"price": "EGP 1,200", "name": "Egyptian Car Banner Bag", "sub": "شنطة بنر العربية المصرية", "desc": "Upcycled car banner · handmade", "sold": false}, "02": {"price": "EGP 6,900", "name": "69 رحرحة Bag", "sub": "شنطة ٦٩", "desc": "Upcycled · handmade", "sold": false}, "03": {"price": "EGP 2,500", "name": "Dreamy Flower Blanket Hoodie", "sub": "هودي بطانية الزهور", "desc": "Upcycled blanket fabric · handmade", "sold": false}, "04": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve", "sub": "كم الشيتا", "desc": "Long-sleeve with leopard sleeves", "sold": false}, "05": {"price": "EGP 9,600", "name": "Contemporary Greek Vest", "sub": "فيست باتشورك", "desc": "Upcycled patchwork vest · handmade", "sold": false}, "06": {"price": "EGP 2,200", "name": "The Belt", "sub": "الحزام", "desc": "Studded leather · HR buckle", "sold": false}, "07": {"price": "EGP 1,500", "name": "Smart Guard Bag", "sub": "شنطة الجارد", "desc": "Upcycled · handmade", "sold": false}, "08": {"price": "EGP 1,500", "name": "Sparkle Light Cap", "sub": "كاب سباركل", "desc": "Upcycled · handmade", "sold": false}, "09": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve 2", "sub": "كم الشيتا ٢", "desc": "Upcycled · handmade", "sold": false}}};
 // the page runs sandboxed (no localStorage), so drafts live in window.name, which survives reloads of this frame
@@ -400,6 +400,11 @@ const cachedList = (host: Element, key: string, sel: string): HTMLElement[] => {
 const EDIT_MODE = (() => { try { return /edit(=|%3D)1/i.test(window.location.href); } catch { return false; } })();
 const splitMeta = (m: string) => { const parts = m.replace(/ · sold out$/, '').split(' · '); return { price: parts[0] || '', desc: parts.slice(1).join(' · ') }; };
 const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect x="30" y="30" width="540" height="740" rx="18" fill="#f3f1ee" stroke="#c9c4bd" stroke-width="3" stroke-dasharray="14 10"/><text x="300" y="410" font-family="Arial,sans-serif" font-size="34" fill="#8a847c" text-anchor="middle">Photo coming soon</text></svg>');
+// Jo changes a piece's photos himself in the editor. They live here, as compressed data URLs, and
+// travel with the rest of the layout through the same code he already copies to publish.
+const PHOTO_OVERRIDES: Record<string, string[]> = {};
+const ORIG_IMG: Record<string, string> = {};
+PIECES.forEach((p) => { ORIG_IMG[p.n] = p.img; });
 const ORIG_SIDES = PIECES.map((p) => p.side);
 const addNew = (ids?: string[]) => { (ids || []).forEach((id) => { if (PIECES.some((p) => p.n === id)) return; PIECES.push({ n: id, img: PLACEHOLDER, alt: 'New piece', name: 'New piece', sub: 'قطعة جديدة', meta: 'EGP 0 · Handmade', side: 'left', top: 0, added: true } as Piece); }); };
 addNew(BAKED.added);
@@ -423,14 +428,54 @@ function applyLayout(L: Layout) {
     });
     if (L.cats) L.cats.forEach((c, i) => { if (!CATS[i] && c) CATS.push({ en: String(c.en || ''), ar: String(c.ar || '') }); if (CATS[i] && c) { if (typeof c.en === 'string') CATS[i].en = c.en; if (typeof c.ar === 'string') CATS[i].ar = c.ar; } });
     if (L.gaps) L.gaps.forEach((g, i) => { if (i < GAPS.length && g >= 250 && g <= 3200) GAPS[i] = g; });
+    if (L.photos) Object.keys(L.photos).forEach((n) => {
+        const list = (L.photos as Record<string, string[]>)[n];
+        if (!Array.isArray(list) || !list.length) return;
+        PHOTO_OVERRIDES[n] = list.filter((x) => typeof x === 'string' && x.startsWith('data:image/'));
+        const piece = PIECES.find((p) => p.n === n);
+        if (piece && PHOTO_OVERRIDES[n][0]) piece.img = PHOTO_OVERRIDES[n][0];
+    });
 }
 applyLayout(BAKED);
 if (EDIT_MODE) { try { const raw = stGet().layout; if (raw) applyLayout(JSON.parse(raw)); } catch { /* none */ } }
 PIECES.forEach((p, i) => { p.side = SIDES[i]; p.num = String(i + 1).padStart(2, '0'); });
+// A photo must not make the shop slow on his phone: every file is drawn down to at most 1000px on
+// its long edge and re-encoded as JPEG, stepping the quality down until it fits the budget. That is
+// roughly 90-150 KB a photo, and the editor shows the running total.
+const PHOTO_MAX_EDGE = 1000;
+const PHOTO_BUDGET = 150 * 1024;
+const compressPhoto = (file: File): Promise<string> => new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+        try {
+            const scale = Math.min(1, PHOTO_MAX_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
+            const w = Math.max(1, Math.round(img.naturalWidth * scale));
+            const h = Math.max(1, Math.round(img.naturalHeight * scale));
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            const cx = cv.getContext('2d');
+            if (!cx) { reject(new Error('no canvas')); return; }
+            cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
+            cx.drawImage(img, 0, 0, w, h);
+            let q = 0.74;
+            let out = cv.toDataURL('image/jpeg', q);
+            while (out.length * 0.75 > PHOTO_BUDGET && q > 0.42) { q -= 0.08; out = cv.toDataURL('image/jpeg', q); }
+            URL.revokeObjectURL(url);
+            resolve(out);
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+    img.src = url;
+});
+const photoBytes = (src: string) => Math.round((src.length - src.indexOf(',') - 1) * 0.75);
+
 function exportLayout(): Layout {
+    const photos: Record<string, string[]> = {};
+    Object.keys(PHOTO_OVERRIDES).forEach((n) => { if (PHOTO_OVERRIDES[n].length) photos[n] = PHOTO_OVERRIDES[n]; });
     const edits: Record<string, Edit> = {};
     PIECES.forEach((p) => { const m = splitMeta(p.meta); edits[p.n] = { price: m.price, name: p.name, sub: p.sub, desc: m.desc, sold: !!p.sold }; });
-    return { order: PIECES.map((p) => p.n), gaps: [...GAPS], edits, added: PIECES.filter((p) => p.added).map((p) => p.n), cats: CATS.map((c) => ({ en: c.en, ar: c.ar })) };
+    return { order: PIECES.map((p) => p.n), gaps: [...GAPS], edits, added: PIECES.filter((p) => p.added).map((p) => p.n), cats: CATS.map((c) => ({ en: c.en, ar: c.ar })), ...(Object.keys(photos).length ? { photos } : {}) };
 }
 // the corridor is rebuilt when the settings sheet changes its spacing: same geometry, one multiplier
 let DEPTHS: number[] = [];
@@ -3090,7 +3135,7 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, [onClose]);
-    const photos = PHOTOS[piece.n] || [piece.img];
+    const photos = (PHOTO_OVERRIDES[piece.n] && PHOTO_OVERRIDES[piece.n].length) ? PHOTO_OVERRIDES[piece.n] : (PHOTOS[piece.n] || [piece.img]);
     const [idx, setIdx] = useState(0);
     const idxRef = useRef(0);
     const closeRef = useRef(onClose);
@@ -3371,6 +3416,30 @@ function Editor({ onPreview }: { onPreview: () => void }) {
     };
     const removeAdded = (p: Piece) => { const i = PIECES.indexOf(p); if (i < 0) return; PIECES.splice(i, 1); PIECES.forEach((q, k) => { q.side = SIDES[k]; q.num = String(k + 1).padStart(2, '0'); }); SIDES.length = PIECES.length; if (PIECES.length % 2 === 0) GAPS.pop(); setOpen(null); save(); };
     const upd = (p: Piece, e: Edit) => { applyLayout({ edits: { [p.n]: e } }); save(); };
+    const [busyPhoto, setBusyPhoto] = useState('');
+    // photos are quietly available on each row: pick one or several, they are compressed here and
+    // shown on the piece straight away, and the first one becomes the piece's photo
+    const addPhotos = async (p: Piece, files: FileList | null) => {
+        if (!files || !files.length) return;
+        setBusyPhoto(p.n);
+        const list = (PHOTO_OVERRIDES[p.n] || []).slice();
+        for (const f of Array.from(files).slice(0, 6)) {
+            try { list.push(await compressPhoto(f)); } catch { /* skip a file that will not read */ }
+        }
+        PHOTO_OVERRIDES[p.n] = list.slice(0, 6);
+        const piece = PIECES.find((x) => x.n === p.n);
+        if (piece && PHOTO_OVERRIDES[p.n][0]) piece.img = PHOTO_OVERRIDES[p.n][0];
+        setBusyPhoto('');
+        save();
+    };
+    const dropPhoto = (p: Piece, k: number) => {
+        const list = (PHOTO_OVERRIDES[p.n] || []).slice();
+        list.splice(k, 1);
+        if (list.length) PHOTO_OVERRIDES[p.n] = list; else delete PHOTO_OVERRIDES[p.n];
+        const piece = PIECES.find((x) => x.n === p.n);
+        if (piece) piece.img = list[0] || ORIG_IMG[p.n] || piece.img;
+        save();
+    };
     const copy = async () => {
         const c = btoa(unescape(encodeURIComponent(JSON.stringify(exportLayout()))));
         setCode(c);
@@ -3402,6 +3471,18 @@ function Editor({ onPreview }: { onPreview: () => void }) {
                             <div className="gl-ed-name" onClick={() => setOpen(isOpen ? null : p.n)}><b>{p.num} · {p.name}{p.sold ? ' · SOLD' : ''}{p.added ? ' · NEW' : ''}</b><span>{m.price}</span></div>
                             <button type="button" onClick={() => move(i, -1)} aria-label="Move up">▲</button>
                             <button type="button" onClick={() => move(i, 1)} aria-label="Move down">▼</button>
+                        </div>
+                        <div className="gl-ed-photos">
+                            {(PHOTO_OVERRIDES[p.n] || []).map((src, k) => (
+                                <span className="gl-ed-ph" key={k}>
+                                    <img src={src} alt="" />
+                                    <button type="button" aria-label="Remove photo" onClick={() => dropPhoto(p, k)}>×</button>
+                                </span>
+                            ))}
+                            <label className="gl-ed-phadd" title="Change or add photos">
+                                <input type="file" accept="image/*" multiple onChange={(e) => { void addPhotos(p, e.currentTarget.files); e.currentTarget.value = ''; }} />
+                                <span>{busyPhoto === p.n ? '…' : '+ photo'}</span>
+                            </label>
                         </div>
                         {isOpen && (
                             <div className="gl-ed-form">
