@@ -1725,7 +1725,11 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                           if (want > cur && devPx < upAt * 1.06) want = cur;
                           if (want < cur && devPx > dnAt * 0.94) want = cur;
                       }
-                      if (want !== cur) { im.dataset.q = String(want); im.src = variantUrl(im.dataset.key, want) || im.dataset.full || ''; }
+                      // the work he is standing at keeps the file the presentation gave it: the wall
+                      // arithmetic below measures where it hangs, not where it is drawn, and would
+                      // pull it back down to the 256 the moment it is presented.
+                      const pinned = i === liveI && cur >= 384;
+                      if (!pinned && want !== cur) { im.dataset.q = String(want); im.src = variantUrl(im.dataset.key, want) || im.dataset.full || ''; }
                   } }
                 // the corridor's own shade: the piece he stands at stays at normal light, the
                 // ones further in carry a light shadow, and the whole grade eases back toward
@@ -1752,6 +1756,17 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         // the camera: a fragment of a bag filling the screen, cropped top and bottom.
                         const relGoal = DEPTHS[i] - targetRef.current;
                         el.style.setProperty('--closer', `${Math.max(0, relGoal - PRESENT_AT).toFixed(1)}px`);
+                        // Jo: the work he stands at is drawn at its reading size, about 970 device px,
+                        // but its file was chosen from where it hangs on the wall - 312 px there - so
+                        // the one work he is actually looking at stayed on the 256 file and read soft.
+                        // The presented size is fixed by the presentation, so the file can be chosen
+                        // here, once, when the work becomes the one: its best file, 640 where the
+                        // photo has one, 384 otherwise.
+                        { const imL = el.querySelector<HTMLImageElement>('img.gl-front');
+                          if (imL && imL.dataset.key && imL.dataset.fallback !== '1') {
+                              const best = imL.dataset.big === '1' ? 640 : 384;
+                              if (+(imL.dataset.q || 64) < best) { imL.dataset.q = String(best); imL.src = variantUrl(imL.dataset.key, best) || imL.dataset.full || ''; }
+                          } }
                         // the work is about to cross the corridor, and the caption is pinned to it:
                         // keep the loop awake through the move and read the box once it has settled,
                         // so the name ends up under the piece he is looking at
