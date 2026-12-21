@@ -405,3 +405,17 @@ html body .gl-endwall .gl-door-enter {
     pointer-events: none !important; z-index: 3 !important;
 }
 html.gl-door-near body .gl-endwall .gl-door-enter { opacity: 1; }
+
+/* Smoothness on phones: a drop-shadow filter is re-drawn every frame while the walk moves the
+   works, and it was on all 37 of them at once. The contact shadow now stays on the work he is at
+   (and the one he is reaching); the rest, small and far, carry none. The hidden halos also stop
+   asking for their own compositor layers. */
+html body .gl-scene .gl-frame:not([data-live="1"]):not([data-near="1"]) .gl-mat img.gl-front { filter: none !important; }
+html body .gl-frame .gl-halo { will-change: auto !important; animation: none !important; }
+
+/* Dollar guide next to EGP prices, and the shipping & orders block on the archive page */
+.gl-price-usd { font-size: 12.5px; color: #6b665e; margin-top: 2px; letter-spacing: .02em; }
+.gl-usd { font-size: .8em; font-weight: 500; color: #6b665e; margin-left: 6px; letter-spacing: 0; white-space: nowrap; }
+.gl-cart-total b .gl-usd { display: block; text-align: right; margin: 2px 0 0; font-size: 12px; }
+.gl-about .gl-ship dd a { color: inherit; font-weight: 700; text-decoration: underline; }
+html body .gl-archive .gl-arch-foot { display: flex; gap: 14px; flex-wrap: wrap; }

@@ -1,7 +1,5 @@
 import { FOOT_RIGHT, FOOT_LEFT, footPath } from './footprint';
-import { SPARROW_SOUND } from './sparrowSound';
-import { STEP_TAKES } from './stepSound';
-import { DOOR_CREAK } from './doorCreak';
+// the sounds are fetched only when sound actually starts, so they no longer weigh on the first load
 import skyArt from './photos/sky.webp';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Caption, Closing, Facts, FileCard, Paragraph, TextLink } from '@instinct/files';
@@ -835,6 +833,13 @@ const TRANSFER_METHODS = [
 type TransferId = (typeof TRANSFER_METHODS)[number]['id'];
 const priceOf = (p: Piece) => (String(p.meta || '').match(/EGP\s*[\d,]+/) || [''])[0];
 const priceNum = (p: Piece) => { const m = String(p.meta || '').match(/EGP\s*([\d,]+)/); return m ? +m[1].replace(/,/g, '') : 0; };
+// The dollar figure is a guide for visitors abroad, next to the EGP price; the order stays in EGP.
+const USD_RATE = +((CFG.order as { usdRate?: number }).usdRate || 0);
+const usdOf = (egp: number) => (egp > 0 && USD_RATE > 0 ? `≈ $${Math.max(1, Math.round(egp / USD_RATE)).toLocaleString('en-US')}` : '');
+const egpIn = (t: string) => { const m = String(t || '').match(/([\d,]+)/); return m ? +m[1].replace(/,/g, '') : 0; };
+type ShipInfo = { deliveryDays?: string; deliveryDaysAr?: string; exchange?: string; exchangeAr?: string; abroad?: string; abroadAr?: string };
+const SHIP: ShipInfo = ((CFG.order as { shipping?: ShipInfo }).shipping) || {};
+const TIKTOK = String((CFG.order as { tiktok?: string }).tiktok || '');
 // A customer types what they see: English name, Arabic name, or a number. Case, spaces,
 // punctuation, Arabic harakat and the alef/ya/ta-marbuta variants are all folded away, so
 // "الرحلة" and "الرحله" and "el r7r7a" all land on the same piece.
@@ -889,11 +894,13 @@ const flushCreak = () => { const q = creakPending; creakPending = []; q.forEach(
 const loadCreak = (ctx: AudioContext) => {
     if (creakBuf || creakLoading) return;
     creakLoading = true;
-    try {
-        const bin = atob(DOOR_CREAK.split(',')[1]); const ab = new Uint8Array(bin.length);
-        for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
-        ctx.decodeAudioData(ab.buffer, (b) => { creakBuf = b; creakLoading = false; flushCreak(); }, () => { creakLoading = false; });
-    } catch { creakLoading = false; }
+    import('./doorCreak').then(({ DOOR_CREAK }) => {
+        try {
+            const bin = atob(DOOR_CREAK.split(',')[1]); const ab = new Uint8Array(bin.length);
+            for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
+            ctx.decodeAudioData(ab.buffer, (b) => { creakBuf = b; creakLoading = false; flushCreak(); }, () => { creakLoading = false; });
+        } catch { creakLoading = false; }
+    }, () => { creakLoading = false; });
 };
 // real old-door creak (CC0, BigSoundBank "Creaking Door #2"), played once as the door swings open
 const playCreak = (dur?: number, _vol?: number) => {
@@ -943,12 +950,14 @@ let sparrowLoading = false;
 const loadSparrow = (ctx: AudioContext) => {
     if (sparrowBuf || sparrowLoading) return;
     sparrowLoading = true;
-    try {
-        const bin = atob(SPARROW_SOUND.split(',')[1]);
-        const ab = new Uint8Array(bin.length);
-        for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
-        ctx.decodeAudioData(ab.buffer, (b) => { sparrowBuf = b; sparrowLoading = false; }, () => { sparrowLoading = false; });
-    } catch { sparrowLoading = false; }
+    import('./sparrowSound').then(({ SPARROW_SOUND }) => {
+        try {
+            const bin = atob(SPARROW_SOUND.split(',')[1]);
+            const ab = new Uint8Array(bin.length);
+            for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
+            ctx.decodeAudioData(ab.buffer, (b) => { sparrowBuf = b; sparrowLoading = false; }, () => { sparrowLoading = false; });
+        } catch { sparrowLoading = false; }
+    }, () => { sparrowLoading = false; });
 };
 const playBird = (ctx: AudioContext, out: AudioNode, wet: AudioNode, at: number, far: number) => {
     if (!sparrowBuf) return;
@@ -980,6 +989,28 @@ const playBird = (ctx: AudioContext, out: AudioNode, wet: AudioNode, at: number,
 // keeps the original, which is the only place a piece is shown big.
 export const variantUrl = (key: string | undefined, q: number) =>
     key ? `img/${key}-${q}.webp` : '';
+// A file change on a work no longer swaps the src straight away: the new file is fetched and
+// decoded off the main thread first, and only then put on the wall. Before, every change made the
+// browser decode a photo in the middle of a walk frame - the stutter, and the moment of a blurred
+// or empty work while the sharper file arrived.
+const swapIn = (im: HTMLImageElement, url: string) => {
+    if (!url || im.dataset.pending === url || im.getAttribute('src') === url) return;
+    im.dataset.pending = url;
+    const pre = new Image();
+    pre.decoding = 'async';
+    pre.src = url;
+    const put = () => { if (im.dataset.pending === url) { im.src = url; delete im.dataset.pending; } };
+    if (typeof pre.decode === 'function') pre.decode().then(put, put); else { pre.onload = put; pre.onerror = put; }
+};
+// warm the browser cache with the files a walk is about to ask for, a few at a time, when idle
+const warmed = new Set<string>();
+const warm = (urls: (string | undefined)[]) => {
+    const todo = urls.filter((u): u is string => !!u && !warmed.has(u));
+    if (!todo.length) return;
+    const run = () => todo.forEach((u) => { warmed.add(u); const im = new Image(); im.decoding = 'async'; im.src = u; });
+    const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+    if (ric) ric(run, { timeout: 1500 }); else window.setTimeout(run, 200);
+};
 // The photos whose own file is wide enough to give the work he stands at a 640-pixel variant.
 // The rest top out at 384, which is already four fifths of their source. Only the nearest work
 // ever asks for one, so the walk costs the same as before for everything else.
@@ -1161,16 +1192,18 @@ const loadSteps = (ctx: AudioContext) => {
     if (stepLoading || stepTried) return;
     stepTried = true;
     stepLoading = true;
-    let left = STEP_TAKES.length;
-    const done = () => { if (--left === 0) stepLoading = false; };
-    STEP_TAKES.forEach((url, i) => {
-        try {
-            const bin = atob(url.split(',')[1]);
-            const ab = new Uint8Array(bin.length);
-            for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
-            ctx.decodeAudioData(ab.buffer, (b) => { stepBufs[i] = b; done(); }, done);
-        } catch { done(); }
-    });
+    import('./stepSound').then(({ STEP_TAKES }) => {
+        let left = STEP_TAKES.length;
+        const done = () => { if (--left === 0) stepLoading = false; };
+        STEP_TAKES.forEach((url, i) => {
+            try {
+                const bin = atob(url.split(',')[1]);
+                const ab = new Uint8Array(bin.length);
+                for (let k = 0; k < bin.length; k++) ab[k] = bin.charCodeAt(k);
+                ctx.decodeAudioData(ab.buffer, (b) => { stepBufs[i] = b; done(); }, done);
+            } catch { done(); }
+        });
+    }, () => { stepLoading = false; });
 };
 // one footfall: a take, a hair louder or quieter and a hair slower or quicker, because a person
 // is not a metronome
@@ -1817,7 +1850,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                       // arithmetic below measures where it hangs, not where it is drawn, and would
                       // pull it back down to the 256 the moment it is presented.
                       const pinned = i === liveI && cur >= 384;
-                      if (!pinned && want !== cur) { im.dataset.q = String(want); im.src = variantUrl(im.dataset.key, want) || im.dataset.full || ''; }
+                      if (!pinned && want !== cur) { im.dataset.q = String(want); swapIn(im, variantUrl(im.dataset.key, want) || im.dataset.full || ''); }
                   } }
                 // the corridor's own shade: the piece he stands at stays at normal light, the
                 // ones further in carry a light shadow, and the whole grade eases back toward
@@ -1871,7 +1904,10 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         { const imL = el.querySelector<HTMLImageElement>('img.gl-front');
                           if (imL && imL.dataset.key && imL.dataset.fallback !== '1') {
                               const best = imL.dataset.big === '1' ? 640 : 384;
-                              if (+(imL.dataset.q || 64) < best) { imL.dataset.q = String(best); imL.src = variantUrl(imL.dataset.key, best) || imL.dataset.full || ''; }
+                              if (+(imL.dataset.q || 64) < best) { imL.dataset.q = String(best); swapIn(imL, variantUrl(imL.dataset.key, best) || imL.dataset.full || ''); }
+                              // and the next works along the walk get their files ready before he reaches them
+                              if (!warmed.size) warm(PIECES.map((x) => variantUrl(x.key, 256)));
+                              warm([1, 2, 3].flatMap((d) => { const nx = PIECES[i + d]; return nx ? [variantUrl(nx.key, 384), nx.key && BIG640.has(nx.key) ? variantUrl(nx.key, 640) : undefined] : []; }));
                           } }
                         // the work is about to cross the corridor, and the caption is pinned to it:
                         // keep the loop awake through the move and read the box once it has settled,
@@ -3063,6 +3099,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     </div>
                     <div className="gl-arch-foot">
                         <TextLink className="gl-order" href="https://www.instagram.com/69_r7r7a/" target="_blank" rel="noopener noreferrer"><span>@69_r7r7a ↗</span></TextLink>
+                        {TIKTOK && <TextLink className="gl-order" href={TIKTOK} target="_blank" rel="noopener noreferrer"><span>TikTok ↗</span></TextLink>}
                     </div>
                 </div>
             </div>
@@ -3157,7 +3194,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                 ))}
                             </ul>
                             <div className="gl-cart-foot">
-                                <div className="gl-cart-total"><span>Total</span><b>EGP {cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0).toLocaleString('en-US')}</b></div>
+                                <div className="gl-cart-total"><span>Total</span><b>EGP {cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0).toLocaleString('en-US')}<small className="gl-usd">{usdOf(cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0))}</small></b></div>
                                 <a className="gl-cart-order" href={cartHref} target="_blank" rel="noopener noreferrer">Order on WhatsApp ↗</a>
                                 <div className="gl-cart-pay">
                                     <span className="gl-cart-paylabel">or pay by transfer · <span lang="ar" dir="rtl">أو ادفع بتحويل</span></span>
@@ -3362,6 +3399,15 @@ function About({ onBack }: { onBack: () => void }) {
 
                 <div className="gl-about-sec">Press · الصحافة</div>
                 <ul className="gl-about-press">{ABOUT_PRESS.map((p) => (<li key={p}>{p}</li>))}</ul>
+
+                <div className="gl-about-sec">Shipping &amp; orders · الشحن والطلبات</div>
+                <dl className="gl-about-card gl-ship">
+                    <div><dt>Egypt</dt><dd dir="auto">التوصيل جوه مصر: {GOVS.filter((g) => priced(g.en)).map((g) => `${g.ar} ${feeFor(g.en)} جنيه`).join(' · ')}{SHIP.deliveryDaysAr ? ` — ${SHIP.deliveryDaysAr}` : ''}{SHIP.deliveryDays ? <><br /><bdi dir="ltr">{SHIP.deliveryDays}</bdi></> : null}</dd></div>
+                    <div><dt>Worldwide</dt><dd dir="auto">{SHIP.abroadAr || 'بنشحن لكل العالم، وتكلفة الشحن وطريقة الدفع بتوصلك على واتساب.'}<br /><bdi dir="ltr">{SHIP.abroad || 'We ship worldwide: the cost and how to pay come to you on WhatsApp.'}</bdi></dd></div>
+                    <div><dt>Paying</dt><dd dir="auto">{TRANSFER_METHODS.map((t) => t.ar).join(' أو ')}، وبعدها صورة التحويل على واتساب. كل طلب بيتأكد بالإيد.<br /><bdi dir="ltr">{TRANSFER_METHODS.map((t) => t.label).join(' or ')}, then the screenshot on WhatsApp.</bdi></dd></div>
+                    {(SHIP.exchange || SHIP.exchangeAr) && <div><dt>Exchange</dt><dd dir="auto">{SHIP.exchangeAr}{SHIP.exchange ? <><br /><bdi dir="ltr">{SHIP.exchange}</bdi></> : null}</dd></div>}
+                    <div><dt>Questions</dt><dd dir="auto"><a href={`https://wa.me/${ORDER_PHONE}`} target="_blank" rel="noopener noreferrer">واتساب · WhatsApp ↗</a></dd></div>
+                </dl>
 
                 <div className="gl-about-sec">Find us · الحضور</div>
                 <p className="gl-about-p">إنستجرام وتيك توك: <bdi dir="ltr">@69_r7r7a</bdi><br /><span className="gl-about-addr" dir="ltr"><span className="gl-addr-seg"><bdi dir="rtl">رحرحة · الله المستعان</bdi> ·</span>{" "}<span className="gl-addr-seg">1 of 69 For Immortality ·</span>{" "}<span className="gl-addr-seg">Handmade Stuff ·</span>{" "}<span className="gl-addr-seg">Cairo → Worldwide</span></span></p>
@@ -3804,6 +3850,7 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                                     <div className="gl-buy">
                                         <div className="gl-buy-l">
                                             <div className="gl-price">{m[1]}</div>
+                                            {usdOf(egpIn(m[1])) && <div className="gl-price-usd">{usdOf(egpIn(m[1]))}</div>}
                                         </div>
                                         <div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : (<><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer" onClick={(e: React.MouseEvent) => { if (openOrderForm) { e.preventDefault(); openOrderForm(piece); } }}>{/* Jo: the mark says where the tap goes - a proper small icon, never an emoji in the type */}Order now<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style={{ width: '1.05em', height: '1.05em', marginLeft: '8px', marginRight: '0', verticalAlign: '-0.12em', fill: 'currentColor' }}><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg></TextLink>{onAdd && <button type="button" className="gl-addcart" onClick={() => onAdd(piece)}>{inCart ? 'In your cart ✓' : 'Add to cart'}</button>}</>)}</div>
                                     </div>
@@ -4150,7 +4197,7 @@ function OrderSheet() {
                 </label>
                 <p className="gl-of-sum">
                     <span>التوصيل · Delivery <i>{priced(gov) ? `EGP ${feeFor(gov)}` : '—'}</i></span>
-                    {feeOfPrice(splitMeta(piece.meta).price) > 0 && <span>الإجمالي · Total <b>EGP {(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov)).toLocaleString('en-US')}</b></span>}
+                    {feeOfPrice(splitMeta(piece.meta).price) > 0 && <span>الإجمالي · Total <b>EGP {(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov)).toLocaleString('en-US')}</b> <span className="gl-usd">{usdOf(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov))}</span></span>}
                 </p>
                 {field('email', 'الإيميل · Email', 'you@example.com', 'email')}
                 {err && <p className="gl-of-err">{err}</p>}
