@@ -1929,7 +1929,9 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                     let lit = 0;
                                     gs.forEach((g, i) => {
                                         const land = Math.max(0, Math.min(1, (t - i * STEP_S) / 0.22));
-                                        const away = Math.max(0, Math.min(1, (t - STEP_S * 1.5 - i * STEP_S) / 1.9));
+                                        // it leaves quickly once it has landed: a slow fade put a pale grey plate on the
+                                        // floor for two seconds, which is the ghost he photographed
+                                        const away = Math.max(0, Math.min(1, (t - STEP_S * 1.15 - i * STEP_S) / 0.95));
                                         // a hundredth is finer than the eye reads in a print in the
                                         // dust, and it is the difference between writing this
                                         // element every frame and writing it a handful of times
@@ -1976,7 +1978,12 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                             // large because they are near, the way his own sketch drew them.
                             // The nearest print is allowed to run off the bottom edge: that is
                             // what a print at your own feet does.
-                            const zNear = c + 0.75 * S;
+                            // Jo, at the entrance: the nearest print used to sit 0.75 m ahead, where it
+                            // projected 91 px wide by 432 px tall - a grey smear behind the caption and the
+                            // price, read as a plate with nothing in it rather than as a foot. The run now
+                            // starts where a foot first reads as a foot: far enough that the whole print sits
+                            // below the caption line and inside the floor, near enough to be at his feet.
+                            const zNear = c + 1.55 * S;
                             void minD;
                             const smooth = (t: number) => t * t * (3 - 2 * t);
                             const h1 = (n: number, s: number) => { const x = Math.sin(n * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -2037,7 +2044,20 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                 // and while the run is being laid, each print gives up a little of
                                 // itself as the next one lands ahead of it
                                 const handed = 1 - 0.42 * Math.min(1, Math.max(0, (since - (i + 1) * STEP_S) / 0.20));
-                                const ink = gone * behind * walkedOff * tail * handed * (0.38 + 0.10 * (1 - i / prints.length));
+                                // and a print that projects too small to read as a foot is not drawn at all:
+                                // under ~26 px it is a grey blob in the floor, which is what he saw as a ghost
+                                // plate hanging in the corridor. The run simply ends where the feet stop reading.
+                                const wNow = wid * (persp / (persp + rel)) * 1000 / iw;
+                                // and only the nearest three prints are laid at all: the caption and the
+                                // price line sit at 71% of the frame, and a print further up the floor runs
+                                // straight through them - text with a footprint on it is not a clean page.
+                                // Three prints still read as someone who just walked in, and they stay below
+                                // the words at every stop where the run is drawn.
+                                const reads = i < 2 ? Math.max(0, Math.min(1, (wNow - 24) / 8)) : 0;
+                                // two prints, not seven: at three metres a foot projects 22 px and reads as a pale
+                                // rounded smudge - the ghost he saw down the hall. Only the pair near enough to
+                                // read as feet is laid, and the far one of the pair is lighter than the near one.
+                                const ink = gone * behind * walkedOff * tail * handed * reads * (0.30 + 0.08 * (1 - i / prints.length)) * (1 - 0.22 * i);
                                 sole.setAttribute('opacity', ink.toFixed(3));
                                 bars.setAttribute('opacity', (ink * 0.62).toFixed(3));
                                 lines.setAttribute('opacity', (ink * 0.72).toFixed(3));
