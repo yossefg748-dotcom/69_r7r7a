@@ -367,9 +367,32 @@ const PIECES: Piece[] = [
 // width, so every label sits directly under its piece instead of below the empty PNG.
 const CAP_PULL: Record<string, number> = {'01': -6.2, '02': -20.8, '03': -11.7, '04': -38.3, '05': -9.8, '06': -37.3, '07': -6.2, '08': -13.6, '09': -37.8, '10': -26.7, '11': -36.9, '12': -39.2, '13': -33.5, '14': -39.0, '15': -35.1, '16': -36.1, '17': -6.2, '18': -36.1, '19': -35.0, '20': -36.8, '21': -0.0, '22': -0.0, '23': -0.0, '24': -0.0, '25': -0.0, '26': -0.0, '27': -0.0, '28': -0.0, '29': -0.0, '30': -0.0, '31': -0.0, '32': -0.0, '33': -0.0, '34': -0.0, '35': -0.0, '36': -0.0};
 
+// ---- delivery ----
+// Jo: the 27 governorates and outside Egypt, with what it costs to send a piece there. Cairo is the
+// one he ships from, so it is the one the order sheet starts on; every place starts at 100 EGP so no
+// price is ever blank, and he sets the real numbers himself in the editor.
+const GOVS: { en: string; ar: string }[] = [
+    { en: 'Cairo', ar: 'القاهرة' }, { en: 'Giza', ar: 'الجيزة' }, { en: 'Alexandria', ar: 'الإسكندرية' },
+    { en: 'Qalyubia', ar: 'القليوبية' }, { en: 'Dakahlia', ar: 'الدقهلية' }, { en: 'Sharqia', ar: 'الشرقية' },
+    { en: 'Gharbia', ar: 'الغربية' }, { en: 'Menofia', ar: 'المنوفية' }, { en: 'Beheira', ar: 'البحيرة' },
+    { en: 'Kafr El Sheikh', ar: 'كفر الشيخ' }, { en: 'Damietta', ar: 'دمياط' }, { en: 'Port Said', ar: 'بورسعيد' },
+    { en: 'Ismailia', ar: 'الإسماعيلية' }, { en: 'Suez', ar: 'السويس' }, { en: 'North Sinai', ar: 'شمال سيناء' },
+    { en: 'South Sinai', ar: 'جنوب سيناء' }, { en: 'Red Sea', ar: 'البحر الأحمر' }, { en: 'Fayoum', ar: 'الفيوم' },
+    { en: 'Beni Suef', ar: 'بني سويف' }, { en: 'Minya', ar: 'المنيا' }, { en: 'Assiut', ar: 'أسيوط' },
+    { en: 'Sohag', ar: 'سوهاج' }, { en: 'Qena', ar: 'قنا' }, { en: 'Luxor', ar: 'الأقصر' },
+    { en: 'Aswan', ar: 'أسوان' }, { en: 'New Valley', ar: 'الوادي الجديد' }, { en: 'Matrouh', ar: 'مطروح' },
+    { en: 'Outside Egypt', ar: 'خارج مصر' },
+];
+const DELIVERY: Record<string, number> = {};
+GOVS.forEach((g) => { DELIVERY[g.en] = 100; });
+const GOV_DEFAULT = 'Cairo';
+const feeFor = (g: string) => { const v = DELIVERY[g]; return typeof v === 'number' && v >= 0 ? v : 100; };
+// the price on a piece is written the way it is shown ("EGP 690"); the total needs the number
+const feeOfPrice = (price: string) => { const m = /([0-9][0-9,\s]*)/.exec(price || ''); return m ? +m[1].replace(/[^0-9]/g, '') : 0; };
+
 // ---- layout: baked default (published by the maker) + optional editor draft ----
 type Edit = { price?: string; name?: string; sub?: string; desc?: string; sold?: boolean; psz?: number };
-type Layout = { order?: string[]; gaps?: number[]; edits?: Record<string, Edit>; added?: string[]; cats?: { en: string; ar: string }[]; photos?: Record<string, string[]>; archive?: { sub?: string; ar?: string[]; en?: string[] } };
+type Layout = { order?: string[]; gaps?: number[]; edits?: Record<string, Edit>; added?: string[]; cats?: { en: string; ar: string }[]; photos?: Record<string, string[]>; archive?: { sub?: string; ar?: string[]; en?: string[] }; delivery?: Record<string, number> };
 const CATS: { en: string; ar: string }[] = [{ en: 'Bags', ar: 'الشنط' }, { en: 'Caps', ar: 'الكابات' }, { en: 'Hoodies & Jackets', ar: 'الهوديز والجواكت' }, { en: 'Tees', ar: 'التيشيرتات' }, { en: 'Stickers', ar: 'الستيكرز' }, { en: 'Accessories', ar: 'الإكسسوارات' }];
 const BAKED: Layout = {"order": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36"], "gaps": [1000, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300, 1300], "edits": {"10": {"price": "EGP 2,800", "name": "69 Jeans Skirt", "sub": "جيبة جينز ٦٩", "desc": "Upcycled · handmade", "sold": false}, "11": {"price": "EGP 690", "name": "Long Sleeve Black Mahroussa", "sub": "لونج سليف محروسة", "desc": "Upcycled · handmade", "sold": false}, "12": {"price": "EGP 750", "name": "Black Long Sleeve Guard", "sub": "لونج سليف جارد أسود", "desc": "Upcycled · handmade", "sold": false}, "13": {"price": "EGP 750", "name": "White Guard Sleeved T-shirt", "sub": "تيشيرت جارد أبيض", "desc": "Upcycled · handmade", "sold": false}, "14": {"price": "EGP 1,500", "name": "Green Guard T-shirt", "sub": "تيشيرت جارد أخضر", "desc": "Upcycled · handmade", "sold": false}, "15": {"price": "EGP 1,500", "name": "Mr. Tshirt", "sub": "مستر تيشيرت", "desc": "Upcycled · handmade", "sold": false}, "16": {"price": "EGP 1,500", "name": "Back To School T-shirt", "sub": "باك تو سكول", "desc": "Upcycled · handmade", "sold": false}, "17": {"price": "EGP 450", "name": "Oceanduntelle Lighter Case", "sub": "جراب ولاعة", "desc": "Upcycled · handmade", "sold": false}, "18": {"price": "EGP 1,500", "name": "Glitch T-shirt", "sub": "تيشيرت جلتش", "desc": "Upcycled · handmade", "sold": true}, "19": {"price": "EGP 1,500", "name": "Red Pop Guard T-shirt", "sub": "ريد بوب جارد", "desc": "Upcycled · handmade", "sold": true}, "20": {"price": "EGP 1,500", "name": "Red Graph T-shirt", "sub": "ريد جراف", "desc": "Upcycled · handmade", "sold": true}, "21": {"price": "EGP 1,500", "name": "Mr. Sayed The Cool Sleeved", "sub": "مستر سيد", "desc": "Black tee with printed cream sleeves · handmade", "sold": false}, "22": {"price": "EGP 3,200", "name": "The Garden Hoodie", "sub": "هودي الجاردن", "desc": "Blanket fabric · handmade", "sold": false}, "23": {"price": "EGP 1,500", "name": "Lines Guard T-shirt", "sub": "تيشيرت لاينز جارد", "desc": "Layered long-sleeve, printed guard graphic · handmade", "sold": false}, "24": {"price": "EGP 750", "name": "White Mahroussa Sleeved T-shirt", "sub": "محروسة أبيض", "desc": "White long-sleeve with the Mahroussa print · handmade", "sold": false}, "25": {"price": "EGP 450", "name": "R7R7A Lighter Case", "sub": "جراب ولاعة ر٧ر٧ا", "desc": "Denim lighter case with metal rings and a carabiner · handmade", "sold": false}, "26": {"price": "EGP 16,900", "name": "Ice Tower Coverta Jacket", "sub": "جاكت أيس تاور", "desc": "Jacket cut from a vintage blanket · handmade", "sold": false}, "27": {"price": "EGP 750", "name": "Red Mahroussa Long Sleeved T-shirt", "sub": "محروسة أحمر", "desc": "Black long-sleeve with the Mahroussa print · handmade", "sold": false}, "28": {"price": "EGP 3,500", "name": "Hacker Skirt", "sub": "جيبة هاكر", "desc": "Denim skirt printed with numbers · handmade", "sold": false}, "29": {"price": "EGP 800", "name": "Greenland Pocket", "sub": "جيب جرينلاند", "desc": "Patchwork pocket from old textile · handmade", "sold": false}, "30": {"price": "EGP 1,000", "name": "Pack of Cigarettes Bag", "sub": "شنطة علبة سجاير", "desc": "Shoulder bag in the shape of a cigarette pack · handmade", "sold": false}, "31": {"price": "EGP 30", "name": "المحروسة", "sub": "ستيكرز المحروسة", "desc": "Sticker pack", "sold": false}, "32": {"price": "EGP 30", "name": "The Guard الحارس", "sub": "ستيكرز الحارس", "desc": "Sticker pack", "sold": false}, "33": {"price": "EGP 30", "name": "R7R7A Tags", "sub": "ر٧ر٧ا تاجز", "desc": "Sticker pack", "sold": false}, "34": {"price": "EGP 300", "name": "69 Flag", "sub": "علم ٦٩", "desc": "Cotton · 40 × 40 cm", "sold": false}, "35": {"price": "EGP 30", "name": "أقوال مأثورة", "sub": "أقوال مأثورة", "desc": "Sticker pack", "sold": false}, "36": {"price": "EGP 1,200", "name": "Mahroussa 69 Bag", "sub": "شنطة محروسة ٦٩", "desc": "Cream shoulder bag, hand-printed · handmade", "sold": false}, "01": {"price": "EGP 1,200", "name": "Egyptian Car Banner Bag", "sub": "شنطة بنر العربية المصرية", "desc": "Upcycled car banner · handmade", "sold": false}, "02": {"price": "EGP 6,900", "name": "69 رحرحة Bag", "sub": "شنطة ٦٩", "desc": "Upcycled · handmade", "sold": false}, "03": {"price": "EGP 2,500", "name": "Dreamy Flower Blanket Hoodie", "sub": "هودي بطانية الزهور", "desc": "Upcycled blanket fabric · handmade", "sold": false}, "04": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve", "sub": "كم الشيتا", "desc": "Long-sleeve with leopard sleeves", "sold": false}, "05": {"price": "EGP 9,600", "name": "Contemporary Greek Vest", "sub": "فيست باتشورك", "desc": "Upcycled patchwork vest · handmade", "sold": false}, "06": {"price": "EGP 2,200", "name": "The Belt", "sub": "الحزام", "desc": "Studded leather · HR buckle", "sold": false}, "07": {"price": "EGP 1,500", "name": "Smart Guard Bag", "sub": "شنطة الجارد", "desc": "Upcycled · handmade", "sold": false}, "08": {"price": "EGP 1,500", "name": "Sparkle Light Cap", "sub": "كاب سباركل", "desc": "Upcycled · handmade", "sold": false}, "09": {"price": "EGP 1,500", "name": "69 X Chetah Sleeve 2", "sub": "كم الشيتا ٢", "desc": "Upcycled · handmade", "sold": false}}};
 // the page runs sandboxed (no localStorage), so drafts live in window.name, which survives reloads of this frame
@@ -461,6 +484,10 @@ function applyLayout(L: Layout) {
         const price = e.price != null ? e.price : cur.price; const desc = e.desc != null ? e.desc : cur.desc;
         p.meta = [price, desc].filter(Boolean).join(' · ') + (p.sold ? ' · sold out' : '');
     });
+    if (L.delivery) Object.keys(L.delivery).forEach((k) => {
+        const v = (L.delivery as Record<string, number>)[k];
+        if (typeof v === 'number' && v >= 0 && v < 100000) DELIVERY[k] = Math.round(v);
+    });
     if (L.cats) L.cats.forEach((c, i) => { if (!CATS[i] && c) CATS.push({ en: String(c.en || ''), ar: String(c.ar || '') }); if (CATS[i] && c) { if (typeof c.en === 'string') CATS[i].en = c.en; if (typeof c.ar === 'string') CATS[i].ar = c.ar; } });
     if (L.gaps) L.gaps.forEach((g, i) => { if (i < GAPS.length && g >= 250 && g <= 3200) GAPS[i] = g; });
     if (L.photos) Object.keys(L.photos).forEach((n) => {
@@ -517,7 +544,7 @@ function exportLayout(): Layout {
     const edits: Record<string, Edit> = {};
     PIECES.forEach((p) => { const m = splitMeta(p.meta); edits[p.n] = { price: m.price, name: p.name, sub: p.sub, desc: m.desc, sold: !!p.sold, psz: p.psz ?? 1 }; });
     const archive = { sub: ARCHIVE_TEXT.sub, ar: [...ARCHIVE_TEXT.ar], en: [...ARCHIVE_TEXT.en] };
-    return { order: PIECES.map((p) => p.n), gaps: [...GAPS], edits, added: PIECES.filter((p) => p.added).map((p) => p.n), cats: CATS.map((c) => ({ en: c.en, ar: c.ar })), ...(Object.keys(photos).length ? { photos } : {}), archive };
+    return { order: PIECES.map((p) => p.n), gaps: [...GAPS], edits, added: PIECES.filter((p) => p.added).map((p) => p.n), cats: CATS.map((c) => ({ en: c.en, ar: c.ar })), delivery: { ...DELIVERY }, ...(Object.keys(photos).length ? { photos } : {}), archive };
 }
 // the corridor is rebuilt when the settings sheet changes its spacing: same geometry, one multiplier
 let DEPTHS: number[] = [];
@@ -701,6 +728,10 @@ const BEND_FANS: string[] = (() => {
 // one true straight corridor: rings, walls, floor and pieces all share the
 // same world-space offsets, so everything hangs exactly on the wireframe
 const TILT = 0;
+// Jo: the work he stops at is presented at a fixed distance in front of him rather than at its
+// place on the wall, so it reads the same size at every work and in every room: 620 world px is
+// just under a metre with the 660 lens, where a 66 cm work fills about two thirds of the frame.
+const PRESENT_AT = 620;
 // his walking pace down the corridor, metres per second: the ground and the trail move at this
 // speed, and the prints land one step apart in time because of it
 const WALK_SPEED = CFG.corridor.walkSpeed;
@@ -1436,10 +1467,24 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 // state; the live mat's single CSS turn is declared in jo-late.css.
                 framesRef.current.forEach((el, i) => {
                     const st = frameStatic(PIECES[i], i);
-                    const tf = `translate(-50%, -50%) translate3d(${st.x.toFixed(1)}px, ${st.hang.toFixed(1)}px, ${-st.rel}px) rotateY(${st.rot}deg)`;
+                    // Jo: the work he stops at comes off the wall and settles centred in front of
+                    // him, so its wall transform is written in three parts - where it hangs, and
+                    // the three amounts it travels when it is the one. Those amounts are worked
+                    // out here, once per viewport: to the middle of the frame, in to a fixed
+                    // reading distance, and square to him. CSS moves them; nothing is written in
+                    // a frame, and when he walks on the same transition puts it back on the wall.
+                    const tf = `translate(-50%, -50%) translate3d(calc(${st.x.toFixed(1)}px + var(--px, 0px)), ${st.hang.toFixed(1)}px, calc(${(-st.rel).toFixed(1)}px + var(--pz, 0px))) rotateY(calc(${st.rot}deg + var(--pr, 0deg)))`;
                     statics[i] = { ...st, fh: st.fw * 1.25, tf };
                     el.style.width = `${st.fw.toFixed(1)}px`;
                     el.style.transform = tf;
+                    el.style.setProperty('--toward', `${(-st.x).toFixed(1)}px`);
+                    el.style.setProperty('--face', `${(-st.rot).toFixed(1)}deg`);
+                    // the moment the move ends, the caption is told to read the work again: the
+                    // name lands under the piece exactly where it came to rest
+                    if (!(el as unknown as { __ce?: boolean }).__ce) {
+                        (el as unknown as { __ce?: boolean }).__ce = true;
+                        el.addEventListener('transitionend', () => { capDirtyRef.current = true; try { startLoop(); } catch { /* gone */ } });
+                    }
                 });
                 // how tall each work actually is, read once per viewport after the writes above
                 // (one layout pass, never in the frame loop): the fit needs the real height
@@ -1622,7 +1667,21 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 // He walks, the corridor does not: liveI is the single nearest work inside his reach.
                 // It receives the light state; every piece keeps its wall transform and scale.
                 const liveNow = i === liveI;
-                if ((el.dataset.live === '1') !== liveNow) el.dataset.live = liveNow ? '1' : '0';
+                if ((el.dataset.live === '1') !== liveNow) {
+                    el.dataset.live = liveNow ? '1' : '0';
+                    // Jo: how far in it has to travel is measured from where he is standing when
+                    // it becomes the one, so it lands at the same reading distance every time.
+                    // Written once on arrival, never in a frame.
+                    if (liveNow) {
+                        el.style.setProperty('--closer', `${Math.max(0, rel - PRESENT_AT).toFixed(1)}px`);
+                        // the work is about to cross the corridor, and the caption is pinned to it:
+                        // keep the loop awake through the move and read the box once it has settled,
+                        // so the name ends up under the piece he is looking at
+                        capDirtyRef.current = true;
+                        try { startLoop(); } catch { /* not wired yet */ }
+                        window.setTimeout(() => { capDirtyRef.current = true; try { startLoop(); } catch { /* gone */ } }, 1000);
+                    }
+                }
                 // the piece comes up to light as he gets to it: the shade the wall carries around
                 // it clears as he closes in, and comes back if he backs away. Nothing is drawn on
                 // the photo and nothing gets brighter than the wall - the wall simply stops being
@@ -1663,7 +1722,8 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         // the walk that forces the browser to flush it. The caption only moves when
                         // the camera does, so the box is read at most once every two pixels of walk
                         // and reused in between - and never at all while he stands still.
-                        if (!(cap as any).__box || Math.abs(c - ((cap as any).__boxC ?? -1e9)) >= 2) {
+                        if (capDirtyRef.current || !(cap as any).__box || Math.abs(c - ((cap as any).__boxC ?? -1e9)) >= 2) {
+                            capDirtyRef.current = false;
                             (cap as any).__box = nearEl.getBoundingClientRect();
                             (cap as any).__boxC = c;
                         }
@@ -2057,6 +2117,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
     const momRef = useRef(0);          // inertia velocity, camera units per ms
     const vSampleRef = useRef({ t: 0, raw: 0, v: 0 });
     const capWRef = useRef(0);   // the caption's measured width, read once per caption, never per frame
+    const capDirtyRef = useRef(false);  // the work moved under the caption: re-read its box once
     const keepAtRef = useRef(0);
     const keepWalking = () => {
         const n = Date.now();
@@ -3507,6 +3568,8 @@ const ED_TILES: { k: string; ar: string; en: string; ic: JSX.Element; to?: strin
       ic: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h11M4 17.5h7" /></svg> },
     { k: 'archive', ar: 'الأرشيف', en: 'Archive text',
       ic: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16M5.5 7.5V19h13V7.5M9.5 7.5V5h5v2.5M10 11.5h4M10 15h4" /></svg> },
+    { k: 'delivery', ar: 'التوصيل', en: 'Delivery',
+      ic: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h10v9H3zM13 9.5h4l4 3.5v2.5h-8z" /><circle cx="6.5" cy="17.5" r="1.7" /><circle cx="17" cy="17.5" r="1.7" /></svg> },
     { k: 'fonts', ar: 'الخطوط والتنسيق', en: 'Fonts & layout', to: 'settings',
       ic: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18 10.5 6l5.5 12M7.2 14h6.6" /><path d="M17.5 10.5v7.5" /></svg> },
     { k: 'colours', ar: 'الألوان', en: 'Colours', to: 'settings',
@@ -3592,7 +3655,7 @@ function Editor({ onPreview }: { onPreview: () => void }) {
                 </div>
             )}
             {sec !== '' && (
-                <div className="gl-ed-back">
+                <div className="gl-ed-crumb">
                     <button type="button" onClick={() => setSec('')}>‹ <span>كل الأقسام · All sections</span></button>
                 </div>
             )}
@@ -3623,6 +3686,18 @@ function Editor({ onPreview }: { onPreview: () => void }) {
                 {ARCHIVE_TEXT.en.map((t, i) => (
                     <label className="gl-ed-archf" key={'en' + i}><b>English {i + 1}</b>
                         <textarea value={t} onChange={(e) => { ARCHIVE_TEXT.en[i] = e.target.value; save(); }} />
+                    </label>
+                ))}
+            </div>
+            </>)}
+            {sec === 'delivery' && (<>
+            <div className="gl-ed-sec-head"><b>التوصيل · Delivery</b><small>What it costs to send a piece to each place, in EGP. Every place starts at 100; set the real numbers. The order sheet shows the delivery and the total before it goes to WhatsApp.</small></div>
+            <div className="gl-ed-deliv">
+                {GOVS.map((g) => (
+                    <label key={g.en} className="gl-ed-delrow">
+                        <span>{g.ar}<i>{g.en}</i></span>
+                        <input type="number" min={0} step={5} inputMode="numeric" value={feeFor(g.en)} onChange={(e) => { DELIVERY[g.en] = Math.max(0, Math.round(+e.target.value || 0)); save(); force((n) => n + 1); }} />
+                        <b>EGP</b>
                     </label>
                 ))}
             </div>
@@ -3681,6 +3756,7 @@ function Editor({ onPreview }: { onPreview: () => void }) {
 // no payment, one screen. Name and phone are the only two that must be there, because those are
 // what he needs to answer with a price for delivery.
 const OF_ICONS: Record<string, JSX.Element> = {
+    place: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" /><circle cx="12" cy="10" r="2.6" /></svg>,
     name: <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" /><path d="M4.8 20c0-3.6 3.2-6.2 7.2-6.2s7.2 2.6 7.2 6.2" /></svg>,
     phone: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 3.8h3l1.6 4-2 1.4a12 12 0 0 0 6 6l1.4-2 4 1.6v3c0 1.2-1 2.2-2.2 2.1C11.4 19.4 4.6 12.6 4.1 6c-.1-1.2.9-2.2 2.1-2.2Z" /></svg>,
     address: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" /><circle cx="12" cy="10" r="2.6" /></svg>,
@@ -3689,6 +3765,7 @@ const OF_ICONS: Record<string, JSX.Element> = {
 function OrderSheet() {
     const [piece, setPiece] = useState<Piece | null>(null);
     const [f, setF] = useState({ name: '', phone: '', address: '', email: '' });
+    const [gov, setGov] = useState(GOV_DEFAULT);
     const [err, setErr] = useState('');
     useEffect(() => {
         openOrderForm = (p) => { setPiece(p); setErr(''); };
@@ -3707,7 +3784,13 @@ function OrderSheet() {
         if (name.length < 2) { setErr('اكتب اسمك · please write your name'); return; }
         if (!/[0-9]{6,}/.test(phone.replace(/[^0-9]/g, ''))) { setErr('رقم تليفون صحيح · a phone number we can reach'); return; }
         const m = splitMeta(piece.meta);
-        const lines = ['طلب · Order', `${piece.num} · ${piece.name}`, m.price, '', `الاسم · Name: ${name}`, `التليفون · Phone: ${phone}`];
+        const fee = feeFor(gov);
+        const base = feeOfPrice(m.price);
+        const lines = ['طلب · Order', `${piece.num} · ${piece.name}`, m.price, '',
+            `المحافظة · Governorate: ${gov}`,
+            `التوصيل · Delivery: EGP ${fee}`,
+            ...(base ? [`الإجمالي · Total: EGP ${(base + fee).toLocaleString('en-US')}`] : []),
+            '', `الاسم · Name: ${name}`, `التليفون · Phone: ${phone}`];
         if (f.address.trim()) lines.push(`العنوان · Address: ${f.address.trim()}`);
         if (f.email.trim()) lines.push(`الإيميل · Email: ${f.email.trim()}`);
         const url = `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(lines.join('\n'))}`;
@@ -3732,6 +3815,17 @@ function OrderSheet() {
                 {field('name', 'الاسم · Name', 'اسمك')}
                 {field('phone', 'التليفون · Phone', '01…', 'tel')}
                 {field('address', 'العنوان · Address', 'العنوان بالتفصيل')}
+                <label className="gl-of-f gl-of-gov">
+                    <span className="gl-of-i">{OF_ICONS.place}</span>
+                    <select value={gov} onChange={(e) => { setGov(e.target.value); setErr(''); }} aria-label="Governorate">
+                        {GOVS.map((g) => <option key={g.en} value={g.en}>{g.ar} · {g.en}</option>)}
+                    </select>
+                    <b>المحافظة · Governorate</b>
+                </label>
+                <p className="gl-of-sum">
+                    <span>التوصيل · Delivery <i>EGP {feeFor(gov)}</i></span>
+                    {feeOfPrice(splitMeta(piece.meta).price) > 0 && <span>الإجمالي · Total <b>EGP {(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov)).toLocaleString('en-US')}</b></span>}
+                </p>
                 {field('email', 'الإيميل · Email', 'you@example.com', 'email')}
                 {err && <p className="gl-of-err">{err}</p>}
                 <button type="button" className="gl-of-send" onClick={send}>أرسل على واتساب · Send on WhatsApp</button>
