@@ -149,7 +149,13 @@ html body .gl-scene .gl-frame[data-live="1"] .gl-mat img.gl-front {
    is not laid out or painted until it comes into view. Nothing here runs on scroll. */
 html body .gl-all-grid { contain: layout paint style !important; }
 html body .gl-all-card { content-visibility: auto !important;
-    contain-intrinsic-size: 220px 300px !important; }
+    contain-intrinsic-size: auto 265px !important; }
+/* Every card is the same height: the photo box plus two lines of name. A one-line name used to
+   make a card 248 and a two-line name 265, so a row grew and shrank as it entered and left the
+   screen - 536 px of scroll height was created and destroyed over one pass of the page, and the
+   grid moved under his thumb. Two lines of room, always, and a card that has been laid out
+   remembers its size. */
+html body .gl-all-name { min-height: 33px !important; }
 
 /* ---- Jo: the edit link opens on a menu ----
    A column of tiles, one per section, each with its icon and its name. Tapping one opens only
