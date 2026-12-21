@@ -427,3 +427,11 @@ html body .gl-archive .gl-arch-foot { display: flex; gap: 14px; flex-wrap: wrap;
 .gl-piece-size li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
 .gl-piece-size li i { font-style: normal; font-weight: 700; white-space: nowrap; }
 .gl-piece-size p { margin: 6px 0 0; line-height: 1.5; }
+
+/* The doorway gates: the leaf is drawn from a transparent copy of the door drawing, so it no
+   longer needs multiply or a filter. A blend mode or a filter flattens an element out of the 3D
+   scene on some phones, and the swung leaf was then cut by the recess behind it - the right-hand
+   gate came out half erased. The recess sits a hair behind the opening, the leaf a hair in front. */
+html body .gl-archdemo .gl-archleaf { mix-blend-mode: normal !important; filter: none !important; }
+html body .gl-archdemo { transform-style: preserve-3d; }
+html body .gl-archdemo .gl-archrecess { transform: translateZ(-2px); }

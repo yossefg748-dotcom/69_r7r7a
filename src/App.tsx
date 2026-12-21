@@ -45,6 +45,7 @@ import cImg34 from './photos/c-34.webp';
 import cImg35 from './photos/c-35.webp';
 import cImg36 from './photos/c-36.webp';
 import doorArt from './photos/door.webp';
+import doorLeafArt from './photos/door-leaf.webp';
 import doorCover from './photos/door-cover.webp';
 import redCap from './photos/redcap.webp';
 import pBanner from './photos/p-banner.webp';
@@ -1919,7 +1920,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         // camera happens to be mid-ease - the entrance eases in a thousand pixels
                         // after the work is picked, and measuring from there drove the work through
                         // the camera: a fragment of a bag filling the screen, cropped top and bottom.
-                        const relGoal = DEPTHS[i] - targetRef.current;
+                        const relGoal = DEPTHS[i] - (autoRef.current.seg ? autoRef.current.seg.to : targetRef.current);
                         el.style.setProperty('--closer', `${Math.max(0, relGoal - PRESENT_AT).toFixed(1)}px`);
                         // Jo: the work he stands at is drawn at its reading size, about 970 device px,
                         // but its file was chosen from where it hangs on the wall - 312 px there - so
@@ -3046,7 +3047,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 <div className="gl-world" ref={worldRef}>
                     <div className="gl-wallsurf gl-wall-l" style={{ width: 1000, height: 2 * corridorGeom().halfH, top: '50%', transform: `translate(-50%, -50%) translate3d(calc(-1 * (min(56vw, 540px) + 90px)), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
                     <div className="gl-wallsurf gl-wall-r" style={{ width: 1000, height: 2 * corridorGeom().halfH, top: '50%', transform: `translate(-50%, -50%) translate3d(calc(min(56vw, 540px) + 90px), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(-90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
-                    {!EDIT_MODE && ARCH_DEMO.map((a) => { const cn = CATS[a.k]; const az = ARCHZ; const g = corridorGeom(); return <div key={a.k} className="gl-archdemo" role="button" aria-label={`ادخل ${cn.en}`} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoomSide(a.side); setRoom(a.k); }} data-s={a.side} data-z={az} style={{ transform: archTf(a.side, az, cam), visibility: 'hidden', width: `${(ROOM.archW * g.S).toFixed(1)}px`, height: `${(ROOM.archH * g.S).toFixed(1)}px` }}><span className="gl-archrecess" aria-hidden="true" /><img src={doorArt} alt="" aria-hidden="true" className="gl-archleaf" draggable={false} decoding="async" /></div>; })}
+                    {!EDIT_MODE && ARCH_DEMO.map((a) => { const cn = CATS[a.k]; const az = ARCHZ; const g = corridorGeom(); return <div key={a.k} className="gl-archdemo" role="button" aria-label={`ادخل ${cn.en}`} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoomSide(a.side); setRoom(a.k); }} data-s={a.side} data-z={az} style={{ transform: archTf(a.side, az, cam), visibility: 'hidden', width: `${(ROOM.archW * g.S).toFixed(1)}px`, height: `${(ROOM.archH * g.S).toFixed(1)}px` }}><span className="gl-archrecess" aria-hidden="true" /><img src={doorLeafArt} alt="" aria-hidden="true" className="gl-archleaf" draggable={false} decoding="async" /></div>; })}
                     <div className="gl-cap" aria-hidden="true" />
                     <div className="gl-pieces" style={{ transform: `translateZ(${cam}px)` }}>
                     {PIECES.map((p, i) => (
