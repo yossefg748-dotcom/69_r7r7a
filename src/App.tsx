@@ -816,6 +816,23 @@ const applyPreset = (k: string) => {
 // working link with no hand-written text anywhere. The message names the piece, its number and
 // its price; the shop confirms every order by hand.
 const ORDER_PHONE = String(CFG.order.whatsappNumber).replace(/[^0-9]/g, '');
+// Paying by transfer: the buyer sends the money from their own app and the shop confirms by hand.
+// Each method is one entry, so a label, an address or a whole method can be changed in one place
+// without touching the cart. The number stays exactly as Jo gave it, with no spaces and no +20,
+// because that is what an InstaPay or Vodafone Cash field takes.
+const TRANSFER_METHODS = [
+    {
+        id: 'instapay', label: 'InstaPay', ar: 'إنستاباي', number: '01144263092',
+        lead: 'Send the total to this InstaPay number from your banking app, then send the screenshot on WhatsApp.',
+        leadAr: 'حوّل المبلغ على رقم إنستاباي ده من تطبيق البنك، وبعدها ابعت صورة التحويل على واتساب.',
+    },
+    {
+        id: 'wallet', label: 'Mobile wallet', ar: 'محفظة موبايل', number: '01032030775',
+        lead: 'Send the total to this mobile wallet number from your wallet app, then send the screenshot on WhatsApp.',
+        leadAr: 'حوّل المبلغ على رقم المحفظة ده من تطبيق المحفظة، وبعدها ابعت صورة التحويل على واتساب.',
+    },
+] as const;
+type TransferId = (typeof TRANSFER_METHODS)[number]['id'];
 const priceOf = (p: Piece) => (String(p.meta || '').match(/EGP\s*[\d,]+/) || [''])[0];
 const priceNum = (p: Piece) => { const m = String(p.meta || '').match(/EGP\s*([\d,]+)/); return m ? +m[1].replace(/,/g, '') : 0; };
 // A customer types what they see: English name, Arabic name, or a number. Case, spaces,
@@ -1400,6 +1417,48 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     // survives a reload of the tab but is not written anywhere
     const [cart, setCart] = useState<string[]>(() => { const c = stGet().cart; return Array.isArray(c) ? c : []; });
     const putCart = (next: string[]) => { setCart(next); stSet({ ...stGet(), cart: next }); };
+    // Paying by transfer: a quiet pair of choices under the WhatsApp order. Nothing is charged
+    // here and nothing is automated, so the block only ever shows the address, copies it, and
+    // hands the buyer the same prefilled WhatsApp message the order button builds.
+    const [payOpen, setPayOpen] = useState(false);
+    const [payMethod, setPayMethod] = useState<TransferId>('instapay');
+    const [payCopied, setPayCopied] = useState<'' | 'done' | 'manual'>('');
+    const payNumRef = useRef<HTMLElement | null>(null);
+    const payTimer = useRef(0);
+    useEffect(() => { if (!cartOpen) { setPayOpen(false); setPayCopied(''); } }, [cartOpen]);
+    const payPick = TRANSFER_METHODS.find((m) => m.id === payMethod) || TRANSFER_METHODS[0];
+    // iOS Safari and the Instagram in-app browser both refuse the clipboard API in places, so the
+    // copy goes clipboard, then the old execCommand route, then leaves the number selected for a
+    // long press. Every path ends with the buyer able to copy the number.
+    const copyTransferNumber = async () => {
+        let ok = false;
+        try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(payPick.number); ok = true; } } catch { ok = false; }
+        if (!ok) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = payPick.number;
+                ta.setAttribute('readonly', '');
+                ta.style.cssText = 'position:fixed;top:-200px;left:0;opacity:0';
+                document.body.appendChild(ta);
+                ta.select();
+                ta.setSelectionRange(0, payPick.number.length);
+                ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+            } catch { ok = false; }
+        }
+        if (!ok && payNumRef.current) {
+            try {
+                const r = document.createRange();
+                r.selectNodeContents(payNumRef.current);
+                const sel = window.getSelection();
+                sel?.removeAllRanges();
+                sel?.addRange(r);
+            } catch { /* nothing else to offer: the hint says long-press it */ }
+        }
+        setPayCopied(ok ? 'done' : 'manual');
+        if (payTimer.current) window.clearTimeout(payTimer.current);
+        payTimer.current = window.setTimeout(() => setPayCopied(''), 3200);
+    };
     // hooks, so they are declared here and not inside the overlays they belong to
     const swipeSearch = useSwipeBack(() => setSearchOpen(false));
     const swipeCart = useSwipeBack(() => setCartOpen(false));
@@ -3092,6 +3151,26 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                             <div className="gl-cart-foot">
                                 <div className="gl-cart-total"><span>Total</span><b>EGP {cart.reduce((sum, n) => { const p = PIECES.find((x) => x.n === n); return sum + (p ? priceNum(p) : 0); }, 0).toLocaleString('en-US')}</b></div>
                                 <a className="gl-cart-order" href={cartHref} target="_blank" rel="noopener noreferrer">Order on WhatsApp ↗</a>
+                                <div className="gl-cart-pay">
+                                    <span className="gl-cart-paylabel">or pay by transfer · أو ادفع بتحويل</span>
+                                    <div className="gl-cart-payrow">
+                                        {TRANSFER_METHODS.map((m) => (
+                                            <button key={m.id} type="button" className={`gl-cart-paybtn${payOpen && payMethod === m.id ? ' on' : ''}`} aria-expanded={payOpen && payMethod === m.id} aria-controls={`gl-pay-${m.id}`} onClick={() => { if (payOpen && payMethod === m.id) { setPayOpen(false); } else { setPayMethod(m.id); setPayOpen(true); } setPayCopied(''); }}>{m.label} <i lang="ar" dir="rtl">{m.ar}</i></button>
+                                        ))}
+                                    </div>
+                                    {payOpen && (
+                                        <div className="gl-transfer" id={`gl-pay-${payPick.id}`}>
+                                            <p className="gl-transfer-line">{payPick.lead}{' '}<span lang="ar" dir="rtl">{payPick.leadAr}</span></p>
+                                            <div className="gl-transfer-row">
+                                                <bdi className="gl-transfer-num" dir="ltr" ref={payNumRef}>{payPick.number}</bdi>
+                                                <button type="button" className={`gl-transfer-copy${payCopied === 'done' ? ' done' : ''}`} onClick={copyTransferNumber}>{payCopied === 'done' ? 'Copied' : 'Copy'}{' '}<i lang="ar" dir="rtl">{payCopied === 'done' ? 'اتنسخ' : 'انسخ'}</i></button>
+                                            </div>
+                                            {payCopied === 'manual' && <p className="gl-transfer-manual">Long-press the number to copy it.{' '}<span lang="ar" dir="rtl">اضغط مطوّلاً على الرقم عشان تنسخه.</span></p>}
+                                            <a className="gl-transfer-wa" href={cartHref} target="_blank" rel="noopener noreferrer">Send the screenshot on WhatsApp ↗</a>
+                                            <p className="gl-transfer-note">A transfer you make yourself in your own app, not an automatic checkout.{' '}<span lang="ar" dir="rtl">تحويل بتعمله بنفسك من تطبيقك، مش دفع أوتوماتيك.</span></p>
+                                        </div>
+                                    )}
+                                </div>
                                 <p className="gl-cart-note">Prices in EGP. The order opens a WhatsApp message to the studio and every order is confirmed by hand. Nothing is charged on this site.</p>
                             </div>
                         </>
