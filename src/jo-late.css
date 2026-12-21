@@ -117,8 +117,11 @@ html body .gl-pv .gl-piece-img .gl-backglow, html body .gl-pv .gl-piece-img .gl-
    browser runs this single transition on the element that is already there. No transform is
    written per frame, and standing still costs nothing at all. */
 html body .gl-frame .gl-mat { transition: transform 620ms cubic-bezier(.2,.7,.2,1) !important; }
-html body .gl-frame.gl-left[data-live="1"] .gl-mat { transform: rotateY(11deg) !important; }
-html body .gl-frame.gl-right[data-live="1"] .gl-mat { transform: rotateY(-11deg) !important; }
+/* Jo: an 11-degree turn is a hair at arm's length. The work comes off its wall toward him - 90 px
+   forward and 20 degrees - so the arrival reads as the gallery presenting the piece. One state
+   change on data-live, one transition, and it holds. Nothing else ever moves. */
+html body .gl-frame.gl-left[data-live="1"] .gl-mat { transform: translateZ(90px) rotateY(20deg) !important; }
+html body .gl-frame.gl-right[data-live="1"] .gl-mat { transform: translateZ(90px) rotateY(-20deg) !important; }
 @media (prefers-reduced-motion: reduce) { html body .gl-frame .gl-mat { transition: none !important; } }
 
 /* The works were being projected twice: each frame carries its own depth, and the layer that
@@ -130,10 +133,10 @@ html body .gl-scene .gl-frame { transform-style: preserve-3d !important; }
 /* Jo: each work sits on the wall instead of floating in front of it. One light contact shadow,
    soft and neutral, drawn from the work's own silhouette. No halo, no plate. */
 html body .gl-scene .gl-frame .gl-mat img.gl-front {
-    filter: drop-shadow(0 10px 12px rgba(26,22,18,.20)) drop-shadow(0 2px 4px rgba(26,22,18,.14)) !important;
+    filter: drop-shadow(0 1px 1px rgba(26,22,18,.30)) drop-shadow(0 3px 5px rgba(26,22,18,.12)) !important;
 }
 html body .gl-scene .gl-frame[data-live="1"] .gl-mat img.gl-front {
-    filter: drop-shadow(0 12px 14px rgba(26,22,18,.22)) drop-shadow(0 2px 5px rgba(26,22,18,.15)) !important;
+    filter: drop-shadow(0 2px 2px rgba(26,22,18,.32)) drop-shadow(0 5px 7px rgba(26,22,18,.13)) !important;
 }
 
 /* The All page is a static page of 37 works: it should scroll like one. A card that is off screen
@@ -141,3 +144,36 @@ html body .gl-scene .gl-frame[data-live="1"] .gl-mat img.gl-front {
 html body .gl-all-grid { contain: layout paint style !important; }
 html body .gl-all-card { content-visibility: auto !important;
     contain-intrinsic-size: 220px 300px !important; }
+
+/* ---- Jo: the edit link opens on a menu ----
+   A column of tiles, one per section, each with its icon and its name. Tapping one opens only
+   that section; the way back is one row above it. White, quiet, the same on his phone. */
+html body .gl-ed-home { display: flex !important; flex-direction: column !important;
+    gap: 8px !important; margin: 14px 16px 40px !important; }
+html body .gl-ed-tile { display: flex !important; align-items: center !important; gap: 14px !important;
+    width: 100% !important; appearance: none !important; cursor: pointer !important;
+    border: 1px solid #eae5db !important; border-radius: 14px !important; background: #fff !important;
+    padding: 14px 14px !important; font: inherit !important; color: #16130f !important;
+    text-align: start !important; }
+html body .gl-ed-tile:active { background: #faf8f3 !important; }
+html body .gl-ed-tile-ic { flex: 0 0 auto !important; width: 40px !important; height: 40px !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    border-radius: 11px !important; background: #f6f3ec !important; }
+html body .gl-ed-tile-ic svg { width: 21px !important; height: 21px !important; fill: none !important;
+    stroke: #16130f !important; stroke-width: 1.4 !important; stroke-linecap: round !important;
+    stroke-linejoin: round !important; }
+html body .gl-ed-tile-t { display: flex !important; flex-direction: column !important; gap: 2px !important; }
+html body .gl-ed-tile-t b { font-size: 15px !important; font-weight: 600 !important; }
+html body .gl-ed-tile-t small { font-size: 11.5px !important; letter-spacing: .04em !important;
+    color: #8b857a !important; }
+html body .gl-ed-tile-go { margin-inline-start: auto !important; color: #b6b0a6 !important;
+    font-size: 20px !important; line-height: 1 !important; }
+html body .gl-ed-back { margin: 10px 16px 0 !important; }
+html body .gl-ed-back button { appearance: none !important; border: 0 !important; background: none !important;
+    padding: 8px 0 !important; font: inherit !important; font-size: 14px !important;
+    color: #6d675d !important; cursor: pointer !important; }
+
+/* Jo: every work carries its name in plain serif underneath. The stylesheet had switched the flat
+   caption off entirely (a leftover display:none), so the name of the piece he stood at never
+   appeared; it is on again, and it is placed from its own measured width. */
+html body .gl-scene .gl-cap { display: block !important; }

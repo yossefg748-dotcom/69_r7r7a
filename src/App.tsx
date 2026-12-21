@@ -754,7 +754,7 @@ if (typeof window !== 'undefined') measureGeom(window.innerWidth, window.innerHe
 // only chooses which real dimensions, so every line, door, piece and print still falls out
 // of one set of numbers.
 const PRESETS: Record<string, { corridorW: number; refFocal: number; pieceHang: number; label: string; labelAr: string }> = {
-    passage: { corridorW: 1.48, refFocal: 500, pieceHang: 1.62, label: 'Passage', labelAr: 'ممر' },
+    passage: { corridorW: 2.6, refFocal: 660, pieceHang: 1.62, label: 'Passage', labelAr: 'ممر' },
     hall:    { corridorW: 2.60, refFocal: 500, pieceHang: 1.45, label: 'Wide hall', labelAr: 'صالة واسعة' },
     close:   { corridorW: 1.48, refFocal: 660, pieceHang: 1.62, label: 'Long lens', labelAr: 'عدسة طويلة' },
     low:     { corridorW: 1.48, refFocal: 500, pieceHang: 1.15, label: 'Low hang', labelAr: 'تعليق منخفض' },
@@ -1080,7 +1080,7 @@ let walkRate = 0;
 // how loud one footfall sits under the room. The takes are all normalised to one peak, so this is
 // the only level the walk has, and it is the level the old recording played at: quiet, under the
 // space, never in front of it.
-const STEP_GAIN = 0.26;
+const STEP_GAIN = 0.34;          // was 0.26: more present, still a footstep and not a knock
 // one footfall every 620 ms at his own pace, quicker as he moves: the cadence the walk always
 // had, now carried by single steps instead of by the rate of a loop
 const STEP_PERIOD_S = 0.62;
@@ -1110,11 +1110,22 @@ const fireStep = (ctx: AudioContext, at: number) => {
     const src = ctx.createBufferSource();
     src.buffer = ready[pick];
     src.playbackRate.value = 0.97 + Math.random() * 0.06;
+    // the heel's own attack lives between about 2 and 5 kHz, so that is where presence comes from;
+    // hiss lives above 8 kHz and is left alone, and the body is a gentle lift under 140 Hz. Both
+    // shelves are fixed - nothing is measured, analysed or adapted per step.
+    const presence = ctx.createBiquadFilter();
+    presence.type = 'highshelf';
+    presence.frequency.value = 2400;
+    presence.gain.value = 3.5;
+    const body = ctx.createBiquadFilter();
+    body.type = 'lowshelf';
+    body.frequency.value = 140;
+    body.gain.value = 2.5;
     const g = ctx.createGain();
     g.gain.value = STEP_GAIN * (0.94 + Math.random() * 0.12);
-    src.connect(g); g.connect(ctx.destination);
+    src.connect(presence); presence.connect(body); body.connect(g); g.connect(ctx.destination);
     try { src.start(Math.max(ctx.currentTime + 0.002, at)); } catch { return; }
-    src.onended = () => { try { g.disconnect(); } catch { /* already gone */ } };
+    src.onended = () => { try { presence.disconnect(); body.disconnect(); g.disconnect(); } catch { /* already gone */ } };
     stepFired++;
     (window as unknown as { __steps?: number }).__steps = stepFired;
 };
@@ -1518,10 +1529,28 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
             // Only the work he is passing may change the file its photo draws: the neighbours
             // hold the file they have and never pop, and the works further down the hall stay
             // softer, which is what distance looks like in a real room.
+            // Jo: the work that reacts has to be the work he can see. The one he is level with
+            // hangs on the side wall, and in a 2.6 m corridor that projects a hundred and seventy
+            // pixels past the edge of a phone screen - so the piece that came forward, and the name
+            // that came with it, were happening where he could not look. The work that reacts is
+            // now the nearest one actually inside the frame: its projected box at least half in
+            // view, and not a speck. Pure arithmetic on numbers already held, no layout read.
             let liveI = -1, liveRel = Infinity;
-            for (let i = 0; i < DEPTHS.length; i++) {
-                const rel = DEPTHS[i] - c;
-                if (rel > -60 && rel < 760 && rel < liveRel) { liveRel = rel; liveI = i; }
+            {
+                const persp0 = G0.persp;
+                for (let i = 0; i < DEPTHS.length; i++) {
+                    const st0 = statics[i];
+                    if (!st0) continue;
+                    const rel = DEPTHS[i] - c;
+                    if (rel < 24 || rel >= liveRel) continue;
+                    const k = persp0 / (persp0 + rel);
+                    const wpx = st0.fw * Math.abs(Math.cos((st0.rot * Math.PI) / 180)) * k;
+                    if (wpx < 24) continue;
+                    const cx0 = viewW / 2 + st0.x * k;
+                    const inView = Math.min(cx0 + wpx / 2, viewW) - Math.max(cx0 - wpx / 2, 0);
+                    if (inView < wpx * 0.5) continue;
+                    liveRel = rel; liveI = i;
+                }
             }
             framesRef.current.forEach((el, i) => {
                 const rel = DEPTHS[i] - c;
@@ -1588,7 +1617,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 const dim = Math.min(DIM_MAX, Math.max(0, (rel - DIM_NEAR) / DIM_SPAN)) * dimEase;
                 // The visitor walks and the art stays still. Every work keeps its own size
                 // and wall position; a frame edge may cut one as he passes, as a wall would.
-                const nearNow = rel > -60 && rel < 760;
+                const nearNow = i === liveI;
                 if ((el.dataset.near === '1') !== nearNow) el.dataset.near = nearNow ? '1' : '0';
                 // He walks, the corridor does not: liveI is the single nearest work inside his reach.
                 // It receives the light state; every piece keeps its wall transform and scale.
@@ -1641,26 +1670,44 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         const r = (cap as any).__box as DOMRect;
                         // the caption never leaves the margins: a work near the edge still gets its
                         // text fully on screen, centred under it as far as the margin allows
-                        const cw = capWRef.current;
-                        const cx = Math.round(Math.max(CFG.captions.sideMargin, Math.min(viewW - CFG.captions.sideMargin - cw, r.left)));
-                        // never over the work: clear its bottom edge, and if that would push it
-                        // into the controls, the caption waits instead of colliding
-                        const cy = Math.round(Math.max(r.bottom + CFG.captions.gapBelowPiece, 0));
-                        const tooLow = cy > viewH - 64;
-                        if (tooLow) { if (cap.dataset.on !== '0') { cap.dataset.on = '0'; cap.style.opacity = '0'; } return; }
-                        if (cap.dataset.x !== String(cx) || cap.dataset.y !== String(cy)) {
-                            cap.dataset.x = String(cx); cap.dataset.y = String(cy);
-                            cap.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+                        // Jo: the caption belongs to the work, so it is centred under it and only
+                        // pulled in when the frame's own margin is reached - left-aligned to the
+                        // work, it started over the artwork and read as the piece beside it. The
+                        // width is measured here, in the same throttled read as the work's box:
+                        // the width taken when the words changed was a frame early and stale.
+                        const place = () => {
+                            const cw = cap.offsetWidth || 0;
+                            const box = (cap as any).__box as DOMRect | undefined;
+                            if (!cw || !box) return;
+                            capWRef.current = cw;
+                            const x = Math.round(Math.max(CFG.captions.sideMargin, Math.min(viewW - CFG.captions.sideMargin - cw, box.left + box.width / 2 - cw / 2)));
+                            const y = Math.round(Math.max(box.bottom + CFG.captions.gapBelowPiece, 0));
+                            if (y > viewH - 64) return;
+                            if (cap.dataset.x === String(x) && cap.dataset.y === String(y)) return;
+                            cap.dataset.x = String(x); cap.dataset.y = String(y);
+                            cap.style.transform = `translate3d(${x}px, ${y}px, 0)`;
                             // the corridor's lines open around the words: no plate behind the text,
                             // the line work itself fades out where the caption sits
                             const capH = cap.offsetHeight || 40;
                             const holeW = Math.round(cw + 46), holeH = Math.round(capH + 34);
-                            const hx = Math.round(cx + cw / 2 - holeW / 2), hy = Math.round(cy + capH / 2 - holeH / 2);
+                            const hx = Math.round(x + cw / 2 - holeW / 2), hy = Math.round(y + capH / 2 - holeH / 2);
                             scene.style.setProperty('--capw', `${holeW}px`);
                             scene.style.setProperty('--caph', `${holeH}px`);
                             scene.style.setProperty('--caphx', `${hx}px`);
                             scene.style.setProperty('--caphy', `${hy}px`);
+                        };
+                        (cap as any).__place = place;
+                        // the words can still settle after the last frame of the walk (a font, a
+                        // wrapped line), and the loop is asleep by then: the caption watches its own
+                        // box instead, so a wider line is re-placed inside the margins
+                        if (!(cap as any).__ro) {
+                            const ro = new ResizeObserver(() => { try { ((cap as any).__place as () => void)(); } catch { /* no box yet */ } });
+                            ro.observe(cap);
+                            (cap as any).__ro = ro;
                         }
+                        const cy0 = Math.round(Math.max(r.bottom + CFG.captions.gapBelowPiece, 0));
+                        if (cy0 > viewH - 64) { if (cap.dataset.on !== '0') { cap.dataset.on = '0'; cap.style.opacity = '0'; } return; }
+                        place();
                         if (cap.dataset.on !== '1') { cap.dataset.on = '1'; cap.style.opacity = '1'; }
                     } else if (cap.dataset.on !== '0') { cap.dataset.on = '0'; cap.dataset.k = ''; cap.style.opacity = '0';
                         scene.style.setProperty('--capw', '0px'); scene.style.setProperty('--caph', '0px'); }
@@ -1794,12 +1841,21 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                     // the feet are not scheduled here any more: the walk itself
                                     // paces them one stride at a time, so a step is never heard
                                     // twice for the same ground covered
+                                    let lit = 0;
                                     gs.forEach((g, i) => {
                                         const land = Math.max(0, Math.min(1, (t - i * STEP_S) / 0.22));
                                         const away = Math.max(0, Math.min(1, (t - STEP_S * 1.5 - i * STEP_S) / 1.9));
-                                        g.style.opacity = String(land * (1 - away));
+                                        // a hundredth is finer than the eye reads in a print in the
+                                        // dust, and it is the difference between writing this
+                                        // element every frame and writing it a handful of times
+                                        const v = Math.round(land * (1 - away) * 100) / 100;
+                                        if (v > 0) lit++;
+                                        const memo = g as unknown as { __o?: number };
+                                        if (memo.__o !== v) { memo.__o = v; g.style.opacity = String(v); }
                                     });
-                                    if (t < gs.length * STEP_S + 2.4) requestAnimationFrame(tick);
+                                    // the run ends when the last print has faded to nothing rather
+                                    // than on a clock: once the floor is clear nothing is written
+                                    if (lit > 0) requestAnimationFrame(tick);
                                     else {
                                         printsTicking = false;
                                         printsSpent = true;
@@ -1870,9 +1926,16 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                 const lines = el.querySelector('path.gl-print-lines') as SVGPathElement | null;
                                 if (!sole || !bars || !lines) return;
                                 const fp = footPath(side > 0 ? FOOT_RIGHT : FOOT_LEFT, { proj, x: xFoot, d: rel + len * 0.5, len, wid, turn, side });
-                                sole.setAttribute('d', fp.sole);
-                                bars.setAttribute('d', fp.bars);
-                                lines.setAttribute('d', fp.lines);
+                                // each print's three paths are rebuilt only when they actually
+                                // change: standing still, the run costs nothing after the last
+                                // frame that moved it
+                                const memo = el as unknown as { __p?: [string, string, string] };
+                                const now3: [string, string, string] = [fp.sole, fp.bars, fp.lines];
+                                const was = memo.__p;
+                                if (!was || was[0] !== now3[0]) sole.setAttribute('d', now3[0]);
+                                if (!was || was[1] !== now3[1]) bars.setAttribute('d', now3[1]);
+                                if (!was || was[2] !== now3[2]) lines.setAttribute('d', now3[2]);
+                                memo.__p = now3;
                                 // they are there when he lands and gone the moment he moves in:
                                 // they have done their job, so they leave him the corridor
                                 // the walk away: the print nearest him loses itself first and the
@@ -2457,7 +2520,17 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         // the next one), and even at 4 m wide with an 800 px lens the hall reads as coloured
         // sticks rather than hung work. So they hang at 25 degrees: a third of the turn, the
         // creep cut to a third of what it was, and the works still read as work on a wall.
-        const TILT = 25;
+        // Jo: the hang follows the room's own perspective instead of one angle for every work. A
+        // work is turned by the angle the corridor subtends from where the visitor first meets it
+        // - atan(half the corridor's width / the work's own depth) - floored and capped so that no
+        // work goes flat and turns into a sliver, and none turns so far it stops reading as hung on
+        // the wall. Computed once here, at layout, from the room's numbers; never per frame.
+        // atan of the depth collapses to the floor at every work (the first is already thousands of
+        // units in), so the fan is read off the hall's own length instead: the angle the corridor
+        // subtends where it opens, tapering with the work's depth to the far end. Static per work,
+        // computed here at layout, from the room's numbers.
+        const deep = Math.max(0, Math.min(1, (DEPTHS[i] - ENTRY) / Math.max(1, MAXCAM - ENTRY)));
+        const TILT = 26 - 14 * deep;
         const fw = ROOM.pieceW * S;                        // a real work, 66 cm on its long side
         const xoff = wallX - ROOM.wallGap * S - (fw / 2) * Math.sin((TILT * Math.PI) / 180);
         const hang = (ROOM.eyeH - ROOM.pieceHang) * S;     // world px below the horizon: the work hangs low
@@ -3421,19 +3494,35 @@ function House({ onBack }: { onBack: () => void }) {
 
 type View = 'hero' | 'gallery' | 'house' | 'about' | 'editor';
 
+// Jo: the edit link opens on a menu, not on the whole editor at once. One column of tiles, each
+// with its icon and its name, and tapping one opens only that section.
+const ED_TILES: { k: string; ar: string; en: string; ic: JSX.Element; to?: string }[] = [
+    { k: 'pieces', ar: 'القطع', en: 'Pieces',
+      ic: <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="1" /><path d="M8 8.5h8M8 12.5h8M8 16.5h5" /></svg> },
+    { k: 'photos', ar: 'الصور', en: 'Photos',
+      ic: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.4-2h7.2L17 8.5h3v9.5H4z" /><circle cx="12" cy="13" r="3.1" /></svg> },
+    { k: 'room', ar: 'الغرفة والكاميرا', en: 'Room & camera',
+      ic: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 12 4l9 16" /><path d="M7.5 20 12 12l4.5 8" /></svg> },
+    { k: 'names', ar: 'أسماء القاعات', en: 'Room names',
+      ic: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h11M4 17.5h7" /></svg> },
+    { k: 'archive', ar: 'الأرشيف', en: 'Archive text',
+      ic: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16M5.5 7.5V19h13V7.5M9.5 7.5V5h5v2.5M10 11.5h4M10 15h4" /></svg> },
+    { k: 'fonts', ar: 'الخطوط والتنسيق', en: 'Fonts & layout', to: 'settings',
+      ic: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18 10.5 6l5.5 12M7.2 14h6.6" /><path d="M17.5 10.5v7.5" /></svg> },
+    { k: 'colours', ar: 'الألوان', en: 'Colours', to: 'settings',
+      ic: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.4 4 6 7 6 9.6a6 6 0 0 1-12 0c0-2.6 2.6-5.6 6-9.6Z" /></svg> },
+];
+
 function Editor({ onPreview }: { onPreview: () => void }) {
-    // Jo reaches the pieces from the settings sheet; that link says so in the URL, and the page
-    // lands on the pieces instead of the top of a long list.
-    useEffect(() => {
-        let to = '';
-        try { to = new URL(window.location.href).searchParams.get('sec') || ''; } catch { /* */ }
-        if (to !== 'pieces') return;
-        const t = window.setTimeout(() => {
-            const el = document.querySelector('.gl-ed-sec-pieces');
-            if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
-        }, 260);
-        return () => window.clearTimeout(t);
-    }, []);
+    // which section is open; the link from the settings sheet can still name one and land on it
+    const [sec, setSec] = useState<string>(() => {
+        try { return new URL(window.location.href).searchParams.get('sec') || ''; } catch { return ''; }
+    });
+    // the site's own settings sheet, where the fonts, the layout and the colours live
+    const openSettings = () => {
+        try { const u = new URL(window.location.href); u.searchParams.delete('edit'); u.searchParams.delete('sec'); u.searchParams.set('settings', '1'); window.location.href = u.toString(); }
+        catch { window.location.href = '?settings=1'; }
+    };
     const [, force] = useState(0);
     const [open, setOpen] = useState<string | null>(null);
     const [msg, setMsg] = useState('');
@@ -3491,11 +3580,32 @@ function Editor({ onPreview }: { onPreview: () => void }) {
             </div>
             {msg && <div className="gl-ed-msg">{msg}</div>}
             {code && <textarea className="gl-ed-code" readOnly value={code} onFocus={(e) => e.currentTarget.select()} />}
+            {sec === '' && (
+                <div className="gl-ed-home">
+                    {ED_TILES.map((t) => (
+                        <button type="button" key={t.k} className="gl-ed-tile" onClick={() => { if (t.to) openSettings(); else setSec(t.k); }}>
+                            <span className="gl-ed-tile-ic" aria-hidden="true">{t.ic}</span>
+                            <span className="gl-ed-tile-t"><b>{t.ar}</b><small>{t.en}</small></span>
+                            <span className="gl-ed-tile-go" aria-hidden="true">›</span>
+                        </button>
+                    ))}
+                </div>
+            )}
+            {sec !== '' && (
+                <div className="gl-ed-back">
+                    <button type="button" onClick={() => setSec('')}>‹ <span>كل الأقسام · All sections</span></button>
+                </div>
+            )}
+            {sec === 'room' && (<>
             <div className="gl-ed-sec-head"><b>الغرفة · The room</b><small>The room, the lens and the hang height. The walk and the line work stay as they are.</small></div>
             <div className="gl-ed-spacing"><b>الغرفة والكاميرا · Room & camera</b><div className="gl-ed-lv">{Object.keys(PRESETS).map((k) => (<button type="button" key={k} className={ROOMPRESET === k ? 'on' : ''} onClick={() => { applyPreset(k); save(); }}>{PRESETS[k].labelAr}</button>))}</div><small>ممر · صالة · عدسة · تعليق — the room, the lens and the hang height. The walk and the line work stay as they are.</small></div>
             <div className="gl-ed-spacing"><b>مسافات بين القطع · Spacing between pieces</b><div className="gl-ed-lv">{[650, 950, 1300, 1800, 2400].map((v, k) => { const cur = GAPS[0] ?? 1300; const on = [650, 950, 1300, 1800, 2400].reduce((b, x) => (Math.abs(x - cur) < Math.abs(b - cur) ? x : b), 650) === v; return <button type="button" key={v} className={on ? 'on' : ''} onClick={() => { GAPS.fill(v); save(); }}>{k + 1}</button>; })}</div><small>1 قريب · close &nbsp;···&nbsp; 5 بعيد · far</small></div>
+            </>)}
+            {sec === 'names' && (<>
             <div className="gl-ed-sec-head"><b>الأسماء · Names</b><small>The name of each room, in English and in Arabic.</small></div>
             <div className="gl-ed-cats"><b>Room names · أسماء القاعات</b>{CATS.map((c, i) => (<div key={i} className="gl-ed-catrow"><input value={c.en} placeholder="English" onChange={(e) => { CATS[i].en = e.target.value; save(); }} /><input dir="rtl" value={c.ar} placeholder="بالعربي" onChange={(e) => { CATS[i].ar = e.target.value; save(); }} /></div>))}<button type="button" className="gl-ed-addcat" onClick={() => { CATS.push({ en: '', ar: '' }); save(); }}>+ Add category · زوّد قاعة</button></div>
+            </>)}
+            {sec === 'archive' && (<>
             <div className="gl-ed-sec-head"><b>الأرشيف · The archive</b><small>What the page behind the final door says. Change the words here and they save with the rest of the layout.</small></div>
             <div className="gl-ed-arch">
                 <button type="button" className="gl-ed-archgo" onClick={() => { try { const u = new URL(window.location.href); u.searchParams.set('edit', '1'); u.searchParams.set('archive', '1'); window.location.href = u.toString(); } catch { /* */ } }}>
@@ -3516,9 +3626,11 @@ function Editor({ onPreview }: { onPreview: () => void }) {
                     </label>
                 ))}
             </div>
-            <div className="gl-ed-sec-head gl-ed-sec-pieces"><b>القطع · Pieces</b><small>Move a piece with the arrows, tap its name to edit its details, and set the space between each pair.</small></div>
+            </>)}
+            {(sec === 'pieces' || sec === 'photos') && (<>
+            <div className="gl-ed-sec-head gl-ed-sec-pieces"><b>{sec === 'photos' ? 'الصور · Photos' : 'القطع · Pieces'}</b><small>{sec === 'photos' ? 'Each piece keeps up to six photos. The first one is the work on the wall; the rest are on its page.' : 'Move a piece with the arrows, tap its name to edit its details, and set the space between each pair.'}</small></div>
             {PIECES.map((p, i) => {
-                const m = splitMeta(p.meta); const isOpen = open === p.n;
+                const m = splitMeta(p.meta); const isOpen = open === p.n; const photoOnly = sec === 'photos';
                 return (
                     <div key={p.n} className="gl-ed-wrap">
                         <div className="gl-ed-row">
@@ -3540,7 +3652,7 @@ function Editor({ onPreview }: { onPreview: () => void }) {
                                 <span>{busyPhoto === p.n ? '…' : 'photo'}</span>
                             </label>
                         </div>
-                        {isOpen && (
+                        {isOpen && !photoOnly && (
                             <div className="gl-ed-form">
                                 <label>Price<input value={m.price} onChange={(e) => upd(p, { price: e.target.value })} /></label>
                                 <label>Name<input value={p.name} onChange={(e) => upd(p, { name: e.target.value })} /></label>
@@ -3551,12 +3663,13 @@ function Editor({ onPreview }: { onPreview: () => void }) {
                                 {p.added && <><div className="gl-ed-note">New piece id {p.n}. Photos: send them on WhatsApp with this id.</div><button type="button" onClick={() => removeAdded(p)}>Delete this new piece</button></>}
                             </div>
                         )}
-                        {i % 2 === 1 && i < PIECES.length - 1 && (
+                        {!photoOnly && i % 2 === 1 && i < PIECES.length - 1 && (
                             <label className="gl-ed-gap">Space after pieces {PIECES[i - 1].num}-{p.num}<input type="range" min={250} max={3200} step={25} value={GAPS[(i - 1) / 2]} onChange={(e) => { GAPS[(i - 1) / 2] = +e.target.value; save(); }} /><i>{GAPS[(i - 1) / 2]}</i></label>
                         )}
                     </div>
                 );
             })}
+            </>)}
         </div>
     );
 }

@@ -1,10 +1,10 @@
 {
   "_comment": "Every setting settled for the gallery, in one place. The site reads this file; the settings/editor page opens from it. Values are real units (metres, px at a 844-px frame) unless the key says otherwise.",
   "room": {
-    "corridorW": 2.0,
+    "corridorW": 2.6,
     "ceilingH": 3.2,
     "eyeH": 1.6,
-    "refFocal": 500,
+    "refFocal": 660,
     "refH": 844,
     "pieceW": 0.8,
     "pieceHang": 1.5,
@@ -21,28 +21,28 @@
       "refFocal": 500,
       "pieceHang": 1.5,
       "label": "Passage",
-      "labelAr": "\u0645\u0645\u0631"
+      "labelAr": "ممر"
     },
     "hall": {
       "corridorW": 2.6,
       "refFocal": 500,
       "pieceHang": 1.45,
       "label": "Wide hall",
-      "labelAr": "\u0635\u0627\u0644\u0629 \u0648\u0627\u0633\u0639\u0629"
+      "labelAr": "صالة واسعة"
     },
     "close": {
       "corridorW": 1.48,
       "refFocal": 660,
       "pieceHang": 1.5,
       "label": "Long lens",
-      "labelAr": "\u0639\u062f\u0633\u0629 \u0637\u0648\u064a\u0644\u0629"
+      "labelAr": "عدسة طويلة"
     },
     "low": {
       "corridorW": 1.48,
       "refFocal": 500,
       "pieceHang": 1.15,
       "label": "Low hang",
-      "labelAr": "\u062a\u0639\u0644\u064a\u0642 \u0645\u0646\u062e\u0641\u0636"
+      "labelAr": "تعليق منخفض"
     }
   },
   "corridor": {
@@ -100,7 +100,7 @@
   "order": {
     "channel": "whatsapp",
     "whatsappNumber": "+201144263092",
-    "messageTemplate": "Hello 69 \u0631\u062d\u0631\u062d\u0629 \u2014 I'd like to order piece {num} \u00b7 {name}, {price}. (Prices are in EGP, and every order is confirmed by hand.)",
+    "messageTemplate": "Hello 69 رحرحة — I'd like to order piece {num} · {name}, {price}. (Prices are in EGP, and every order is confirmed by hand.)",
     "note": "Prices in EGP. Ordering opens a WhatsApp message to the shop; every order is confirmed by hand."
   }
 }
