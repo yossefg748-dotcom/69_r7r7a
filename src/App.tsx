@@ -3535,9 +3535,8 @@ function Room({ k, from, onBack, onPiece }: { k: number; from: number; onBack: (
     const rv = useRef({ t: 0, yaw: 0, walk: 0 });   // swipe velocity (per ms)
     const rmRaf = useRef(0);
     const exiting = useRef(false);
-    const backAcc = useRef(0);   // how far the finger has swiped left-to-right in this gesture (= leave the room)
-    // Jo: every way out of a room makes the same sound, exactly once. Back, the room door and the
-    // swipe all come through here, and `exiting` is the latch that keeps it to one creak per exit.
+    // Jo: every way out of a room makes the same sound, exactly once. The room door and the Back
+    // control both come through here, and `exiting` is the latch that keeps it to one creak per exit.
     const exitRoom = (delay: number) => {
         if (exiting.current) return;
         exiting.current = true;
@@ -3547,36 +3546,11 @@ function Room({ k, from, onBack, onPiece }: { k: number; from: number; onBack: (
         playCreak(1.1, 0.3);
         window.setTimeout(onBack, delay);
     };
-    const leaveRoom = () => exitRoom(60);
-    // Jo: the way out of a room is a swipe, from anywhere on the screen - not only the small Back
-    // at the top or walking out through the door. This listens on the document, so a finger that
-    // starts on a work, on the wall or on the floor all count, and it fires as soon as the swipe is
-    // clearly a rightward one rather than a turn.
-    useEffect(() => {
-        let sx = 0, sy = 0, live = false;
-        const down = (e: TouchEvent) => {
-            if (e.touches.length !== 1) { live = false; return; }
-            sx = e.touches[0].clientX; sy = e.touches[0].clientY; live = true;
-        };
-        const move = (e: TouchEvent) => {
-            if (!live) return;
-            const t = e.touches[0];
-            if (!t) return;
-            const dx = t.clientX - sx, dy = t.clientY - sy;
-            if (dx > 64 && Math.abs(dx) > Math.abs(dy) * 1.15) { live = false; leaveRoom(); }
-        };
-        const up = () => { live = false; };
-        document.addEventListener('touchstart', down, { passive: true });
-        document.addEventListener('touchmove', move, { passive: true });
-        document.addEventListener('touchend', up, { passive: true });
-        document.addEventListener('touchcancel', up, { passive: true });
-        return () => {
-            document.removeEventListener('touchstart', down);
-            document.removeEventListener('touchmove', move);
-            document.removeEventListener('touchend', up);
-            document.removeEventListener('touchcancel', up);
-        };
-    }, []);
+    // Jo: a room is left only through its door. There used to be a swipe out of here as well - a
+    // rightward drag of 64px anywhere on the screen, and a left-to-right drag on the room itself -
+    // and an ordinary sideways scroll on his phone kept firing it. Both are gone. Dragging still
+    // looks around and walks; the door on the wall, the Back control and walking back out of the
+    // doorway are the way out.
     const movedAt = useRef(0);   // last time a finger actually dragged: a swipe that ends on the door must never count as a tap
     const glide = () => {
         cancelAnimationFrame(rmRaf.current);
@@ -3649,8 +3623,8 @@ function Room({ k, from, onBack, onPiece }: { k: number; from: number; onBack: (
         <>
         <div className="rm-backdrop" aria-hidden="true" />
         <div className="rm" role="dialog" aria-label={name.en} style={{ ["--rm-turn" as any]: `${-from * 62}deg` }}
-            onPointerDown={(e) => { backAcc.current = 0; cancelAnimationFrame(rmRaf.current); rv.current = { t: 0, yaw: 0, walk: 0 }; drag.current = { x: e.clientX, y: e.clientY, moved: false }; }}
-            onPointerMove={(e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; const dy = e.clientY - d.y; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) d.moved = true; if (d.moved) { movedAt.current = performance.now(); if (Math.abs(dx) > Math.abs(dy) * 0.8) { backAcc.current += dx > 0 ? dx : dx * 0.5; if (backAcc.current > 90) { leaveRoom(); return; } } const nw = performance.now(); const dtm = nw - rv.current.t; if (rv.current.t && dtm > 0 && dtm < 120) { rv.current.yaw = rv.current.yaw * 0.55 + (-dx * 0.28 / dtm) * 0.45; rv.current.walk = rv.current.walk * 0.55 + (dy * 1.1 / dtm) * 0.45; } else { rv.current.yaw = 0; rv.current.walk = 0; } rv.current.t = nw; yaw.current -= dx * 0.28; step(dy * 1.1); d.x = e.clientX; d.y = e.clientY; apply(false); } }}
+            onPointerDown={(e) => { cancelAnimationFrame(rmRaf.current); rv.current = { t: 0, yaw: 0, walk: 0 }; drag.current = { x: e.clientX, y: e.clientY, moved: false }; }}
+            onPointerMove={(e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; const dy = e.clientY - d.y; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) d.moved = true; if (d.moved) { movedAt.current = performance.now(); const nw = performance.now(); const dtm = nw - rv.current.t; if (rv.current.t && dtm > 0 && dtm < 120) { rv.current.yaw = rv.current.yaw * 0.55 + (-dx * 0.28 / dtm) * 0.45; rv.current.walk = rv.current.walk * 0.55 + (dy * 1.1 / dtm) * 0.45; } else { rv.current.yaw = 0; rv.current.walk = 0; } rv.current.t = nw; yaw.current -= dx * 0.28; step(dy * 1.1); d.x = e.clientX; d.y = e.clientY; apply(false); } }}
             onPointerUp={() => { const mv = drag.current?.moved; if (mv && performance.now() - rv.current.t < 90) { rv.current.yaw = Math.max(-0.5, Math.min(0.5, rv.current.yaw)); rv.current.walk = Math.max(-2.5, Math.min(2.5, rv.current.walk)); glide(); } window.setTimeout(() => { drag.current = null; }, 0); }}
             onPointerCancel={() => { drag.current = null; }}>
             <Sky front />

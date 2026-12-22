@@ -2147,7 +2147,7 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
    same art, scaled into the opening. No paper, no panel: the white of the drawing falls
    into the wall with multiply, and the leaf swings inward as he arrives, so what he sees
    is a wall opening rather than a card fading in. */
-.gl-archdemo .gl-archrecess { position: absolute; inset: 0; background: linear-gradient(180deg, #fdfcfa 0%, #f7f5f0 62%, #f1eee7 100%); opacity: calc(.5 + var(--open, 0) * .5); }
+.gl-archdemo .gl-archrecess { position: absolute; inset: 0; background: linear-gradient(180deg, #ffffff 0%, #fbfbfb 62%, #f6f6f6 100%); opacity: calc(.5 + var(--open, 0) * .5); }
 .gl-archdemo .gl-archleaf { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 44%; mix-blend-mode: multiply; filter: contrast(1.5) brightness(.94); transform-origin: 0% 50%; transform: rotateY(calc(var(--open, 0) * -64deg)); backface-visibility: visible; }
 .gl-archdemo[data-s="-1"] .gl-archleaf { transform-origin: 100% 50%; transform: rotateY(calc(var(--open, 0) * 64deg)); }
 
