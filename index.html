@@ -10,22 +10,72 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
     <link rel="manifest" href="./site.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="69 R7R7A" />
-    <title>69 R7R7A — the gallery</title>
+    <title>69 رحرحة · 69 R7R7A, the gallery</title>
     <!-- A link to the shop pasted into WhatsApp or Instagram used to unfurl as a bare URL: the page
          had no description and no share image. The sentence is the site's own; the image is the
          logo poster already in the build. -->
-    <meta name="description" content="69 R7R7A is an Egyptian upcycling studio making one-of-one pieces by hand in Cairo." />
+    <meta name="description" content="69 رحرحة · 69 R7R7A is an Egyptian upcycling studio making one-of-one pieces by hand in Cairo." />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="69 R7R7A" />
-    <meta property="og:title" content="69 R7R7A — the gallery" />
-    <meta property="og:description" content="69 R7R7A is an Egyptian upcycling studio making one-of-one pieces by hand in Cairo." />
+    <meta property="og:site_name" content="69 رحرحة · 69 R7R7A, the gallery" />
+    <meta property="og:title" content="69 رحرحة · 69 R7R7A, the gallery" />
+    <meta property="og:description" content="69 رحرحة · 69 R7R7A is an Egyptian upcycling studio making one-of-one pieces by hand in Cairo." />
     <meta property="og:image" content="https://69r7r7a.shop/share.jpg" />
     <meta property="og:image:alt" content="69 R7R7A" />
     <meta property="og:image:width" content="600" />
     <meta property="og:image:height" content="600" />
     <meta property="og:url" content="https://69r7r7a.shop/" />
+    <link rel="canonical" href="https://69r7r7a.shop/" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://69r7r7a.shop/#organization",
+            "name": "69 R7R7A",
+            "alternateName": ["69 رحرحة", "رحرحه", "69 رحرحه شوب", "69 رحرحة شوب"],
+            "url": "https://69r7r7a.shop/",
+            "logo": "https://69r7r7a.shop/share.jpg",
+            "description": "69 رحرحة · 69 R7R7A is an Egyptian upcycling studio making one-of-one pieces by hand in Cairo.",
+            "sameAs": ["https://www.instagram.com/69_r7r7a/"],
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Cairo",
+              "addressCountry": "EG"
+            },
+            "foundingLocation": {
+              "@type": "Place",
+              "name": "Cairo"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://69r7r7a.shop/#website",
+            "url": "https://69r7r7a.shop/",
+            "name": "69 R7R7A"
+          }
+        ]
+      }
+    </script>
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://69r7r7a.shop/share.jpg" />
+    <script>
+      (function () {
+        try {
+          var query = new URLSearchParams(window.location.search);
+          var path = window.location.pathname.toLowerCase();
+          while (path.length > 1 && path.charAt(path.length - 1) === '/') path = path.slice(0, -1);
+          var isSettings = path.slice(path.lastIndexOf('/') + 1) === 'settings' || query.get('settings') === '1';
+          var isEditor = query.get('edit') === '1' || query.get('pv') === '1';
+          if (isSettings || isEditor) {
+            var robots = document.createElement('meta');
+            robots.name = 'robots';
+            robots.content = 'noindex, nofollow';
+            document.head.appendChild(robots);
+          }
+        } catch (e) { /* no location */ }
+      })();
+    </script>
     <!-- Jo's live settings. The fetch starts here, during parse, so the saved look is usually in
          hand before the first paint; if it is slow or missing, the site draws its own defaults and
          never waits for it. The room stays out of sight for at most 400 ms, so a saved look can
