@@ -21,6 +21,10 @@ export type Look = {
     gap: 'tight' | 'normal' | 'wide';
     wallGap: 'close' | 'normal' | 'wide';
     wall: string; ink: string; accent: string; card: string;
+    // Jo, 22 Dec: «و توزيع مساحات و خانات براحتي» - the space and the boxes are his to set.
+    pad: number;      // the space inside the product card, in px
+    tgap: number;     // the space between the text slots, in px
+    boxW: number;     // how wide the photo sits in its box, in percent
 };
 
 export const LOOK_DEFAULT: Look = {
@@ -29,6 +33,7 @@ export const LOOK_DEFAULT: Look = {
     hero: 'center', pv: 'side', photo: 'clean', price: 'big', border: 'bold', cardbg: 'wall',
     cols: '4', gap: 'normal', wallGap: 'normal',
     wall: '#ffffff', ink: '#16130f', accent: '#16130f', card: '#ffffff',
+    pad: 20, tgap: 0, boxW: 88,
 };
 
 const AR_S = "'Geeza Pro', 'Noto Naskh Arabic', sans-serif";
@@ -123,6 +128,9 @@ export const lookVars = (l: Look): Record<string, string> => {
         '--lk-ink2': ink2,
         '--lk-accent': accent,
         '--lk-card': card,
+        '--lk-pad': `${Math.round(l.pad)}px`,
+        '--lk-tgap': `${Math.round(l.tgap)}px`,
+        '--lk-boxw': `${Math.round(l.boxW)}%`,
     };
     // only touch the kit's own ink tokens once he actually picks a colour, so the default look is untouched
     if (ink.toLowerCase() !== '#16130f') { out['--ds-ink'] = ink; out['--ds-ink-2'] = ink2; }
@@ -187,6 +195,9 @@ export const sanitizeLook = (raw: unknown): Look => {
         if (k === 'scale') { if (typeof v === 'number' && v >= 0.85 && v <= 1.2) out.scale = v; return; }
         if (k === 'ls') { if (typeof v === 'number' && v >= -0.02 && v <= 0.12) out.ls = v; return; }
         if (k === 'lh') { if (typeof v === 'number' && v >= 0.85 && v <= 1.35) out.lh = v; return; }
+        if (k === 'pad') { if (typeof v === 'number' && v >= 0 && v <= 48) out.pad = Math.round(v); return; }
+        if (k === 'tgap') { if (typeof v === 'number' && v >= 0 && v <= 40) out.tgap = Math.round(v); return; }
+        if (k === 'boxW') { if (typeof v === 'number' && v >= 40 && v <= 100) out.boxW = Math.round(v); return; }
         if (k === 'font') { if (typeof v === 'string' && ids.has(v)) out.font = v; return; }
         if (k === 'wall' || k === 'ink' || k === 'accent' || k === 'card') { if (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) (out as Record<string, unknown>)[k as string] = v; return; }
         if (typeof v === 'string' && (v === 'inherit' || ids.has(v))) (out as Record<string, unknown>)[k as string] = v;

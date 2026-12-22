@@ -110,7 +110,8 @@ function Page() {
 
             {/* what he is changing, right at the top and always in view */}
             <div className="st-prev" style={{ background: preview.wall, color: preview.ink, fontFamily: preview.font, letterSpacing: preview.ls }}>
-                <div className="st-prev-card" style={{ background: look.cardbg === 'own' ? look.card : look.cardbg === 'white' ? '#fff' : preview.wall }}>
+                <div className="st-prev-card" style={{ background: look.cardbg === 'own' ? look.card : look.cardbg === 'white' ? '#fff' : preview.wall, padding: look.pad, gap: look.tgap }}>
+                    <span className="st-prev-photo" style={{ width: `${look.boxW}%` }} aria-hidden="true" />
                     <span className="st-prev-no">01 · 1/1</span>
                     <b style={{ fontSize: `${18 * preview.scale}px` }}>Egyptian Car Banner Bag</b>
                     <span className="st-prev-sub">شنطة بنر العربية المصرية</span>
@@ -186,6 +187,15 @@ function Page() {
                 <Row label="عدد الأعمدة في All"><Seg value={look.cols} opts={COLS} on={(v) => patch({ cols: v as Look['cols'] })} /></Row>
                 <Row label="المسافة بين الكروت"><Seg value={look.gap} opts={GAP} on={(v) => patch({ gap: v as Look['gap'] })} /></Row>
                 <Row label="المسافة في الممر" hint="الممر بيرجع لأوله لما تغيّرها"><Seg value={look.wallGap} opts={GAP} on={(v) => patch({ wallGap: v as Look['wallGap'] })} /></Row>
+                <Row label="المساحة جوّه الكارت" hint={`${look.pad}px من كل ناحية`}>
+                    <input className="st-range" type="range" min={0} max={48} step={2} value={look.pad} onChange={(e) => patch({ pad: +e.target.value })} />
+                </Row>
+                <Row label="المسافة بين سطور الكلام" hint={`${look.tgap}px`}>
+                    <input className="st-range" type="range" min={0} max={40} step={2} value={look.tgap} onChange={(e) => patch({ tgap: +e.target.value })} />
+                </Row>
+                <Row label="عرض الصورة في خانتها" hint={`${look.boxW}%`}>
+                    <input className="st-range" type="range" min={40} max={100} step={2} value={look.boxW} onChange={(e) => patch({ boxW: +e.target.value })} />
+                </Row>
             </Section>
 
             <Section n={6} title="صور القطع" sub="صور المنتجات وأسماؤها وأسعارها — بتتعدل في المحرر.">

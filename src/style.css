@@ -2466,3 +2466,13 @@ html[data-lk="pending"] body { background: #fff; }
 /* Jo's rule is no glow, and a drop-shadow on a work drawn at reading size is repainted every frame
    of the walk: the presented work carries its own photo and nothing else. */
 .gl-app .gl-frame[data-live="1"] .gl-mat img.gl-front { filter: none !important; }
+
+/* Jo, 22 Dec: the space and the boxes are his to set from the settings page. Three numbers on the
+   root, read by the product card - nothing measured, nothing per frame. */
+.gl-app .gl-piece-text { padding: var(--lk-pad, 20px) !important; gap: var(--lk-tgap, 0px) !important; }
+/* the phone's product page keeps its own safe-area layout, so the space he sets replaces the number
+   and the safe-area inset stays where it is */
+html body .gl-app .gl-pv .gl-piece-text, html body .gl-pv .gl-piece-text { padding: var(--lk-pad, 20px) var(--lk-pad, 20px) calc(var(--lk-pad, 20px) + env(safe-area-inset-bottom, 0px)) !important; }
+html body .gl-app .gl-pv .gl-piece-img .gl-stage, html body .gl-pv .gl-piece-img .gl-stage { width: var(--lk-boxw, 100%) !important; }
+.gl-app .gl-piece-text > * + * { margin-top: var(--lk-tgap, 0px) !important; }
+.gl-app .gl-piece-img img { width: var(--lk-boxw, 88%) !important; }
