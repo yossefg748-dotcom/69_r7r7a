@@ -526,3 +526,12 @@ html body .gl-archdemo .gl-archjamb-l { left: 0; transform-origin: 0% 50%; trans
 html body .gl-archdemo .gl-archjamb-r { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg); }
 html body .gl-archdemo .gl-archhead { left: 0; right: 0; top: 0; height: var(--reveal); transform-origin: 50% 0%; transform: rotateX(-90deg); background: #ffffff; }
 html body .gl-archdemo .gl-archleaf { position: relative; z-index: 2; }
+
+/* Bank transfer box for buyers outside Egypt (cart and order sheet). */
+.gl-bank { margin: 6px 0 14px; }
+.gl-bank-list { margin: 10px 0 12px; padding: 0; border-top: 1px solid rgba(0,0,0,.1); }
+.gl-bank-row { padding: 9px 0; border-bottom: 1px solid rgba(0,0,0,.1); }
+.gl-bank-row dt { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; opacity: .6; margin-bottom: 3px; }
+.gl-bank-row dd { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gl-bank-val { font-size: 15px; letter-spacing: .04em; word-break: break-all; user-select: all; -webkit-user-select: all; }
+.gl-bank-row .gl-transfer-copy { flex: none; }

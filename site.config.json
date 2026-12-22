@@ -109,6 +109,15 @@
         "whatsappNumber": "+201144263092",
         "messageTemplate": "Hello 69 رحرحة — I'd like to order piece {num} · {name}, {price}. (Prices are in EGP, and every order is confirmed by hand.)",
         "note": "Prices in EGP. Ordering opens a WhatsApp message to the shop; every order is confirmed by hand.",
+        "bankAbroad": {
+          "_comment": "Bank account for buyers outside Egypt (international transfer). Leave iban empty to hide the box.",
+          "name": "HAGAR GAMAL ABD ELKAWY",
+          "bank": "National Bank of Egypt (NBE)",
+          "branch": "Abbas El Akkad",
+          "iban": "EG160003007350009160300010120",
+          "swift": "NBEGEGCX",
+          "account": "0735000916030001012"
+        },
         "usdRate": 50,
         "tiktok": "https://www.tiktok.com/@69_r7r7a",
         "shipping": {

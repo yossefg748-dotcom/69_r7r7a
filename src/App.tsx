@@ -858,6 +858,43 @@ const TRANSFER_METHODS = [
 // does not have the app, and if the browser blocks the new tab the number is right there.
 const INSTAPAY_LINK = 'https://ipn.eg/S/joooza/instapay/0Y1QkH';
 type TransferId = (typeof TRANSFER_METHODS)[number]['id'];
+// A bank account for buyers outside Egypt: an international (SWIFT) transfer straight to it.
+// Every line has its own Copy, because a banking app wants each field pasted on its own.
+// The details live in site.config.json (order.bankAbroad); empty there means the box hides.
+type BankAbroad = { name?: string; bank?: string; branch?: string; iban?: string; swift?: string; account?: string };
+const BANK: BankAbroad = ((CFG.order as { bankAbroad?: BankAbroad }).bankAbroad) || {};
+const BANK_ROWS: [keyof BankAbroad, string, string][] = [
+    ['name', 'Account name', 'اسم صاحب الحساب'], ['bank', 'Bank', 'البنك'], ['branch', 'Branch', 'الفرع'],
+    ['iban', 'IBAN', 'آيبان'], ['swift', 'SWIFT / BIC', 'سويفت'], ['account', 'Account no.', 'رقم الحساب'],
+];
+function BankBox({ waHref }: { waHref: string }) {
+    const [copied, setCopied] = useState('');
+    const rows = BANK_ROWS.filter(([k]) => BANK[k]);
+    if (!BANK.iban) return null;
+    const copy = async (k: string, v: string) => {
+        let ok = false;
+        try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(v); ok = true; } } catch { ok = false; }
+        setCopied(ok ? k : 'manual');
+        window.setTimeout(() => setCopied(''), 1800);
+    };
+    return (
+        <div className="gl-bank">
+            <p className="gl-transfer-line">Pay by bank transfer from anywhere: send the total in your currency, the transfer fees are on the sender, then send the receipt on WhatsApp. Your piece ships once the money arrives.{' '}<span lang="ar" dir="rtl">حوّل المبلغ من أي بلد بتحويل بنكي، ومصاريف التحويل على المرسل، وبعدها ابعت الإيصال على واتساب. القطعة بتتشحن أول ما المبلغ يوصل.</span></p>
+            <dl className="gl-bank-list">
+                {rows.map(([k, en, ar]) => (
+                    <div key={k} className="gl-bank-row">
+                        <dt>{en} · <span lang="ar" dir="rtl">{ar}</span></dt>
+                        <dd><bdi dir="ltr" className="gl-bank-val">{BANK[k]}</bdi>
+                            <button type="button" className={`gl-transfer-copy${copied === k ? ' done' : ''}`} onClick={() => copy(k, String(BANK[k]))}>{copied === k ? 'Copied' : 'Copy'}{' '}<i lang="ar" dir="rtl">{copied === k ? 'اتنسخ' : 'انسخ'}</i></button>
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+            {copied === 'manual' && <p className="gl-transfer-manual">Long-press to copy.{' '}<span lang="ar" dir="rtl">اضغط مطوّلاً عشان تنسخ.</span></p>}
+            <a className="gl-transfer-wa" href={waHref} target="_blank" rel="noopener noreferrer">Send the receipt on WhatsApp ↗</a>
+        </div>
+    );
+}
 const priceOf = (p: Piece) => (String(p.meta || '').match(/EGP\s*[\d,]+/) || [''])[0];
 const priceNum = (p: Piece) => { const m = String(p.meta || '').match(/EGP\s*([\d,]+)/); return m ? +m[1].replace(/,/g, '') : 0; };
 // The dollar figure is a guide for visitors abroad, next to the EGP price; the order stays in EGP.
@@ -3293,7 +3330,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                                 <div className="gl-cart-total"><span>Total</span><b>EGP {cartTotal.toLocaleString('en-US')}<small className="gl-usd">{usdOf(cartTotal)}{cartAbroad ? ' + shipping' : ''}</small></b></div>
                                 <a className="gl-cart-order" href={cartHref} target="_blank" rel="noopener noreferrer">Order on WhatsApp ↗</a>
                                 <div className="gl-cart-pay">
-                                    {cartAbroad ? <span className="gl-cart-paylabel">الدفع من برة مصر على واتساب · payment from abroad is agreed on WhatsApp</span> : <span className="gl-cart-paylabel">or pay by transfer · <span lang="ar" dir="rtl">أو ادفع بتحويل</span></span>}
+                                    {cartAbroad ? <><span className="gl-cart-paylabel">ابعت الطلب الأول على واتساب عشان نقولك الشحن لبلدك كام · send the order on WhatsApp first to get the shipping cost</span><BankBox waHref={cartHref} /></> : <span className="gl-cart-paylabel">or pay by transfer · <span lang="ar" dir="rtl">أو ادفع بتحويل</span></span>}
                                     {!cartAbroad && <>
                                     <div className="gl-cart-payrow">
                                         {TRANSFER_METHODS.map((m) => (m.id === 'instapay' && INSTAPAY_LINK
@@ -4284,6 +4321,7 @@ function OrderSheet() {
                     {feeOfPrice(splitMeta(piece.meta).price) > 0 && <span>الإجمالي · Total <b>EGP {(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov)).toLocaleString('en-US')}</b> <span className="gl-usd">{usdOf(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov))}</span></span>}
                 </p>
                 {gov === 'Outside Egypt' && <p className="gl-of-lead">بنشحن لكل العالم. ابعت الطلب وهيوصلك على واتساب تكلفة الشحن وطريقة الدفع من بلدك · We ship worldwide: send the order and the shipping cost and how to pay from your country come to you on WhatsApp.</p>}
+                {gov === 'Outside Egypt' && <BankBox waHref={`https://wa.me/${ORDER_PHONE}`} />}
                 {field('email', 'الإيميل · Email', 'you@example.com', 'email')}
                 {err && <p className="gl-of-err">{err}</p>}
                 <button type="button" className="gl-of-send" onClick={send}>أرسل على واتساب · Send on WhatsApp</button>
