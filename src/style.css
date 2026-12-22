@@ -2476,3 +2476,14 @@ html body .gl-app .gl-pv .gl-piece-text, html body .gl-pv .gl-piece-text { paddi
 html body .gl-app .gl-pv .gl-piece-img .gl-stage, html body .gl-pv .gl-piece-img .gl-stage { width: var(--lk-boxw, 100%) !important; }
 .gl-app .gl-piece-text > * + * { margin-top: var(--lk-tgap, 0px) !important; }
 .gl-app .gl-piece-img img { width: var(--lk-boxw, 88%) !important; }
+
+/* Jo, 22 Dec 11:11 PM: «عايز اسم الباب يظهر قدامه» - the category's name on the outside of its own
+   door, in the corridor's ink and type. No box, no background, no frame, no glow: the word only,
+   faded in by distance through --nameop, which the corridor writes once per step. */
+.gl-archname {
+    position: absolute; left: 50%; top: 45%; will-change: transform;
+    font-family: var(--lk-font, inherit); font-size: 15px; font-weight: 700; line-height: 1;
+    color: #16130f; white-space: nowrap; pointer-events: none;
+    opacity: var(--nameop, 0); transition: opacity .3s ease;
+    text-shadow: none; backface-visibility: visible;
+}
