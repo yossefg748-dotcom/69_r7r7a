@@ -371,14 +371,11 @@ html body .gl-pv { animation: glPieceIn .17s cubic-bezier(.22,.6,.3,1) both !imp
    the browser's broken-media placeholder on the arriving page */
 html body .gl-pv .gl-piece-img video.gl-piece-logo { opacity: 0; transition: opacity .16s ease; }
 
-/* The 64px corridor variant stays behind the full photo only in the open piece stage. The
-   base stage is reset to no background elsewhere; this restores only this stand-in, not the glow. */
-html body .gl-pv .gl-piece-img .gl-stage {
-    background-image: var(--gl-stage-fallback, none) !important;
-    background-size: contain !important;
-    background-repeat: no-repeat !important;
-    background-position: center center !important;
-}
+/* Jo, 22 Dec, on the open piece: "شيل / بلور ورا / شيلوا" - the enlarged 64px corridor
+   variant stood behind the sharp photo as a soft blurred copy of the work, visible round the
+   straps and below the bag. It is gone: the stage has no background image at all, and the
+   sharp photo is the only thing on the white. */
+html body .gl-pv .gl-piece-img .gl-stage { background-image: none !important; }
 /* ---- Jo: Back at the top left of the room ----
    Inside a room the way out was a pill along the bottom centre, where his thumb has to travel
    the whole screen to find it. Back sits at the top left, where he looks for it, and stays a
@@ -535,3 +532,37 @@ html body .gl-archdemo .gl-archleaf { position: relative; z-index: 2; }
 .gl-bank-row dd { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .gl-bank-val { font-size: 15px; letter-spacing: .04em; word-break: break-all; user-select: all; -webkit-user-select: all; }
 .gl-bank-row .gl-transfer-copy { flex: none; }
+/* ---- Jo, 22 Dec: the open piece is sharp on plain white, nothing behind it ----
+   The stage's breathing rim glow was an infinite animation on a four-stop drop-shadow filter
+   with will-change: filter - a filter pass on the whole stage every frame, for the whole time
+   the page was open. It is gone with the blur, so the piece sits on the page with no halo and
+   no shadow, and the page has nothing left to re-filter while it scrolls. */
+html body .gl-stage img { animation: glFadeIn .35s ease both !important; will-change: auto !important; filter: none !important; }
+
+/* ---- Jo, 22 Dec: the order sheet gets room to breathe, and the total is the loudest number ----
+   Same white, same thin rules, same type. Only size and space change: the fields sit further
+   apart, the delivery line stays quiet, and the total sits directly under it, larger than the
+   piece price. */
+html body .gl-of-card { padding: 26px 22px calc(26px + env(safe-area-inset-bottom, 0px)) !important; }
+html body .gl-of-card h3 { margin: 0 34px 2px 0 !important; font-size: 20px !important; line-height: 1.35 !important; }
+html body .gl-of-sub { margin: 0 0 10px !important; font-size: 14px !important; color: #4a453e !important; line-height: 1.5 !important; }
+html body .gl-of-price { margin: 0 0 6px !important; font-size: 14px !important; font-weight: 600 !important; letter-spacing: .04em !important; color: #4a453e !important; }
+html body .gl-of-lead { margin: 0 0 22px !important; font-size: 12.5px !important; line-height: 1.6 !important; }
+html body .gl-of-f { padding: 16px 0 12px !important; margin-bottom: 6px !important; column-gap: 14px !important; }
+html body .gl-of-f b { font-size: 10px !important; letter-spacing: .16em !important; margin-bottom: 5px !important; }
+html body .gl-of-f input, html body .gl-of-gov select { font-size: 17px !important; line-height: 1.5 !important; }
+html body .gl-of-sum { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 0 !important;
+    margin: 24px 0 4px !important; width: 100% !important; justify-items: stretch !important;
+    justify-content: stretch !important; }
+html body .gl-of-deliv { display: grid !important; grid-template-columns: 1fr auto !important; width: 100% !important; align-items: baseline !important;
+    gap: 12px !important; padding: 0 0 12px !important; font-size: 12.5px !important; color: #6b665e !important;
+    border-bottom: 1px solid rgba(22,19,15,.16) !important; }
+html body .gl-of-deliv i { font-style: normal !important; color: #16130f !important; }
+html body .gl-of-total { display: grid !important; grid-template-columns: 1fr auto !important; width: 100% !important; align-items: baseline !important;
+    column-gap: 14px !important; padding: 18px 0 0 !important; font-size: 13px !important; letter-spacing: .06em !important;
+    text-transform: uppercase !important; color: #6b665e !important; text-align: right !important; }
+html body .gl-of-total b { display: block !important; font-size: 30px !important; font-weight: 600 !important; letter-spacing: 0 !important;
+    text-transform: none !important; color: #16130f !important; line-height: 1.1 !important; }
+html body .gl-of-total .gl-usd { grid-column: 2 !important; justify-self: end !important; margin-top: 3px !important;
+    font-size: 12px !important; letter-spacing: .02em !important; color: #8a857c !important; }
+html body .gl-of-send { margin-top: 26px !important; padding: 17px 18px !important; }

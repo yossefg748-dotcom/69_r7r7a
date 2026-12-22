@@ -3910,7 +3910,7 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                             {/* Jo: the artwork is on screen from the first frame. The full photo is
                                 decoded after the tap; the work's 64 px file is already in memory from
                                 the corridor and the grid, so it stands in underneath until it lands. */}
-                            <div className="gl-stage" style={{ ['--psz' as string]: String(piece.psz ?? 1), ['--gl-stage-fallback' as string]: variantUrl(piece.key, 64) ? `url("${new URL(variantUrl(piece.key, 64), document.baseURI).href}")` : 'none' } as React.CSSProperties}>
+                            <div className="gl-stage" style={{ ['--psz' as string]: String(piece.psz ?? 1) } as React.CSSProperties}>
                                 <div className="gl-backglow" aria-hidden="true" />
                                 <div ref={trackRef} className="gl-track">
                                     {photos.map((src, i) => (
@@ -4302,7 +4302,8 @@ function OrderSheet() {
         <div className="gl-of" role="dialog" aria-modal="true" aria-label="Order details" onClick={(e) => { if (e.target === e.currentTarget) setPiece(null); }}>
             <div className="gl-of-card">
                 <button type="button" className="gl-of-x" onClick={() => setPiece(null)} aria-label="Close">×</button>
-                <h3>{piece.num} · {piece.name}</h3>
+                <h3 dir="auto"><bdi>{piece.num}</bdi> · <bdi>{piece.name}</bdi></h3>
+                {(piece as unknown as { sub?: string }).sub ? <p className="gl-of-sub" lang="ar" dir="rtl">{(piece as unknown as { sub?: string }).sub}</p> : null}
                 <p className="gl-of-price">{splitMeta(piece.meta).price}</p>
                 <p className="gl-of-lead">اكتب بياناتك ويوصلك الطلب على واتساب · your details, then it goes to WhatsApp</p>
                 {field('name', 'الاسم · Name', 'اسمك')}
@@ -4316,13 +4317,13 @@ function OrderSheet() {
                     </select>
                     <b>المحافظة · Governorate</b>
                 </label>
-                <p className="gl-of-sum">
-                    <span>التوصيل · Delivery <i>{gov === 'Outside Egypt' ? 'على واتساب · on WhatsApp' : priced(gov) ? `EGP ${feeFor(gov)}` : '—'}</i></span>
-                    {feeOfPrice(splitMeta(piece.meta).price) > 0 && <span>الإجمالي · Total <b>EGP {(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov)).toLocaleString('en-US')}</b> <span className="gl-usd">{usdOf(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov))}</span></span>}
-                </p>
+                {field('email', 'الإيميل · Email', 'you@example.com', 'email')}
+                <div className="gl-of-sum">
+                    <span className="gl-of-deliv">التوصيل · Delivery <i>{gov === 'Outside Egypt' ? 'على واتساب · on WhatsApp' : priced(gov) ? `EGP ${feeFor(gov)}` : '—'}</i></span>
+                    {feeOfPrice(splitMeta(piece.meta).price) > 0 && <span className="gl-of-total">الإجمالي · Total <b>EGP {(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov)).toLocaleString('en-US')}</b> <span className="gl-usd">{usdOf(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov))}</span></span>}
+                </div>
                 {gov === 'Outside Egypt' && <p className="gl-of-lead">بنشحن لكل العالم. ابعت الطلب وهيوصلك على واتساب تكلفة الشحن وطريقة الدفع من بلدك · We ship worldwide: send the order and the shipping cost and how to pay from your country come to you on WhatsApp.</p>}
                 {gov === 'Outside Egypt' && <BankBox waHref={`https://wa.me/${ORDER_PHONE}`} />}
-                {field('email', 'الإيميل · Email', 'you@example.com', 'email')}
                 {err && <p className="gl-of-err">{err}</p>}
                 <button type="button" className="gl-of-send" onClick={send}>أرسل على واتساب · Send on WhatsApp</button>
             </div>
