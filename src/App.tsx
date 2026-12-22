@@ -87,7 +87,6 @@ import b28_3 from './photos/b-28-3.webp';
 import b28_4 from './photos/b-28-4.webp';
 import b28_5 from './photos/b-28-5.webp';
 import b29_1 from './photos/b-29-1.webp';
-import { PIECES, BAKED, pieceCards, type Piece, type Layout, type Edit } from './pieces';
 import b29_2 from './photos/b-29-2.webp';
 import b29_3 from './photos/b-29-3.webp';
 import b29_4 from './photos/b-29-4.webp';
@@ -119,6 +118,7 @@ import b34_4 from './photos/b-34-4.webp';
 import b34_5 from './photos/b-34-5.webp';
 import b35_1 from './photos/b-35-1.webp';
 import b35_2 from './photos/b-35-2.webp';
+import { PIECES, BAKED, pieceCards, type Piece, type Layout, type Edit } from './pieces';
 import b35_3 from './photos/b-35-3.webp';
 import b35_4 from './photos/b-35-4.webp';
 import b35_5 from './photos/b-35-5.webp';
@@ -631,60 +631,11 @@ const ARCH_DEMO = [{ side: -1 as const, k: 0 }, { side: 1 as const, k: 4 }];
 // a doorway on the side wall, drawn at its real size: the opening is archW wide and archH tall,
 // its centre sits on the wall plane, and the panel is turned flat into that plane so the opening
 // runs along the corridor the way a real one does
-// ---- the hall bends ----
-// Jo, 22 Dec: the depth itself curves, so the vanishing point moves as he walks and the walls
-// turn with him. One long, gentle arc: the radius is in metres and converted with the room's own
-// scale, so the bend is the same bend on every screen.
-const BEND_M = 34;                                   // metres of radius: a gallery that curves
-// The radius is set in the hall's own proportions, not in metres: the corridor's lateral unit and
-// its depth unit are not the same size, so a metric radius makes it curl. Four and a half hall
-// lengths is the bend that hides the end door and still shows most of the hall.
-// Jo, 22 Dec: "أكنك في video game" and "الكيرف خليه واقعي" - the hall has to be a
-// corridor he walks into, not a slot drawn in the middle of the frame. The old radius was
-// 2.6 hall lengths, which on this room's numbers is 323 m: the sight line only grazed the
-// wall 29 m ahead, so the bend happened somewhere past the picture and read as a pinch.
-// The room gives us its own scale - the corridor is 2.60 m wide, so wallX is 1.30 m, and
-// 660 units to the metre. A gallery that curves with an 8 m radius puts the wall's own
-// silhouette 4.6 m ahead of him, which is what a real one does.
-// Jo, 22 Dec: a curve he walks into, not a drift and not a pinch. The walk is 124 m
-// (DOORZ 82000 units at 660 units to the metre) and Main's brief is a hall that turns
-// 90 to 120 degrees from the entrance to the door, which at that length is a 60 to 80 m
-// radius. 70 m it is: 101 degrees of turn end to end, and the wall's own silhouette lands
-// 13.5 m ahead, so several works read ahead of him and the door stays out of sight.
-const bendRadius = () => (70 * corridorGeom().wallX) / 1.3;
-const bendAt = (d: number) => {
-    const R = bendRadius();
-    const th = d / R;
-    return { x: R * (1 - Math.cos(th)), z: R * Math.sin(th), th };
-};
-// How far round the bend he can actually see: past this the inner wall is between him and the
-// hall, so anything further is hidden and must not be drawn - which is also why the end door is
-// never visible from the entrance, and why the far works cost nothing.
-const bendVisible = () => {
-    const R = bendRadius();
-    const { wallX } = corridorGeom();
-    return Math.sqrt(2 * R * Math.max(wallX, 40));
-};
-// a point that hangs at lateral x and depth d, as the camera at depth c sees it: the offset is
-// turned by the hall's own tangent, so a work lies on the wall it is nailed to, at its real size,
-// and the only thing that changes its shape on screen is the perspective the room already had
-const bendPlace = (x: number, d: number, c: number) => {
-    // exact for a circular hall: stand at the camera, face the tangent, and the wall a distance
-    // s along the arc with a lateral offset x sits at these two numbers. For small angles it
-    // falls back to the straight hall exactly, so nothing about the old room is special-cased.
-    const R = bendRadius();
-    const phi = (d - c) / R;
-    return {
-        x: R * (1 - Math.cos(phi)) + x * Math.cos(phi),
-        z: (R - x) * Math.sin(phi),
-        yaw: (phi * 180) / Math.PI,
-    };
-};
 const archTf = (side: number, z: number, c: number) => {
     const { wallX, floorOff, S } = corridorGeom();
+    const rel = Math.max(z - c, 40);
     const h = ROOM.archH * S;
-    const bp = bendPlace(side * (wallX - 4), Math.max(z, c + 40), c);
-    return `translate(-50%, -50%) translate3d(${bp.x.toFixed(1)}px, ${(floorOff - h / 2).toFixed(1)}px, ${(-Math.max(bp.z, 40)).toFixed(1)}px) rotateY(${(-side * 90 + bp.yaw).toFixed(2)}deg)`;
+    return `translate(-50%, -50%) translate3d(${(side * (wallX - 4)).toFixed(1)}px, ${(floorOff - h / 2).toFixed(1)}px, ${-rel}px) rotateY(${-side * 90}deg)`;
 };
 
 // curved-perspective wireframe (the bent hallway): every corridor line is a
@@ -1671,10 +1622,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             if ((gDirty || !staticsRef.current.length) && framesRef.current.length) {
                 gDirty = false;
                 const { persp: gp, wallX: gw, floorOff: gf, ceilOff: gc } = corridorGeom();
-                // the lens lives on the layer that holds the works, so the flat wall drawing is
-                // an ordinary sibling painted first and can never cover a work further down the hall
-                (scene as HTMLElement).style.perspective = 'none';
-                { const wl1 = scene.querySelector<HTMLElement>('.gl-world'); if (wl1) wl1.style.perspective = `${gp.toFixed(1)}px`; }
+                (scene as HTMLElement).style.perspective = `${gp.toFixed(1)}px`;
                 const wl0 = scene.querySelector<HTMLElement>('.gl-wall-l');
                 const wr0 = scene.querySelector<HTMLElement>('.gl-wall-r');
                 [wl0, wr0].forEach((w) => { if (w) { w.style.height = `${(gf + gc).toFixed(1)}px`; w.style.top = '50%'; } });
@@ -1693,7 +1641,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     // out here, once per viewport: to the middle of the frame, in to a fixed
                     // reading distance, and square to him. CSS moves them; nothing is written in
                     // a frame, and when he walks on the same transition puts it back on the wall.
-                    const tf = `translate(-50%, -50%) translate3d(calc(${st.x.toFixed(1)}px + var(--px, 0px)), ${st.hang.toFixed(1)}px, calc(${(-Math.max(st.rel - camRef.current, 50)).toFixed(1)}px + var(--pz, 0px))) rotateY(calc(${st.rot}deg + var(--pr, 0deg)))`;
+                    const tf = `translate(-50%, -50%) translate3d(calc(${st.x.toFixed(1)}px + var(--px, 0px)), ${st.hang.toFixed(1)}px, calc(${(-st.rel).toFixed(1)}px + var(--pz, 0px))) rotateY(calc(${st.rot}deg + var(--pr, 0deg)))`;
                     statics[i] = { ...st, fh: st.fw * 1.25, tf };
                     el.style.width = `${st.fw.toFixed(1)}px`;
                     el.style.transform = tf;
@@ -1832,37 +1780,20 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                   // depth. A work is dropped only when it is behind him or its whole box is off
                   // the frame - never for being far. Everything ahead stays drawn and shrinks
                   // with the perspective, which is what a corridor of work looks like.
-                  // the cull has to use the bent place, not the straight one: on a curve the
-                  // hall's own axis has moved, and the straight x hid works that are on screen
-                  const bpCull = bendPlace(st0.x, DEPTHS[i], c);
-                  const cx0 = viewW / 2 + (bpCull.x * persp0) / (persp0 + Math.max(bpCull.z, 1));
+                  const cx0 = viewW / 2 + (st0.x * persp0) / (persp0 + Math.max(rel, 1));
                   const offFrame = cx0 + wpx / 2 < -8 || cx0 - wpx / 2 > viewW + 8;
                   // Jo: the corridor draws its line of work away to the end, but a work that
                   // projects under eight pixels is a speck at the vanishing point - it costs a
                   // layer, an image and a filter to paint, and it cannot be seen. Measured at 4x
                   // CPU: drawing all 36 while walking held 6.7 fps, drawing only what reads held
                   // 37. Below eight pixels it is dropped; everything that reads as a picture stays.
-                  const hide = i !== liveI && (rel < 24 || offFrame || wpx < 6 || rel > bendVisible() + 200);
+                  const hide = i !== liveI && (rel < 24 || offFrame || wpx < 6);
                   const flag = hide ? '1' : '0';
                   if (el.dataset.hide !== flag) {
                       el.dataset.hide = flag;
                       el.style.visibility = hide ? 'hidden' : 'visible';
                       el.style.pointerEvents = hide ? 'none' : 'auto';
                       el.style.display = hide ? 'none' : '';
-                  }
-                  // Jo, 22 Dec: the hall bends, so a work's place and its turn both change as he
-                  // walks. Only the works actually drawn are written - six or seven of them - and
-                  // the turn is the wall's own tangent, so a work lies on its wall at its real
-                  // size and only the perspective the room already had changes how it reads.
-                  if (!hide && el.dataset.pres !== '1') {
-                      const st1 = statics[i];
-                      if (st1) {
-                          const bp = bendPlace(st1.x, DEPTHS[i], c);
-                          const kk = G0.persp / (G0.persp + Math.max(bp.z, 50));
-                          const aa = ((st1.rot - bp.yaw) * Math.PI) / 180;
-                          const sx = Math.max(0.015, kk * Math.abs(Math.cos(aa)));
-                          el.style.transform = `translate(calc(-50% + ${(bp.x * kk).toFixed(1)}px), calc(-50% + ${(st1.hang * kk).toFixed(1)}px)) scale(${sx.toFixed(4)}, ${kk.toFixed(4)})`;
-                      }
                   } }
                 // The photo this piece draws: one image pixel per device pixel, at every
                 // distance, so each work reads as a photograph. It used to change file only
@@ -1933,35 +1864,8 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 // He walks, the corridor does not: liveI is the single nearest work inside his reach.
                 // It receives the light state; every piece keeps its wall transform and scale.
                 const liveNow = i === liveI;
-                // Jo: the piece comes off the wall to the reading distance once the walk settles.
-                // Drawing a work at that size is the one expensive frame in the room, and while he is
-                // walking it is not what he is looking at, so the move happens on the stop and the
-                // walk itself stays at 58 fps.
-                if (liveNow && statics[i] && el.dataset.pres !== '1') {
-                    // Jo: the work he stands at comes off the wall and settles at the reading distance,
-                    // centred in the frame, at the size that distance gives it. This is the movement
-                    // the hall has always had: measured on the build before the bend, the nearest work
-                    // came off the wall and grew as he walked (260 px at cam 737, 574 px at cam 1473).
-                    // It is written once, on the frame it becomes the one, and the walk writes nothing.
-                    const goalP = autoRef.current.seg ? autoRef.current.seg.to : targetRef.current;
-                    const stP = statics[i];
-                    const kCP = G0.persp / (G0.persp + PRESENT_AT);
-                    if ((DEPTHS[i] - goalP) > PRESENT_AT + 40) {
-                        el.dataset.pres = '1';
-                        el.style.transform = `translate(-50%, calc(-50% + ${(stP.hang * kCP).toFixed(1)}px)) scale(${kCP.toFixed(4)})`;
-                    }
-                } else if (!liveNow && el.dataset.pres === '1') {
-                    delete el.dataset.pres;
-                }
                 if ((el.dataset.live === '1') !== liveNow) {
                     el.dataset.live = liveNow ? '1' : '0';
-                    if (!liveNow) {
-                        el.style.setProperty('--pres-x', '0px');
-                        el.style.setProperty('--pres-y', '0px');
-                        el.style.setProperty('--pres-sx', '1');
-                        el.style.setProperty('--pres-sy', '1');
-                        delete el.dataset.pres;
-                    }
                     // Jo: how far in it has to travel is measured from where he is standing when
                     // it becomes the one, so it lands at the same reading distance every time.
                     // Written once on arrival, never in a frame.
@@ -1970,16 +1874,8 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         // camera happens to be mid-ease - the entrance eases in a thousand pixels
                         // after the work is picked, and measuring from there drove the work through
                         // the camera: a fragment of a bag filling the screen, cropped top and bottom.
-                        const goalC = autoRef.current.seg ? autoRef.current.seg.to : targetRef.current;
-                        const relGoal = DEPTHS[i] - goalC;
-                        // Jo: only the piece nearest to him moves, and it moves when he comes up to it.
-                        // The hall is drawn in flat 2D now, so the presentation is written here in 2D:
-                        // the travel to the middle of the frame, the lift to the reading distance, and
-                        // the size that distance gives it. Four numbers, once on arrival; CSS animates
-                        // them, and the walk itself still writes nothing per frame.
-                        { const stA = statics[i] || frameStatic(PIECES[i], i);
-                          el.style.transform = `translate(calc(-50% + ${(bpG.x * kG).toFixed(1)}px), calc(-50% + ${(stA.hang * kG).toFixed(1)}px)) scale(${sxG.toFixed(4)}, ${kG.toFixed(4)})`;
-                          void stA; }
+                        const relGoal = DEPTHS[i] - (autoRef.current.seg ? autoRef.current.seg.to : targetRef.current);
+                        el.style.setProperty('--closer', `${Math.max(0, relGoal - PRESENT_AT).toFixed(1)}px`);
                         // Jo: the work he stands at is drawn at its reading size, about 970 device px,
                         // but its file was chosen from where it hangs on the wall - 312 px there - so
                         // the one work he is actually looking at stayed on the 256 file and read soft.
@@ -2122,7 +2018,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     // nearest, which moved every work and every wall line sideways in one go: that
                     // is the slide he saw. The lens stays on the centre of the frame, always, so
                     // the works and the room's own lines are projected from one fixed point.
-                    const wl = scene.querySelector('.gl-world') as HTMLElement | null; if (wl && wl.style.perspectiveOrigin !== '50% 50%') wl.style.perspectiveOrigin = '50% 50%';
+                    if (scene.style.perspectiveOrigin !== '50% 50%') scene.style.perspectiveOrigin = '50% 50%';
                 }
             }
             // Pure projection, no bounding-box or matrix layout reads mid-frame.
@@ -2158,38 +2054,13 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     const hxE = (ROOM.doorW * S / 2) * scE * 1000 / iw;
                     const hyE = (ROOM.doorH * S / 2) * scE * 1000 / ih;
                     const atWall = (sd: number, fl: boolean) => `${(VP.x + sd * hxE).toFixed(2)} ${(VP.y + (fl ? hyE : -hyE)).toFixed(2)}`;
-                    // On a bent hall the four corner lines cannot run to the door plane's corners:
-                    // those corners are behind the turn. Each wall's edges are sampled along the
-                    // arc instead. The inner wall's two edges run to the turn itself; the outer
-                    // wall's two stop where the inner wall's silhouette hides them, so they end on
-                    // a vertical line above and below the turn instead of crossing through it.
+                    cp?.setAttribute('d', [-1,1].map(sd => [false,true].map(fl => `M ${at(sd,fl,nearRel)} L ${atWall(sd,fl)}`).join(' ')).join(' '));
                     // the far wall is drawn, all four edges, so the wall lines land on a surface and
                     // not on an invisible rectangle: a corridor that ends on nothing reads as stray
                     // marks at any distance.
                     const wx0 = VP.x - hxE, wx1 = VP.x + hxE, wy0 = VP.y - hyE, wy1 = VP.y + hyE;
                     const fw = cached(svg, 'farwall', () => svg.querySelector('path.gl-farwall'));
-                    if (bendRadius() >= 1e9) {
-                    cp?.setAttribute('d', [-1,1].map(sd => [false,true].map(fl => `M ${at(sd,fl,nearRel)} L ${atWall(sd,fl)}`).join(' ')).join(' '));
                     fw?.setAttribute('d', `M ${wx0.toFixed(2)} ${wy0.toFixed(2)} H ${wx1.toFixed(2)} V ${wy1.toFixed(2)} H ${wx0.toFixed(2)} Z`);
-                    } else {
-                        const gB = corridorGeom(); const fB = gB.k * gB.persp;
-                        const RB = bendRadius();
-                        const phiB = Math.acos(Math.max(-1, Math.min(1, 1 - gB.wallX / RB)));
-                        const sB = Math.min(RB * phiB, Math.max(DOORZ + 400 - c, 1200));
-                        const PB = (x: number, y: number, d: number): [number, number] => {
-                            const bp = bendPlace(x, c + d, c); const z = Math.max(bp.z + gB.persp, 60);
-                            return [500 + (fB * bp.x) / z, 500 - (fB * y) / z];
-                        };
-                        const NB = 26;
-                        const dB = Array.from({ length: NB }, (_, i) => sB * Math.pow(i / (NB - 1), 1.35));
-                        const along = (x: number, y: number) => dB.map((d) => PB(x, y, Math.max(d, 60)));
-                        const turnX = PB(0, 0, sB)[0];
-                        const seg = (pts: [number, number][]) => pts.map((q, i) => `${i ? 'L' : 'M'} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' ');
-                        const innerEdge = (y: number) => { const a2 = along(-gB.wallX, y); a2[a2.length - 1] = [turnX, PB(0, y, sB)[1]]; return a2; };
-                        const outerEdge = (y: number) => { const a2 = along(gB.wallX, y).filter((q) => q[0] > turnX + 0.6); return a2.length > 1 ? a2 : along(gB.wallX, y).slice(0, 2); };
-                        cp?.setAttribute('d', [innerEdge(-gB.halfH), innerEdge(gB.halfH), outerEdge(-gB.halfH), outerEdge(gB.halfH)].map(seg).join(' '));
-                        fw?.setAttribute('d', '');
-                    }
                     // at the door the walls are beside him and out of frame: the whole room drawing
                     // goes as he arrives, so the last thing is his door on white and nothing else.
                     const wallOn = Math.max(0, Math.min(1, (MAXCAM - c) / 600));
@@ -2204,13 +2075,8 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         const tg = cached(svg, 'tlg', () => svg.querySelector('.gl-tlines'));
                         if (tg) (tg as unknown as HTMLElement).style.opacity = wOn;
                     }
-                    // on a bent hall the floor and ceiling are the polygons drawn along the arc;
-                    // the straight trapezoid would overwrite them every frame and its own outline
-                    // is what drew the crossing lines through the middle of the frame.
-                    if (!(bendRadius() < 1e9)) {
                     cached(svg, 'fill', () => svg.querySelector('path.gl-floorfill'))?.setAttribute('d', `M ${at(-1,true,nearRel)} L ${at(1,true,nearRel)} L ${at(1,true,relE)} L ${at(-1,true,relE)} Z`);
                     cached(svg, 'cfill', () => svg.querySelector('path.gl-ceilfill'))?.setAttribute('d', `M ${at(-1,false,nearRel)} L ${at(1,false,nearRel)} L ${at(1,false,relE)} L ${at(-1,false,relE)} Z`);
-                    }
                     // ---- the run ---------------------------------------------------------
                     // Jo: "دي جريتك انت" - his own run, and, later, what it is for: "هي بس دورها
                     // تعرفني اني هسكرول لقدام عشان ادخل" - a wayfinding cue, not a graphic. It is
@@ -2420,22 +2286,9 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         }
                     }
                     const z0 = Math.ceil((c + 100) / 360) * 360;
-                    // On the bend the near panelling stays exactly as approved - the first twelve
-                    // rules at the room's own 360 spacing - and the rules beyond them spread
-                    // geometrically out to the turn. The straight hall only ever needed twelve
-                    // because it ends on a door plane a few thousand units away; the bent hall is
-                    // visible for nearly twenty thousand, and with twelve rules the whole far
-                    // stretch of wall was blank.
-                    // bendVisible() is not in scope here: calling it threw on every frame and
-                    // silently killed the wall rules and everything after them in the update.
-                    const bentNow = bendRadius() < 1e9;
-                    const visFar = Math.sqrt(2 * bendRadius() * corridorGeom().wallX);
                     cachedList(svg, 'tlines', '.gl-tline').forEach((el,j) => {
-                        const rel = !bentNow ? z0 + j * 360 - c
-                            : (j < 12 ? z0 + j * 360 - c : 4320 * Math.pow(1.5, j - 11));
-                        const op = !bentNow
-                            ? Math.max(0, Math.min(1, (rel - 100) / 180)) * Math.max(0, 1 - rel / 4000) * (rel < relE ? 1 : 0)
-                            : Math.max(0, Math.min(1, (rel - 100) / 180)) * Math.max(0, 1 - rel / (visFar * 1.05)) * (rel < visFar ? 1 : 0);
+                        const rel = z0 + j * 360 - c;
+                        const op = Math.max(0, Math.min(1, (rel - 100) / 180)) * Math.max(0, 1 - rel / 4000) * (rel < relE ? 1 : 0);
                         // the ceiling and floor of the room nearest the camera are not drawn
                         // into the bands the wordmark row and the controls sit in: a slat that
                         // has slid up to the top of the screen used to run straight through
@@ -2446,39 +2299,14 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         const yFloor = VP.y + floorOff * sc * 1000 / ih;
                         const edge = Math.min(yCeil, 1000 - yFloor);
                         const keep = Math.max(0, Math.min(1, (edge - 100) / 60));
-                        // on a bent hall the rules are bounded by the walls themselves, so the
-                        // straight hall's top-and-bottom band cull does not apply: it was cutting
-                        // every rule and leaving the wall blank.
-                        const vis = bendRadius() < 1e9 ? op : op * keep;
+                        const vis = op * keep;
                         // a slat that is not on screen is not drawn, so its geometry is not
                         // rebuilt either: it keeps its last path and goes to nothing
                         if (vis <= 0) {
                             if (el.getAttribute('opacity') !== '0.00') el.setAttribute('opacity', '0.00');
                             return;
                         }
-                        // On a bent hall a wall rule is not a line across the frame: it runs from
-                        // one wall to the other at its own depth, so its ends land on the two
-                        // corner lines and it shortens and shifts as the hall turns. Past the
-                        // turn there is no wall to carry it, so it is not drawn at all.
-                        if (bendRadius() < 1e9) {
-                            const gT = corridorGeom(); const fT = gT.k * gT.persp;
-                            const RT = bendRadius();
-                            const phiT2 = Math.acos(Math.max(-1, Math.min(1, 1 - gT.wallX / RT)));
-                            const turnD = RT * phiT2;
-                            if (rel >= turnD - 30) {
-                                if (el.getAttribute('opacity') !== '0.00') el.setAttribute('opacity', '0.00');
-                                return;
-                            }
-                            const pr = (x: number, y: number): [number, number] => {
-                                const bp = bendPlace(x, c + Math.max(rel, 60), c); const z = Math.max(bp.z + gT.persp, 60);
-                                return [500 + (fT * bp.x) / z, 500 - (fT * y) / z];
-                            };
-                            const a1 = pr(-gT.wallX, gT.halfH), b1 = pr(gT.wallX, gT.halfH);
-                            const a2 = pr(-gT.wallX, -gT.halfH), b2 = pr(gT.wallX, -gT.halfH);
-                            el.setAttribute('d', `M ${a1[0].toFixed(1)} ${a1[1].toFixed(1)} L ${b1[0].toFixed(1)} ${b1[1].toFixed(1)} M ${a2[0].toFixed(1)} ${a2[1].toFixed(1)} L ${b2[0].toFixed(1)} ${b2[1].toFixed(1)}`);
-                        } else {
-                            el.setAttribute('d', `M ${at(-1,true,rel)} L ${at(1,true,rel)} M ${at(-1,false,rel)} L ${at(1,false,rel)}`);
-                        }
+                        el.setAttribute('d', `M ${at(-1,true,rel)} L ${at(1,true,rel)} M ${at(-1,false,rel)} L ${at(1,false,rel)}`);
                         el.setAttribute('opacity', vis.toFixed(2));
                     });
                 }
@@ -2500,7 +2328,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 // stop, so walking up to it fills the screen with the door and nothing else
                 const gate = gateFrame();
                 endwall.style.transform = `translate(-50%, -50%) translate3d(0px, ${gate.mid.toFixed(1)}px, ${-relE}px)`;
-                { const wl2 = scene.querySelector<HTMLElement>('.gl-world'); if (relE < 2600 && wl2 && wl2.style.perspectiveOrigin !== '50% 50%') wl2.style.perspectiveOrigin = '50% 50%'; }
+                if (relE < 2600 && scene.style.perspectiveOrigin !== '50% 50%') scene.style.perspectiveOrigin = '50% 50%';
                 // Jo: the far end of the corridor must be clean. The gate is drawn only when it can
                 // actually be seen - never as the three-pixel speck at the vanishing point.
                 { // Jo: the far end of the corridor is clean. The gate is drawn only when the
@@ -3086,22 +2914,6 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
         return { side, rot: side * -90 + side * TILT, fw, x: side * xoff, hang, rel: DEPTHS[i] };
     };
 
-
-    // Jo's hall is drawn in flat 2D from here on: the lens is applied by hand, so a work is an
-    // ordinary painted element stacked over the wall in DOM order. Inside a CSS 3D context the
-    // wall drawing could win the depth sort and cover every work; a 2D element cannot.
-    const flatTf = (bp: { x: number; z: number; yaw: number }, rotDeg: number, hang: number, persp: number, anchor = '-50%') => {
-        const k = persp / (persp + Math.max(bp.z, 50));
-        // the work turns with its own wall: as the hall turns by phi, both walls' faces turn
-        // away from the walker by the same phi, so the inside of the curve foreshortens its
-        // works and the outside shows them more face-on
-        const a = ((rotDeg - bp.yaw) * Math.PI) / 180;
-        // no floor worth the name: a work seen at a glancing angle is a sliver, which is what
-        // depth looks like. The 6 px cull below is what stops a speck being painted.
-        const sx = Math.max(0.015, k * Math.abs(Math.cos(a)));
-        return { tf: `translate(calc(-50% + ${(bp.x * k).toFixed(1)}px), calc(${anchor} + ${(hang * k).toFixed(1)}px)) scale(${sx.toFixed(4)}, ${k.toFixed(4)})`, k, sx };
-    };
-
     const frameStyleFor = (p: Piece, i: number, c: number): React.CSSProperties => {
         const rel = DEPTHS[i] - c;
         const side = p.side === 'left' ? -1 : 1;
@@ -3125,21 +2937,17 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
             const { floorOff: floorOffPed } = corridorGeom();
             // stands on its statue next to the wall, facing the walker; the statue's base lands on the floor line
             const px = side * (corridorGeom().wallX - (fw / 2) - 14);
-            const bpp = bendPlace(px, DEPTHS[i], c);
-            const fp = flatTf(bpp, 0, floorOffPed, corridorGeom().persp, '-100%');
             return {
                 width: fw,
-                transform: fp.tf,
+                transform: `translate(-50%, -100%) translate3d(${px}px, ${(floorOffPed).toFixed(1)}px, ${-relSafe}px)`,
                 visibility: (gone ? 'hidden' : 'visible') as 'hidden' | 'visible',
                 opacity: gone ? 0 : 1,
                 pointerEvents: rel < 200 ? 'none' : 'auto',
             };
         }
-        const bp = bendPlace(x, DEPTHS[i], c);
-        const fp = flatTf(bp, rot, hang, corridorGeom().persp);
         return {
             width: fw,
-            transform: fp.tf,
+            transform: `translate(-50%, -50%) translate3d(${x}px, ${hang.toFixed(1)}px, ${-relSafe}px) rotateY(${rot}deg)`,
             visibility: (gone ? 'hidden' : 'visible') as 'hidden' | 'visible',
             opacity: gone ? 0 : 1,
             pointerEvents: rel < 200 ? 'none' : 'auto',
@@ -3151,170 +2959,32 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
             <div
                 ref={wireScene}
                 className="gl-scene"
-                style={{
-                    // Jo, 22 Dec: the depth reads as light. The room's own ground carries the tone,
-                    // from white where he stands to a shade warmer and a shade less bright where
-                    // the hall has turned away - one continuous ramp along the walk, no band, no
-                    // edge, nothing drawn over anything.
-                    background: (() => {
-                        const g = corridorGeom();
-                        const a = bendPlace(0, cam + 200, cam), b2 = bendPlace(0, cam + bendVisible(), cam);
-                        const f = g.k * g.persp;
-                        const ax = 500 + (f * a.x) / Math.max(a.z, 60);
-                        const bx = 500 + (f * b2.x) / Math.max(b2.z, 60);
-                        const ang = Math.atan2(0, bx - ax);
-                        return `linear-gradient(${ang}rad, #ffffff 0%, #fbf9f5 55%, #f2eee6 100%)`;
-                    })() } as React.CSSProperties}
+                style={{ perspective: `${corridorGeom().persp.toFixed(1)}px` }}
                 role="application"
                 aria-label="Gallery corridor. Drag or use the buttons to walk through the exhibition."
             >
                 <svg className="gl-bend" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
                     {(() => {
                         const { persp, wallX, halfH, k } = corridorGeom();
-                        // Jo, 22 Dec: the room's own lines follow the bend now. Every edge is
-                        // sampled along the arc and projected with the room's lens, so the floor,
-                        // the ceiling and the corners curve away instead of meeting one fixed
-                        // point. Nothing here is an effect: it is the same drawing, on a curved
-                        // hall, with the camera standing where he is.
-                        const f = k * persp;
-                        // The visible polygon of a bent hall, not four edges to a point. The sight
-                        // line grazes the inner wall at one angle; past that the hall is behind the
-                        // wall and there is nothing to draw. Every edge stops there, the far side is
-                        // closed in the wall's own tone, and no line can cross another because there
-                        // is no single point for them to meet at.
-                        const R = bendRadius();
-                        const phiT = Math.acos(Math.max(-1, Math.min(1, 1 - wallX / R)));
-                        const sT = Math.min(R * phiT, Math.max(DOORZ + 400 - cam, 1200));
-                        // the room's lens measures depth from the eye, not from the camera plane:
-                        // a point z ahead sits at persp + z, so the scale is persp / (persp + z).
-                        // Dividing by z alone made the hall funnel into a waist.
-                        const P = (x: number, y: number, d: number): [number, number] => {
-                            const bp = bendPlace(x, d, cam);
-                            const z = Math.max(bp.z + persp, 60);
-                            return [500 + (f * bp.x) / z, 500 - (f * y) / z];
-                        };
-                        const N = 26;
-                        const ds = Array.from({ length: N }, (_, i) => (sT * Math.pow(i / (N - 1), 1.35)));
-                        const at = (x: number, y: number) => ds.map((d) => P(x, y, cam + Math.max(d, 60)));
-                        const pt = (xy: [number, number]) => `${xy[0].toFixed(1)} ${xy[1].toFixed(1)}`;
-                        const nearL = (y: number) => P(-wallX, y, cam + 60);
-                        const nearR = (y: number) => P(wallX, y, cam + 60);
-                        // the inner wall's far part is behind the outer wall's near part: stop each
-                        // of its edges where it passes behind, so no line is ever drawn across
-                        // another. That is what makes the turn read as occlusion, not as a point.
-                        const outerNearX = (y: number) => P(wallX, y, cam + 60)[0];
-                        const clipInner = (pts: [number, number][], y: number) => {
-                            const lim = outerNearX(y);
-                            const out2: [number, number][] = [];
-                            for (const q of pts) { if (q[0] >= lim) break; out2.push(q); }
-                            return out2.length > 1 ? out2 : pts.slice(0, 2);
-                        };
-                        // both walls' edges converge on the same tangent point: at the turn the hall's
-                        // cross-section has no width left, so the two edges end together instead of
-                        // passing each other. That is the difference between a corridor that bends and
-                        // one that comes to a point.
-                        const tangent = (y: number): [number, number] => P(0, y, cam + sT);
-                        const meet = (pts: [number, number][], y: number) => {
-                            const out3 = pts.slice(0, -1);
-                            out3.push(tangent(y));
-                            return out3;
-                        };
-                        const innerTop = meet(clipInner(at(-wallX, -halfH), -halfH), -halfH), innerBot = meet(clipInner(at(-wallX, halfH), halfH), halfH);
-                        const outerTop = meet(at(wallX, -halfH), -halfH), outerBot = meet(at(wallX, halfH), halfH);
-                        const last = (a: [number, number][]) => a[a.length - 1];
-                        // the surfaces are the full run to the turn. Only the drawn corner LINES
-                        // stop at the silhouette; clipping the surfaces too left the near wall
-                        // blank at the bottom of the frame, which reads as a missing wall.
-                        // the surfaces run past the turn: the hall keeps going round the bend,
-                        // and a surface that stopped dead at the tangent left a white slot in the
-                        // middle of the frame where the room should be closing on itself.
-                        // every third sample: a surface does not need the line work's density,
-                        // and each quad is a path the browser has to paint on every frame of the
-                        // walk. 26 quads per surface measured 25.7 fps against the straight hall's
-                        // 35.4; ten of them puts the cost back where it was.
-                        const dsSurf = ds.filter((_, i) => i % 3 === 0).map((d) => d * 1.9);
-                        const atSurf = (x: number, y: number) => dsSurf.map((d) => P(x, y, cam + Math.max(d, 60)));
-                        const fullTop = atSurf(-wallX, -halfH), fullBot = atSurf(-wallX, halfH);
-                        const fullOutTop = atSurf(wallX, -halfH), fullOutBot = atSurf(wallX, halfH);
-                        const floorPts = [nearL(halfH), ...fullBot, last(fullOutBot), ...fullOutBot.slice().reverse(), nearR(halfH)];
-                        const ceilPts = [nearL(-halfH), ...fullTop, last(fullOutTop), ...fullOutTop.slice().reverse(), nearR(-halfH)];
-                        const innerWallPts = [nearL(-halfH), ...fullTop, ...fullBot.slice().reverse(), nearL(halfH)];
-                        const outerWallPts = [nearR(-halfH), ...fullOutTop, ...fullOutBot.slice().reverse(), nearR(halfH)];
-                        const poly = (pts: [number, number][]) => pts.map((p2, i) => `${i ? 'L' : 'M'} ${pt(p2)}`).join(' ') + ' Z';
-                        const line = (pts: [number, number][]) => pts.map((p2, i) => `${i ? 'L' : 'M'} ${pt(p2)}`).join(' ');
-                        const fl = poly(floorPts), cl = poly(ceilPts), wl = poly(innerWallPts), wr = poly(outerWallPts);
-                        const cap = poly([last(innerTop), last(outerTop), last(outerBot), last(innerBot)]);
-                        const tr: React.ReactNode[] = Array.from({ length: 18 }, (_, j) => <path key={`t${j}`} className="gl-tline" opacity={0} />);
+                        const x0 = wallX * k, y0 = halfH * k;
+                        const fl = `M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y + y0} L ${VP.x + x0} ${VP.y + y0} Z`;
+                        const cl = `M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y - y0} L ${VP.x + x0} ${VP.y - y0} Z`;
+                        // the two side walls, as surfaces rather than as their edges alone: without
+                        // them the room reads as two cones meeting at a point - an hourglass - on
+                        // every screen, phone and laptop alike. A hair of tone is all it takes, and
+                        // nothing is drawn on the wall itself: Jo wants a plain white wall.
+                        const wl = `M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y - y0} L ${VP.x - x0} ${VP.y + y0} Z`;
+                        const wr = `M ${VP.x} ${VP.y} L ${VP.x + x0} ${VP.y - y0} L ${VP.x + x0} ${VP.y + y0} Z`;
+                        const tr: React.ReactNode[] = Array.from({ length: 12 }, (_, j) => <path key={`t${j}`} className="gl-tline" opacity={0} />);
                         return (<>
-                            <defs><filter id="gl-printsoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" /></filter><linearGradient id="glFloorG" gradientUnits="userSpaceOnUse" x1="0" y1="445" x2="0" y2="860"><stop offset="0" stopColor="#efebe2" stopOpacity="0.25" /><stop offset="1" stopColor="#c9c2b4" stopOpacity="0.8" /></linearGradient>
-                                <linearGradient id="glDepthW" gradientUnits="userSpaceOnUse" x1={P(0, 0, cam + 200)[0]} y1={P(0, 0, cam + 200)[1]} x2={P(0, 0, cam + bendVisible())[0]} y2={P(0, 0, cam + bendVisible())[1]}>
-                                    <stop offset="0" stopColor="#ffffff" />
-                                    <stop offset="1" stopColor="#f0ece4" />
-                                </linearGradient>
-                                <linearGradient id="glDepthF" gradientUnits="userSpaceOnUse" x1={P(0, halfH, cam + 200)[0]} y1={P(0, halfH, cam + 200)[1]} x2={P(0, halfH, cam + bendVisible())[0]} y2={P(0, halfH, cam + bendVisible())[1]}>
-                                    <stop offset="0" stopColor="#ffffff" />
-                                    <stop offset="1" stopColor="#f0ece4" />
-                                </linearGradient>
-                                <linearGradient id="glDepthC" gradientUnits="userSpaceOnUse" x1={P(0, -halfH, cam + 200)[0]} y1={P(0, -halfH, cam + 200)[1]} x2={P(0, -halfH, cam + bendVisible())[0]} y2={P(0, -halfH, cam + bendVisible())[1]}>
-                                    <stop offset="0" stopColor="#ffffff" />
-                                    <stop offset="1" stopColor="#f7f5f0" />
-                                </linearGradient>
-                                </defs>
-                            {(() => {
-                                // one wall, sliced along its own arc: the slices share their
-                                // vertices exactly, so the surface is continuous (no staircase)
-                                // and each slice carries the tone of its own distance round the
-                                // bend, which is the depth light Jo asked for.
-                                const q = (pts: [number, number][], i: number) => {
-                                    const t0 = fullTop[i], t1 = fullTop[i + 1], b0 = fullBot[i + 1], b1 = fullBot[i];
-                                    return `${pts === fullTop ? '' : ''}`;
-                                };
-                                void q;
-                                const slices = (top: [number, number][], bot: [number, number][], key: string) =>
-                                    top.slice(0, -1).map((t, i) => {
-                                        const tS = (i + 0.5) / (top.length - 1);
-                                        // Main: the wall at a work's depth needs to be a tone, not a band.
-                                        // It used to start at pure white, so a work at seven metres sat on
-                                        // the same white as the corridor behind it and read as floating.
-                                        const tone = 0.975 - 0.030 * Math.pow(tS, 1.1);
-                                        const c = (v: number) => Math.round(v * tone).toString(16).padStart(2, '0');
-                                        const fill = `#${c(252)}${c(250)}${c(245)}`;
-                                        const d2 = `M ${pt(t)} L ${pt(top[i + 1])} L ${pt(bot[i + 1])} L ${pt(bot[i])} Z`;
-                                        // a class with no rule of its own: the .gl-wallfill rule pins its fill with
-                                        // !important, which is why the first pass drew the same
-                                        // gradient on both walls and left one of them white.
-                                        return <path key={`${key}${i}`} className="gl-wslice" d={d2} style={{ fill }} />;
-                                    });
-                                // a base polygon under the slices: hairlines between two
-                                // antialiased quads would otherwise show the white ground through
-                                // the floor and the ceiling ramp along the same walk, in their
-                                // own quads: the floor is the surface under his feet and it was
-                                // pure white, which is what made the bottom of the frame read as
-                                // missing room rather than as floor going away from him.
-                                const flats = (a2: [number, number][], b3: [number, number][], key: string, depth: number) =>
-                                    a2.slice(0, -1).map((p3, i) => {
-                                        const tS = (i + 0.5) / (a2.length - 1);
-                                        const tone = 1 - depth * Math.pow(tS, 1.35);
-                                        const c = (v: number) => Math.round(v * tone).toString(16).padStart(2, '0');
-                                        const fill = `#${c(255)}${c(253)}${c(248)}`;
-                                        return <path key={`${key}${i}`} className="gl-fslice"
-                                            d={`M ${pt(p3)} L ${pt(a2[i + 1])} L ${pt(b3[i + 1])} L ${pt(b3[i])} Z`} style={{ fill }} />;
-                                    });
-                                // the far end of the hall, closed in the tone the walls have
-                                // reached by then: the turn is where the room goes out of sight,
-                                // not a white slot in the middle of the frame
-                                const capD = `M ${pt(fullTop[fullTop.length - 1])} L ${pt(fullOutTop[fullOutTop.length - 1])} L ${pt(fullOutBot[fullOutBot.length - 1])} L ${pt(fullBot[fullBot.length - 1])} Z`;
-                                return <><path className="gl-wcap" d={capD} style={{ fill: '#efeae1' }} /><path className="gl-wallfill" d={wl} /><path className="gl-wallfill" d={wr} />
-                                    {flats(fullBot, fullOutBot, 'fl', 0.032)}{flats(fullTop, fullOutTop, 'cl', 0.014)}
-                                    {slices(fullTop, fullBot, 'wl')}{slices(fullOutTop, fullOutBot, 'wr')}</>;
-                            })()}
-
-                            <path className="gl-floorfill" d={fl} style={{ fill: 'url(#glDepthF)' }} />
-                            <path className="gl-ceilfill" d={cl} style={{ fill: 'url(#glDepthC)' }} />
+                            <defs><filter id="gl-printsoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" /></filter><linearGradient id="glFloorG" gradientUnits="userSpaceOnUse" x1="0" y1="445" x2="0" y2="860"><stop offset="0" stopColor="#efebe2" stopOpacity="0.25" /><stop offset="1" stopColor="#c9c2b4" stopOpacity="0.8" /></linearGradient></defs>
+                            <path className="gl-wallfill" d={wl} />
+                            <path className="gl-wallfill" d={wr} />
+                            <path className="gl-floorfill" d={fl} />
+                            <path className="gl-ceilfill" d={cl} />
                             <g className="gl-tlines">{tr}</g>
-                            <path className="gl-corner" d={`${line(innerBot)} ${line(outerBot)}`} />
+                            <path className="gl-corner" d={`M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y + y0} M ${VP.x} ${VP.y} L ${VP.x + x0} ${VP.y + y0} M ${VP.x} ${VP.y} L ${VP.x - x0} ${VP.y - y0} M ${VP.x} ${VP.y} L ${VP.x + x0} ${VP.y - y0}`} />
                             <path className="gl-farwall" d="" />
-
                         </>);
                     })()}
                 </svg>
@@ -3342,14 +3012,22 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         ))}
                     </g>
                 </svg>
-                <div className="gl-world" ref={worldRef} style={{ perspective: `${corridorGeom().persp.toFixed(1)}px` }}>
-                    {/* Jo, 22 Dec: the wall is the hall's own surface now, one continuous polygon
-                        along the arc (drawn in svg.gl-bend as path.gl-wallfill), not a run of flat
-                        panels. Panels cannot share an edge on a curve: their joins read as a
-                        staircase, and each one was another layer on the walk. */}
+                <div className="gl-world" ref={worldRef}>
+                    <div className="gl-wallsurf gl-wall-l" style={{ width: 1000, height: 2 * corridorGeom().halfH, top: '50%', transform: `translate(-50%, -50%) translate3d(calc(-1 * (min(56vw, 540px) + 90px)), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
+                    <div className="gl-wallsurf gl-wall-r" style={{ width: 1000, height: 2 * corridorGeom().halfH, top: '50%', transform: `translate(-50%, -50%) translate3d(calc(min(56vw, 540px) + 90px), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(-90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
                     {!EDIT_MODE && ARCH_DEMO.map((a) => { const cn = CATS[a.k]; const az = ARCHZ; const g = corridorGeom(); const aw = ROOM.archW * g.S; return <div key={a.k} className="gl-archdemo" role="button" aria-label={`ادخل ${cn.en}`} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoomSide(a.side); setRoom(a.k); }} data-s={a.side} data-z={az} style={{ transform: archTf(a.side, az, cam), visibility: 'hidden', width: `${aw.toFixed(1)}px`, height: `${(ROOM.archH * g.S).toFixed(1)}px`, ['--reveal' as string]: `${Math.round(aw * 0.34)}px` }}><span className="gl-archrecess" aria-hidden="true" /><span className="gl-archjamb gl-archjamb-l" aria-hidden="true" /><span className="gl-archjamb gl-archjamb-r" aria-hidden="true" /><span className="gl-archhead" aria-hidden="true" /><img src={doorLeafArt} alt="" aria-hidden="true" className="gl-archleaf" draggable={false} decoding="async" /></div>; })}
                     <div className="gl-cap" aria-hidden="true" />
-                    <div className="gl-endwall" style={{ transform: `translate(-50%, -50%) translate3d(${bendPlace(0, DOORZ - 60, cam).x.toFixed(1)}px, 0px, ${(-Math.max(bendPlace(0, DOORZ - 60, cam).z, 40)).toFixed(1)}px) rotateY(${bendPlace(0, DOORZ - 60, cam).yaw.toFixed(2)}deg)`, ['--gl-doorw' as any]: `${(ROOM.doorW * corridorGeom().S * gateFit()).toFixed(1)}px`, ['--gl-doorh' as any]: `${(ROOM.doorH * corridorGeom().S * gateFit()).toFixed(1)}px` }}><div className="gl-doorrecess" aria-hidden="true" />
+                    <div className="gl-pieces" style={{ transform: `translateZ(${cam}px)` }}>
+                    {PIECES.map((p, i) => (
+                        <button key={p.n} type="button" data-i={i} className={`gl-frame gl-${p.side}${PED.has(p.n) ? " gl-hasped" : ""}`} style={frameStyleFor(p, i, 0)} onClick={() => { if (!suppressClick.current) { openPiece(p, i); try { easeRef.current(0.22, 64); } catch { /* loop finishes it */ } } }} onPointerEnter={() => hoverPiece(i)} onPointerLeave={() => hoverPiece(null)} aria-label={`${p.name} — open the piece`}>
+                            <span className="gl-shade" aria-hidden="true" />
+                            <span className="gl-halo" aria-hidden="true" />
+                            <span className="gl-art"><span className="gl-mat"><img src={customPhoto(p) || variantUrl(p.key, 64) || p.img} data-key={customPhoto(p) ? undefined : p.key} data-q={customPhoto(p) ? undefined : '64'} data-big={customPhoto(p) ? undefined : (BIG640.has(p.key) ? '1' : '0')} data-full={customPhoto(p) || p.img} alt={p.alt} draggable={false} decoding="async" onError={(e) => { const el = e.currentTarget as HTMLImageElement; const full = el.dataset.full; if (full && !el.src.endsWith(full)) { el.dataset.fallback = '1'; el.src = full; } }} className={`gl-front${p.sold ? " gl-soldimg" : ""}`} /></span></span>
+                            <span className="gl-plaque" style={{ marginTop: `calc(${CAP_PULL[p.n] ?? 0}% + 10px)` }}><b>{p.num} · {p.name}{p.sold ? ' · SOLD OUT' : ''}</b><br />{p.meta}</span>
+                        </button>
+                    ))}
+                    </div>
+                    <div className="gl-endwall" style={{ transform: `translate(-50%, -50%) translate3d(0px, 0px, ${-(DOORZ - 60 - cam)}px)`, ['--gl-doorw' as any]: `${(ROOM.doorW * corridorGeom().S * gateFit()).toFixed(1)}px`, ['--gl-doorh' as any]: `${(ROOM.doorH * corridorGeom().S * gateFit()).toFixed(1)}px` }}><div className="gl-doorrecess" aria-hidden="true" />
                         <div className={`gl-doorvoid${doorOpen ? ' open' : ''}`}><Sky active={doorOpen && !archive && room === null && !open} />
                             {/* What is through the gate: the same room carrying on, in the corridor's own
                                 line work, with one work hanging at the far end of that short view. It is a
@@ -3407,16 +3085,6 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     <button type="button" className="gl-corner gl-topbtn" onClick={onAbout} aria-label="About us">about us<span className="gl-chev"> ›</span></button>
                 </div>
                 <button type="button" className="gl-sound" onClick={toggleSound} aria-label={soundOn ? (muted ? 'Unmute ambient sound' : 'Mute ambient sound') : 'Tap for ambient sound'}><svg className="gl-sound-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 6.1h2.3L8.1 3.5v9L4.9 9.9H2.6z" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round" />{soundOn && !muted ? <><path d="M10.3 5.7a3.3 3.3 0 0 1 0 4.6" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" /><path d="M12.1 4.1a5.6 5.6 0 0 1 0 7.8" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" /></> : <path d="M10.4 5.9l4 4.2M14.4 5.9l-4 4.2" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />}</svg><span className="gl-sound-words">{soundOn ? (muted ? 'sound off' : 'sound on') : 'tap for sound'}</span></button>
-                    <div className="gl-pieces">
-                    {PIECES.map((p, i) => (
-                        <button key={p.n} type="button" data-i={i} className={`gl-frame gl-${p.side}${PED.has(p.n) ? " gl-hasped" : ""}`} style={frameStyleFor(p, i, 0)} onClick={() => { if (!suppressClick.current) { openPiece(p, i); try { easeRef.current(0.22, 64); } catch { /* loop finishes it */ } } }} onPointerEnter={() => hoverPiece(i)} onPointerLeave={() => hoverPiece(null)} aria-label={`${p.name} — open the piece`}>
-                            <span className="gl-shade" aria-hidden="true" />
-                            <span className="gl-halo" aria-hidden="true" />
-                            <span className="gl-art"><span className="gl-mat"><img src={customPhoto(p) || variantUrl(p.key, 64) || p.img} data-key={customPhoto(p) ? undefined : p.key} data-q={customPhoto(p) ? undefined : '64'} data-big={customPhoto(p) ? undefined : (BIG640.has(p.key) ? '1' : '0')} data-full={customPhoto(p) || p.img} alt={p.alt} draggable={false} decoding="async" onError={(e) => { const el = e.currentTarget as HTMLImageElement; const full = el.dataset.full; if (full && !el.src.endsWith(full)) { el.dataset.fallback = '1'; el.src = full; } }} className={`gl-front${p.sold ? " gl-soldimg" : ""}`} /></span></span>
-                            <span className="gl-plaque" style={{ marginTop: `calc(${CAP_PULL[p.n] ?? 0}% + 10px)` }}><b>{p.num} · {p.name}{p.sold ? ' · SOLD OUT' : ''}</b><br />{p.meta}</span>
-                        </button>
-                    ))}
-                    </div>
                 <div className="gl-controls">
                     <button type="button" className="gl-btn" onClick={() => walk(-1)} onPointerDown={() => startHold(-1)} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}>‹ Back</button>
                     <button type="button" className="gl-btn" onClick={() => walk(1)} onPointerDown={() => startHold(1)} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}>Walk in ›</button>
@@ -4571,20 +4239,6 @@ function OrderSheet() {
 export function App() {
     // the look (font, size, spacing, wall) lives on the app root, so the settings sheet changes the real shop
     const [look, setLook] = useLookState();
-    // Jo, 22 Dec: the words on the archive page are his too, so they travel in settings.json with the
-    // look and are applied here, the moment the file lands. Empty fields keep the words already there.
-    const [, bumpTexts] = useState(0);
-    useEffect(() => {
-        const w = window as unknown as { __lkSettled?: boolean; __lkSettingsP?: Promise<unknown> | null; __lkSettings?: { archive?: unknown } };
-        const apply = () => {
-            const a = w.__lkSettings && w.__lkSettings.archive;
-            if (a && typeof a === 'object') { applyLayout({ archive: a as { sub?: string; ar?: string[]; en?: string[] } }); bumpTexts((x) => x + 1); }
-        };
-        if (w.__lkSettled) { apply(); return; }
-        let on = true;
-        if (w.__lkSettingsP && typeof w.__lkSettingsP.then === 'function') w.__lkSettingsP.then(() => { if (on) apply(); }).catch(() => { /* the built-in words stand */ });
-        return () => { on = false; };
-    }, []);
     const [lookOpen, setLookOpen] = useState(SETTINGS_MODE);
     buildCorridor(look.wallGap);
     const appCls = appClasses(look);
