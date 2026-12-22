@@ -26,8 +26,32 @@
     <meta property="og:url" content="https://69r7r7a.shop/" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://69r7r7a.shop/share.jpg" />
-    <script type="module" crossorigin src="./assets/index-BEf5UrTL.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CecHETW3.css">
+    <!-- Jo's live settings. The fetch starts here, during parse, so the saved look is usually in
+         hand before the first paint; if it is slow or missing, the site draws its own defaults and
+         never waits for it. The room stays out of sight for at most 400 ms, so a saved look can
+         never be caught swapping under a half-drawn page. -->
+    <script>
+      (function () {
+        // Jo's old settings link still lands somewhere sane: the panel is its own page now.
+        try {
+          if (/[?&]settings(=|%3D)1/i.test(window.location.href)) { window.location.replace('./settings/'); return; }
+        } catch (e) { /* no location */ }
+        var d = document.documentElement;
+        d.setAttribute('data-lk', 'pending');
+        var settle = function () { if (d.getAttribute('data-lk') === 'pending') d.removeAttribute('data-lk'); };
+        window.__lkSettled = false;
+        try {
+          window.__lkSettingsP = fetch(new URL('settings.json', document.baseURI).toString(), { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .catch(function () { return null; })
+            .then(function (j) { window.__lkSettings = j; window.__lkSettled = true; settle(); return j; });
+        } catch (e) { window.__lkSettingsP = null; settle(); }
+        setTimeout(settle, 400);
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/main-BVMlUNaq.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/Look-CMwF0nLx.js">
+    <link rel="stylesheet" crossorigin href="./assets/main-DEYmwevu.css">
   </head>
   <body>
     <div id="root"></div>
