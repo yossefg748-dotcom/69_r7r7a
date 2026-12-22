@@ -607,7 +607,7 @@ function buildCorridor(spacing?: string) {
     DOORZ = 7670 + EXTRA;
     DOORFLY = 7930 + EXTRA;
     // the doorway has a stop of its own, so the walk comes on it instead of passing it
-    STOPS = Array.from(new Set([ENTRY, ARCHZ_STOP, ...DEPTHS.map((x) => x - STOPREL), DOORTRIG + 40, MAXCAM])).sort((a, b) => a - b);
+    STOPS = Array.from(new Set([ENTRY, ...DEPTHS.map((x) => x - STOPREL), MAXCAM])).sort((a, b) => a - b);
 }
 buildCorridor('normal');
 
