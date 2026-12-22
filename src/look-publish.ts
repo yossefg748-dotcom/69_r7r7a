@@ -18,20 +18,44 @@
    line he actually talks to Instinct on; the WhatsApp route to it was retired on Dec 12. */
 export const INSTINCT_SMS = '+16503829469';
 
-export type Diff = { look: Record<string, unknown>; archive?: Record<string, unknown> };
+export type Diff = { look: Record<string, unknown>; archive?: Record<string, unknown>; photos?: string[] };
 
 export function settingsText(diff: Diff): string {
     const body: Record<string, unknown> = {};
     if (Object.keys(diff.look).length) body.look = diff.look;
     if (diff.archive && Object.keys(diff.archive).length) body.archive = diff.archive;
+    // Jo, 22 Dec: the original photos ride along with the save. The numbers say which pieces they
+    // are, and each file is named q-<number> so the other side never has to guess.
+    if (diff.photos && diff.photos.length) body.photos = diff.photos;
     return `إعدادات الموقع — 69 رحرحة\n${JSON.stringify(body)}`;
 }
 
-export async function shareSettings(text: string): Promise<'shared' | 'sms' | 'none'> {
-    const nav = navigator as Navigator & { share?: (d: { title?: string; text?: string }) => Promise<void> };
+type ShareData = { title?: string; text?: string; files?: File[] };
+type ShareNav = Navigator & { share?: (d: ShareData) => Promise<void>; canShare?: (d: ShareData) => boolean };
+
+/* 'files-kept' means the settings went but the photos could not: the browser on this phone will not
+   hand files to the share sheet. The page says so plainly and keeps them, rather than pretending. */
+export type ShareResult = 'shared' | 'sms' | 'none' | 'files-kept';
+
+export async function shareSettings(text: string, files: File[] = []): Promise<ShareResult> {
+    const nav = navigator as ShareNav;
+    const title = 'إعدادات الموقع';
     if (typeof nav.share === 'function') {
-        try { await nav.share({ title: 'إعدادات الموقع', text }); return 'shared'; }
+        if (files.length) {
+            const data: ShareData = { title, text, files };
+            const can = typeof nav.canShare === 'function' ? nav.canShare(data) : false;
+            if (can) {
+                try { await nav.share(data); return 'shared'; }
+                catch (e) { if ((e as Error).name === 'AbortError') return 'none'; }
+            }
+            try { await nav.share({ title, text }); return 'files-kept'; }
+            catch (e) { if ((e as Error).name === 'AbortError') return 'none'; }
+        }
+        try { await nav.share({ title, text }); return 'shared'; }
         catch (e) { if ((e as Error).name === 'AbortError') return 'none'; }
     }
-    try { window.location.href = `sms:${INSTINCT_SMS}?&body=${encodeURIComponent(text)}`; return 'sms'; } catch { return 'none'; }
+    try {
+        window.location.href = `sms:${INSTINCT_SMS}?&body=${encodeURIComponent(text)}`;
+        return files.length ? 'files-kept' : 'sms';
+    } catch { return 'none'; }
 }

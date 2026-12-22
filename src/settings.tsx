@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { LOOK_DEFAULT, FONTS, WALLS, INKS, CARDS, sanitizeLook, type Look } from './Look';
 import { settingsText, shareSettings } from './look-publish';
 import prevPhoto from './photos/p-banner.webp';
+import { pieceCards } from './pieces';
 import './fonts/look.css';
 import './settings.css';
 
@@ -59,6 +60,48 @@ function Page() {
     const [note, setNote] = useState('');
     // the words he wants to change: the statement on the archive page, Arabic and English
     const [texts, setTexts] = useState<{ sub: string; ar: string[]; en: string[] }>({ sub: '', ar: ['', '', ''], en: ['', '', ''] });
+    // Jo, 22 Dec 8:15 PM: «مانا عايز احط الاصلين بنفسي» / «من لينك التعديلات» - he puts the original
+    // photos in himself, from this page. The chosen files never leave the browser except through the
+    // same share sheet the settings use; nothing is uploaded and nothing is stored anywhere.
+    const cards = useMemo(() => pieceCards(), []);
+    const [sel, setSel] = useState('01');
+    const [photos, setPhotos] = useState<Record<string, { file: File; url: string; w: number; h: number }>>({});
+    const [zoom, setZoom] = useState(false);
+    const fileRef = useRef<HTMLInputElement | null>(null);
+    const pendingRef = useRef<string>('');
+
+    const pick = (n: string) => {
+        pendingRef.current = n;
+        setSel(n);
+        setZoom(false);
+        const el = fileRef.current;
+        if (el) { el.value = ''; el.click(); }
+    };
+    const onPicked = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const f = e.target.files && e.target.files[0];
+        const n = pendingRef.current;
+        if (!f || !n) return;
+        const url = URL.createObjectURL(f);
+        const probe = new Image();
+        const store = (w: number, h: number) => setPhotos((cur) => {
+            if (cur[n]) URL.revokeObjectURL(cur[n].url);
+            return { ...cur, [n]: { file: f, url, w, h } };
+        });
+        probe.onload = () => store(probe.naturalWidth, probe.naturalHeight);
+        probe.onerror = () => store(0, 0);
+        probe.src = url;
+    };
+    const drop = (n: string) => setPhotos((cur) => {
+        const v = cur[n];
+        if (!v) return cur;
+        URL.revokeObjectURL(v.url);
+        const next = { ...cur };
+        delete next[n];
+        return next;
+    });
+    const chosenCount = Object.keys(photos).length;
+    const selCard = cards.find((c) => c.n === sel) || cards[0];
+    const selPhoto = photos[sel];
 
     // the published look is where he starts: his own draft (if he was in the middle of something)
     // outranks it, and an empty page is never shown as the truth
@@ -88,10 +131,28 @@ function Page() {
         if (texts.sub) arch.sub = texts.sub;
         if (texts.ar.some(Boolean)) arch.ar = texts.ar;
         if (texts.en.some(Boolean)) arch.en = texts.en;
+        // the photos travel with the save, each file named for the piece it belongs to, so the other
+        // side can put each one in its place without asking which is which
+        const nums = Object.keys(photos).sort();
+        const files = nums.map((n) => {
+            const v = photos[n];
+            const m = /\.([a-z0-9]+)$/i.exec(v.file.name || '');
+            const ext = (m ? m[1] : (v.file.type.split('/')[1] || 'jpg')).toLowerCase();
+            return new File([v.file], `q-${n}.${ext}`, { type: v.file.type || 'image/jpeg' });
+        });
         setBusy(true);
-        const how = await shareSettings(settingsText({ look: diff, archive: arch }));
+        const how = await shareSettings(settingsText({ look: diff, archive: arch, photos: nums }), files);
         setBusy(false);
-        setNote(how === 'shared' ? 'اتبعتت ✓ هينزل على الموقع في دقيقة.' : how === 'sms' ? 'فتحنا رسالة ومعاها الإعدادات — ابعتا وهتنزل على الموقع.' : '');
+        if (how === 'shared') {
+            setNote(files.length ? (files.length === 1 ? 'اتبعتت ✓ الإعدادات ومعاها صورة واحدة. هتنزل على الموقع في دقيقة.' : `اتبعتت ✓ الإعدادات ومعاها ${files.length} صور. هتنزل على الموقع في دقيقة.`) : 'اتبعتت ✓ هينزل على الموقع في دقيقة.');
+            if (files.length) setPhotos({});
+        } else if (how === 'files-kept') {
+            setNote(`الإعدادات اتبعتت، بس المتصفح ده مش بيبعت الصور من الصفحة. ${files.length === 1 ? 'الصورة لسه هنا' : files.length + ' صور لسه هنا'} في الصفحة — ابعتها من الشات ومعاها رقم القطعة المكتوب تحت كل صورة.`);
+        } else if (how === 'sms') {
+            setNote('فتحنا رسالة ومعاها الإعدادات — ابعتا وهتنزل على الموقع.' + (files.length ? ` الصور لسه هنا في الصفحة: ابعتها من الشات ومعاها رقم القطعة.` : ''));
+        } else {
+            setNote('');
+        }
     };
 
     const preview = useMemo(() => ({
@@ -202,8 +263,51 @@ function Page() {
                 </Row>
             </Section>
 
-            <Section n={6} title="صور القطع" sub="صور المنتجات وأسماؤها وأسعارها — بتتعدل في المحرر.">
-                <a className="st-btn st-btn-line" href="../?edit=1&sec=pieces">افتح محرر صور القطع ↗</a>
+            <Section n={6} title="صور القطع" sub="دوس على القطعة وهات صورتها الأصلية من معرضك. الأصل بيتبعت مع «حفظ» — مفيش رفع ولا حاجة بتتخزن في أي سيرفر.">
+                <input ref={fileRef} type="file" accept="image/*" onChange={onPicked} className="st-file" aria-label="اختار صورة القطعة" />
+
+                {/* what he just picked, at the size the shop draws it, so sharp and soft are told apart here */}
+                <div className="st-shot">
+                    <div className={'st-shot-img' + (zoom ? ' zoom' : '')}>
+                        <img src={selPhoto ? selPhoto.url : selCard.img} alt="" decoding="async" />
+                    </div>
+                    <div className="st-shot-meta">
+                        <b>{selCard.n} · {selCard.name}</b>
+                        <span>{selCard.sub}</span>
+                        <span className="st-shot-px">
+                            {selPhoto ? (
+                                <>
+                                    الصورة الجديدة{' '}
+                                    {selPhoto.w > 0 && <span className="st-num" dir="ltr">{selPhoto.w}×{selPhoto.h}</span>}
+                                    {' · '}
+                                    <span className="st-num" dir="ltr">{Math.round(selPhoto.file.size / 1024)}</span> ك.ب
+                                </>
+                            ) : 'الصورة الحالية على الموقع'}
+                        </span>
+                    </div>
+                    <div className="st-shot-act">
+                        <button type="button" className="st-btn st-btn-main st-btn-sm" onClick={() => pick(selCard.n)}>{selPhoto ? 'غيّر الصورة' : 'هات الصورة'}</button>
+                        <button type="button" className="st-btn st-btn-line st-btn-sm" onClick={() => setZoom((z) => !z)}>{zoom ? 'صغّرها' : 'شوفها بحجمها'}</button>
+                        {selPhoto && <button type="button" className="st-btn st-btn-line st-btn-sm" onClick={() => drop(selCard.n)}>امسحها</button>}
+                    </div>
+                </div>
+
+                <div className="st-photos">
+                    {cards.map((c) => {
+                        const ch = photos[c.n];
+                        return (
+                            <button type="button" key={c.n} className={'st-ph' + (ch ? ' new' : '') + (c.n === sel ? ' sel' : '')} onClick={() => pick(c.n)} aria-label={`غيّر صورة ${c.name}`}>
+                                <img src={ch ? ch.url : c.img} alt="" loading="lazy" decoding="async" />
+                                <span className="st-ph-n">{c.n}</span>
+                                {ch && <span className="st-ph-new">جديدة</span>}
+                                <span className="st-ph-name">{c.name}</span>
+                                <span className="st-ph-change">غيّر الصورة</span>
+                            </button>
+                        );
+                    })}
+                </div>
+                {chosenCount > 0 && <p className="st-note">{chosenCount} صورة جاهزة تتبعت مع «حفظ».</p>}
+                <a className="st-btn st-btn-line st-btn-sm" href="../?edit=1&sec=pieces">الاسم والسعر بيتعدلوا في المحرر ↗</a>
             </Section>
 
             <Section n={7} title="النصوص" sub="كلام صفحة عن البراند — العربي والإنجليزي. سيب خانة فاضية وهياخد النص الأصلي.">
