@@ -1333,13 +1333,16 @@ const stepByDistance = (dC: number) => {
     if (dir !== walkSteps.dir) { walkSteps.dir = dir; walkSteps.acc = 0; }
     walkSteps.acc += dC;
     let fired = 0;
-    while (Math.abs(walkSteps.acc) >= stridePx && fired < 3) {
+    // one footfall per frame at most: a snap across the hall is one step, not a burst of clacks
+    while (Math.abs(walkSteps.acc) >= stridePx && fired < 1) {
         walkSteps.acc -= dir * stridePx;
         fireStep(rig.ctx, rig.ctx.currentTime + 0.004);
         fired++;
     }
-    // a snap across the room is one step, not a burst of them
-    if (fired === 3) walkSteps.acc = 0;
+    // the travel left over after a footfall is kept, so a slow hand still arrives at its next
+    // step instead of losing it and leaving a hole in the walk; only a snap, which leaves more
+    // than a whole stride behind, is dropped rather than queued into a run of clacks
+    if (Math.abs(walkSteps.acc) >= stridePx) walkSteps.acc = 0;
 };
 const silenceWalk = () => {
     walkSteps.acc = 0;
