@@ -4257,6 +4257,21 @@ function OrderSheet() {
 export function App() {
     // the look (font, size, spacing, wall) lives on the app root, so the settings sheet changes the real shop
     const [look, setLook] = useLookState();
+    // Jo, 22 Dec: the words on the archive page are his too, so they travel in settings.json with the
+    // look and are applied here, the moment the file lands. Empty fields keep the words already there.
+    // (Back on the deployed corridor after the file it lived in was reverted with the bend.)
+    const [, bumpTexts] = useState(0);
+    useEffect(() => {
+        const w = window as unknown as { __lkSettled?: boolean; __lkSettingsP?: Promise<unknown> | null; __lkSettings?: { archive?: unknown } };
+        const apply = () => {
+            const a = w.__lkSettings && w.__lkSettings.archive;
+            if (a && typeof a === 'object') { applyLayout({ archive: a as { sub?: string; ar?: string[]; en?: string[] } }); bumpTexts((x) => x + 1); }
+        };
+        if (w.__lkSettled) { apply(); return; }
+        let on = true;
+        if (w.__lkSettingsP && typeof w.__lkSettingsP.then === 'function') w.__lkSettingsP.then(() => { if (on) apply(); }).catch(() => { /* the built-in words stand */ });
+        return () => { on = false; };
+    }, []);
     const [lookOpen, setLookOpen] = useState(SETTINGS_MODE);
     buildCorridor(look.wallGap);
     const appCls = appClasses(look);
