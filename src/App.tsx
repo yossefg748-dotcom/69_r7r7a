@@ -1952,7 +1952,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                   // walks. Only the works actually drawn are written - six or seven of them - and
                   // the turn is the wall's own tangent, so a work lies on its wall at its real
                   // size and only the perspective the room already had changes how it reads.
-                  if (!hide) {
+                  if (!hide && i !== liveI) {
                       const st1 = statics[i];
                       if (st1) {
                           const bp = bendPlace(st1.x, DEPTHS[i], c);
@@ -2033,6 +2033,13 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 const liveNow = i === liveI;
                 if ((el.dataset.live === '1') !== liveNow) {
                     el.dataset.live = liveNow ? '1' : '0';
+                    if (!liveNow) {
+                        el.style.setProperty('--pres-x', '0px');
+                        el.style.setProperty('--pres-y', '0px');
+                        el.style.setProperty('--pres-sx', '1');
+                        el.style.setProperty('--pres-sy', '1');
+                        delete el.dataset.pres;
+                    }
                     // Jo: how far in it has to travel is measured from where he is standing when
                     // it becomes the one, so it lands at the same reading distance every time.
                     // Written once on arrival, never in a frame.
@@ -2041,8 +2048,22 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         // camera happens to be mid-ease - the entrance eases in a thousand pixels
                         // after the work is picked, and measuring from there drove the work through
                         // the camera: a fragment of a bag filling the screen, cropped top and bottom.
-                        const relGoal = DEPTHS[i] - (autoRef.current.seg ? autoRef.current.seg.to : targetRef.current);
-                        el.style.setProperty('--closer', `${Math.max(0, relGoal - PRESENT_AT).toFixed(1)}px`);
+                        const goalC = autoRef.current.seg ? autoRef.current.seg.to : targetRef.current;
+                        const relGoal = DEPTHS[i] - goalC;
+                        // Jo: only the piece nearest to him moves, and it moves when he comes up to it.
+                        // The hall is drawn in flat 2D now, so the presentation is written here in 2D:
+                        // the travel to the middle of the frame, the lift to the reading distance, and
+                        // the size that distance gives it. Four numbers, once on arrival; CSS animates
+                        // them, and the walk itself still writes nothing per frame.
+                        { const stA = statics[i] || frameStatic(PIECES[i], i);
+                          const kCA = G0.persp / (G0.persp + PRESENT_AT);
+                          if (relGoal > PRESENT_AT + 40) {
+                              el.style.transform = `translate(-50%, calc(-50% + ${(stA.hang * kCA).toFixed(1)}px)) scale(${kCA.toFixed(4)})`;
+                              el.dataset.pres = '1';
+                          } else {
+                              el.style.transform = `translate(calc(-50% + ${(bpG.x * kG).toFixed(1)}px), calc(-50% + ${(stA.hang * kG).toFixed(1)}px)) scale(${sxG.toFixed(4)}, ${kG.toFixed(4)})`;
+                              delete el.dataset.pres;
+                          } }
                         // Jo: the work he stands at is drawn at its reading size, about 970 device px,
                         // but its file was chosen from where it hangs on the wall - 312 px there - so
                         // the one work he is actually looking at stayed on the 256 file and read soft.
@@ -4634,6 +4655,20 @@ function OrderSheet() {
 export function App() {
     // the look (font, size, spacing, wall) lives on the app root, so the settings sheet changes the real shop
     const [look, setLook] = useLookState();
+    // Jo, 22 Dec: the words on the archive page are his too, so they travel in settings.json with the
+    // look and are applied here, the moment the file lands. Empty fields keep the words already there.
+    const [, bumpTexts] = useState(0);
+    useEffect(() => {
+        const w = window as unknown as { __lkSettled?: boolean; __lkSettingsP?: Promise<unknown> | null; __lkSettings?: { archive?: unknown } };
+        const apply = () => {
+            const a = w.__lkSettings && w.__lkSettings.archive;
+            if (a && typeof a === 'object') { applyLayout({ archive: a as { sub?: string; ar?: string[]; en?: string[] } }); bumpTexts((x) => x + 1); }
+        };
+        if (w.__lkSettled) { apply(); return; }
+        let on = true;
+        if (w.__lkSettingsP && typeof w.__lkSettingsP.then === 'function') w.__lkSettingsP.then(() => { if (on) apply(); }).catch(() => { /* the built-in words stand */ });
+        return () => { on = false; };
+    }, []);
     const [lookOpen, setLookOpen] = useState(SETTINGS_MODE);
     buildCorridor(look.wallGap);
     const appCls = appClasses(look);

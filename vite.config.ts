@@ -13,4 +13,13 @@ export default defineConfig({
     },
   },
   server: { port: 5173, open: false },
+  build: {
+    rollupOptions: {
+      // Jo, 22 Dec: the settings are their own page, at /settings/, with none of the gallery in it
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        settings: fileURLToPath(new URL('./settings/index.html', import.meta.url)),
+      },
+    },
+  },
 });

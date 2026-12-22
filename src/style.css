@@ -2446,3 +2446,23 @@ svg.gl-bend { --capw: 0px !important; --caph: 0px !important; }
 .gl-bend path.gl-wslice { stroke: none; }
 .gl-bend path.gl-fslice { stroke: none; }
 .gl-bend path.gl-wcap { stroke: none; }
+
+/* Jo, 22 Dec: a saved look must never be seen swapping under a half-drawn page. The room stays out
+   of sight while the settings file is on its way, and only while: index.html lifts this after
+   400 ms at the latest, so a slow or missing file costs a white field for a moment and no more. */
+html[data-lk="pending"] .gl-scene { visibility: hidden; }
+html[data-lk="pending"] body { background: #fff; }
+.gl-app .lk-token { width: 100%; box-sizing: border-box; margin-top: 8px; border: 1px solid #16130f; border-radius: 10px; padding: 11px 12px; font-size: 13px; letter-spacing: .02em; background: #fff; color: #16130f; font-family: ui-monospace, Menlo, monospace; }
+.gl-app .lk-token::placeholder { color: #8a847c; letter-spacing: 0; font-family: inherit; }
+
+/* Jo, 22 Dec: only the piece nearest to him moves. The hall is drawn in flat 2D now, so the
+   presentation is four numbers written once when the work becomes the one - the travel to the
+   middle of the frame, the lift to the reading distance, and the size that distance gives it -
+   and CSS carries the whole move. Nothing here runs in a frame. */
+/* the move is written once, by the walk, when a work becomes the one */
+.gl-app .gl-frame[data-live="1"] { will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .gl-app .gl-pres { transition: none; } }
+
+/* Jo's rule is no glow, and a drop-shadow on a work drawn at reading size is repainted every frame
+   of the walk: the presented work carries its own photo and nothing else. */
+.gl-app .gl-frame[data-live="1"] .gl-mat img.gl-front { filter: none !important; }

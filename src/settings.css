@@ -1,0 +1,74 @@
+/* The settings page. Its own document, one column, built for a 390-wide phone first:
+   everything at least 44 px tall, one idea per row, section headings that say what they change. */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; }
+body {
+    font-family: 'Geeza Pro', 'Noto Naskh Arabic', system-ui, -apple-system, sans-serif;
+    color: #16130f;
+    -webkit-text-size-adjust: 100%;
+}
+
+.st-page { max-width: 560px; margin: 0 auto; padding: 18px 16px 60px; }
+
+.st-top { display: flex; align-items: flex-start; gap: 12px; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid #e6e1d8; }
+.st-top h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: .01em; }
+.st-top p { margin: 0; font-size: 13px; line-height: 20px; color: #6b6259; }
+.st-shop { flex: 0 0 auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border: 1px solid #16130f; border-radius: 999px; color: #16130f; text-decoration: none; font-size: 13px; font-weight: 600; }
+
+.st-prev { position: relative; margin: 16px 0 6px; border-radius: 16px; padding: 18px 16px; border: 1px solid rgba(22,19,15,.12); overflow: hidden; }
+.st-prev-card { display: grid; gap: 2px; border-radius: 12px; padding: 14px; box-shadow: 0 6px 18px rgba(22,19,15,.10); }
+.st-prev-no { font-size: 11px; letter-spacing: .16em; opacity: .6; }
+.st-prev-card b { font-size: 18px; line-height: 22px; font-weight: 600; }
+.st-prev-sub { font-size: 13px; opacity: .75; }
+.st-prev-price { font-size: 16px; font-weight: 700; margin-top: 4px; }
+.st-prev-desc { font-size: 12px; opacity: .6; }
+.st-prev-tag { position: absolute; inset-inline-start: 16px; bottom: 8px; font-size: 10px; letter-spacing: .18em; opacity: .45; text-transform: uppercase; }
+
+.st-sec { margin: 22px 0 0; padding: 16px; border: 1px solid #e6e1d8; border-radius: 16px; background: #fff; }
+.st-sec-h { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.st-n { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; background: #16130f; color: #fff; font-size: 12.5px; display: grid; place-items: center; font-weight: 700; }
+.st-sec-h h2 { margin: 0 0 2px; font-size: 16.5px; }
+.st-sec-h p { margin: 0; font-size: 12.5px; line-height: 18px; color: #6b6259; }
+
+.st-row { padding: 12px 0; border-top: 1px solid #f0ece4; }
+.st-row:first-of-type { border-top: none; }
+.st-row-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.st-row-h b { font-size: 14px; font-weight: 600; }
+.st-row-h i { font-size: 12px; color: #6b6259; font-style: normal; }
+
+.st-seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-seg-b { min-height: 44px; padding: 0 14px; border: 1px solid #d9d3c8; background: #fff; border-radius: 12px; font: inherit; font-size: 13.5px; color: #16130f; cursor: pointer; }
+.st-seg-b.on { background: #16130f; border-color: #16130f; color: #fff; }
+
+.st-select { width: 100%; min-height: 48px; border: 1px solid #d9d3c8; border-radius: 12px; padding: 0 12px; font-size: 15px; background: #fff; color: #16130f; }
+.st-range { width: 100%; height: 44px; accent-color: #16130f; }
+
+.st-sw { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.st-sw-b { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(22,19,15,.18); cursor: pointer; }
+.st-sw-b.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #16130f; }
+.st-color { width: 44px; height: 44px; padding: 0; border: 1px solid #d9d3c8; border-radius: 12px; background: #fff; }
+
+.st-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; border-radius: 14px; border: 1px solid #16130f; background: #fff; color: #16130f; font: inherit; font-size: 15.5px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.st-btn-main { background: #16130f; color: #fff; }
+.st-btn:disabled { opacity: .5; }
+.st-btn-line { font-weight: 600; }
+
+.st-save { border-color: #16130f; }
+.st-token { width: 100%; min-height: 48px; margin-bottom: 10px; border: 1px solid #d9d3c8; border-radius: 12px; padding: 0 12px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; letter-spacing: .02em; }
+.st-note { margin: 10px 0 0; font-size: 13px; line-height: 20px; background: #f6f2ea; border-radius: 10px; padding: 10px 12px; }
+.st-saved { margin: 8px 0 0; font-size: 12px; color: #6b6259; }
+
+/* every face in the catalogue, drawn in its own letters. The picker may carry the whole set: the
+   published site only ever applies the one he chose, and a @font-face nobody uses is never fetched. */
+.st-fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.st-font { display: grid; gap: 2px; text-align: start; min-height: 62px; padding: 10px 12px; border: 1px solid #d9d3c8; border-radius: 12px; background: #fff; color: #16130f; cursor: pointer; }
+.st-font.on { border-color: #16130f; box-shadow: 0 0 0 2px #16130f inset; }
+.st-font-n { font-size: 15px; line-height: 20px; }
+.st-font-s { font-size: 11.5px; line-height: 16px; opacity: .62; }
+.st-font-p { font-size: 10.5px; opacity: .5; font-style: normal; }
+
+.st-input, .st-area { width: 100%; min-height: 48px; border: 1px solid #d9d3c8; border-radius: 12px; padding: 12px; font: inherit; font-size: 14px; line-height: 22px; background: #fff; color: #16130f; }
+.st-area { min-height: 96px; resize: vertical; }
+.st-more { margin-top: 12px; border-top: 1px solid #f0ece4; padding-top: 12px; }
+.st-more summary { min-height: 44px; display: flex; align-items: center; font-size: 13.5px; color: #6b6259; cursor: pointer; }

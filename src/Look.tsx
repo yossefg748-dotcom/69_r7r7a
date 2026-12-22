@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFileContext, useLocalState, useWakeAgent } from '@instinct/files';
 import prevPhoto from './photos/q-n21.webp';
 
@@ -159,11 +159,77 @@ const urlLook = (): Look | null => {
     } catch { return null; }
 };
 
+// A saved file is data from outside the build, so it is read through the same gates the panel
+// offers: known keys only, the values the panel can actually produce, and nothing else. A typo in
+// the file, or a hand-edited one, can change the look but can never break the page.
+const ENUMS: Partial<Record<keyof Look, string[]>> = {
+    hero: ['center', 'top', 'bottom', 'left'],
+    pv: ['side', 'under', 'first', 'center'],
+    photo: ['clean', 'frame', 'card', 'shadow'],
+    price: ['big', 'serif', 'small', 'chip'],
+    border: ['bold', 'hair', 'none'],
+    cardbg: ['wall', 'white', 'own'],
+    cols: ['2', '3', '4', '5'],
+    gap: ['tight', 'normal', 'wide'],
+    wallGap: ['close', 'normal', 'wide'],
+};
+
+export const sanitizeLook = (raw: unknown): Look => {
+    const out: Look = { ...LOOK_DEFAULT };
+    if (!raw || typeof raw !== 'object') return out;
+    const j = raw as Record<string, unknown>;
+    const ids = new Set(FONTS.map((f) => f.id));
+    (Object.keys(LOOK_DEFAULT) as (keyof Look)[]).forEach((k) => {
+        const v = j[k as string];
+        if (v === undefined || v === null) return;
+        const list = ENUMS[k];
+        if (list) { if (typeof v === 'string' && list.includes(v)) (out as Record<string, unknown>)[k as string] = v; return; }
+        if (k === 'scale') { if (typeof v === 'number' && v >= 0.85 && v <= 1.2) out.scale = v; return; }
+        if (k === 'ls') { if (typeof v === 'number' && v >= -0.02 && v <= 0.12) out.ls = v; return; }
+        if (k === 'lh') { if (typeof v === 'number' && v >= 0.85 && v <= 1.35) out.lh = v; return; }
+        if (k === 'font') { if (typeof v === 'string' && ids.has(v)) out.font = v; return; }
+        if (k === 'wall' || k === 'ink' || k === 'accent' || k === 'card') { if (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) (out as Record<string, unknown>)[k as string] = v; return; }
+        if (typeof v === 'string' && (v === 'inherit' || ids.has(v))) (out as Record<string, unknown>)[k as string] = v;
+    });
+    return out;
+};
+
+// What the site last published, read from the prefetch index.html starts during parse.
+const liveLook = (): Look | null => {
+    try {
+        const j = (window as unknown as { __lkSettings?: unknown }).__lkSettings;
+        if (!j || typeof j !== 'object') return null;
+        const box = j as { look?: unknown };
+        return sanitizeLook(box.look !== undefined ? box.look : j);
+    } catch { return null; }
+};
+export const liveSavedAt = (): string => {
+    try {
+        const j = (window as unknown as { __lkSettings?: { savedAt?: unknown } }).__lkSettings;
+        return j && typeof j.savedAt === 'string' ? j.savedAt : '';
+    } catch { return ''; }
+};
+
 export function useLookState(): [Look, (l: Look) => void] {
     const [stored, setStored, saved] = useLocalState('gallery-look.v2', LOOK_DEFAULT as unknown as Look);
     const [live, setLive] = useState<Look | null>(null);
     const fromUrl = useRef<Look | null>(urlLook());
-    const base: Look = fromUrl.current || (saved && saved.ready ? ({ ...LOOK_DEFAULT, ...(stored as Look) }) : LOOK_DEFAULT);
+    // the published look, adopted the moment the page's own prefetch lands. On a warm page it is
+    // already in hand before this mounts, so nothing is drawn twice.
+    const [published, setPublished] = useState<Look | null>(() => liveLook());
+    useEffect(() => {
+        const w = window as unknown as { __lkSettled?: boolean; __lkSettingsP?: Promise<unknown> | null };
+        if (w.__lkSettled) { setPublished(liveLook()); return; }
+        let on = true;
+        if (w.__lkSettingsP && typeof w.__lkSettingsP.then === 'function') {
+            w.__lkSettingsP.then(() => { if (on) setPublished(liveLook()); }).catch(() => { /* defaults stand */ });
+        }
+        return () => { on = false; };
+    }, []);
+    // A draft only outranks the published look while he is in the settings panel on this browser:
+    // a visitor always sees exactly what was published last.
+    const draft = SETTINGS_MODE && saved && saved.ready ? sanitizeLook(stored as unknown) : null;
+    const base: Look = fromUrl.current || draft || published || LOOK_DEFAULT;
     const set = (next: Look) => { setLive(next); if (saved && saved.ready) { try { setStored(next as unknown as Look); } catch { /* stays in memory */ } } };
     return [live || base, set];
 }
@@ -376,7 +442,7 @@ export function LookPanel({ look, set, onClose }: { look: Look; set: (l: Look) =
                 </>)}
 
                 <div className="lk-sec lk-last">
-                    <p className="lk-tip">التغيير بيظهر عندك على طول وعلى كل صفحات الموقع. عشان يفضل معاك بعدين، اضغط «انسخ لينك الإعدادات» واحفظه.</p>
+                    <p className="lk-tip">التغيير بيظهر عندك على طول وعلى كل صفحات الموقع. عشان يوصل لكل الزوار، استخدم «حفظ ونشر» فوق. ولينك الإعدادات لسه شغال لو عايز تشوف شكل معين على جهاز تاني.</p>
                     <div className="lk-acts">
                         {isOwnerUser && (
                             <button type="button" className="lk-btn lk-primary" disabled={wake.busy || sent} onClick={sendDefault}>
