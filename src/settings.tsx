@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { LOOK_DEFAULT, FONTS, WALLS, INKS, CARDS, sanitizeLook, type Look } from './Look';
 import { settingsText, shareSettings } from './look-publish';
+import prevPhoto from './photos/p-banner.webp';
 import './fonts/look.css';
 import './settings.css';
 
@@ -111,7 +112,10 @@ function Page() {
             {/* what he is changing, right at the top and always in view */}
             <div className="st-prev" style={{ background: preview.wall, color: preview.ink, fontFamily: preview.font, letterSpacing: preview.ls }}>
                 <div className="st-prev-card" style={{ background: look.cardbg === 'own' ? look.card : look.cardbg === 'white' ? '#fff' : preview.wall, padding: look.pad, gap: look.tgap }}>
-                    <span className="st-prev-photo" style={{ width: `${look.boxW}%` }} aria-hidden="true" />
+                    {/* Jo judges the preview by what he sees in it, so it carries the real piece the card
+                        names - the Egyptian Car Banner bag - and it takes the photo-width handle, so the
+                        slider moves something he recognises instead of a grey box. One image, lazy. */}
+                    <img className="st-prev-photo" src={prevPhoto} alt="" loading="lazy" decoding="async" style={{ width: `${look.boxW}%` }} />
                     <span className="st-prev-no">01 · 1/1</span>
                     <b style={{ fontSize: `${18 * preview.scale}px` }}>Egyptian Car Banner Bag</b>
                     <span className="st-prev-sub">شنطة بنر العربية المصرية</span>
