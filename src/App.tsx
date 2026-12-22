@@ -1766,6 +1766,24 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     if (inView < wpx * 0.5) continue;
                     liveRel = rel; liveI = i;
                 }
+                // Jo, 22 Dec 10:00 PM: every stop lands at a work, so every stop has to have one
+                // live. A work hangs on the side wall, and at the stop distance (650 px) it is
+                // 1.3 m to the side - outside a 390-wide frame - so the test above found nothing
+                // live and he arrived at an empty stretch of wall. If nothing qualified, the
+                // nearest work he has actually stopped at is the one, and the presentation pulls
+                // it in front of him.
+                if (liveI < 0) {
+                    let bestRel = Infinity;
+                    for (let i = 0; i < DEPTHS.length; i++) {
+                        const st0 = statics[i];
+                        if (!st0) continue;
+                        const rel = DEPTHS[i] - c;
+                        if (rel < 24 || rel > STOPREL + 320 || rel >= bestRel) continue;
+                        const k = persp0 / (persp0 + rel);
+                        if (st0.fw * Math.abs(Math.cos((st0.rot * Math.PI) / 180)) * k < 24) continue;
+                        bestRel = rel; liveI = i;
+                    }
+                }
             }
             framesRef.current.forEach((el, i) => {
                 const rel = DEPTHS[i] - c;
