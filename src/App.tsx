@@ -1778,7 +1778,10 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         const st0 = statics[i];
                         if (!st0) continue;
                         const rel = DEPTHS[i] - c;
-                        if (rel < 24 || rel > STOPREL + 320 || rel >= bestRel) continue;
+                        // Jo, 22 Dec 11:10 PM: «مش بيتحرك لما بقرب» - the work has to come forward when he
+                        // comes up to it, not only when a stop happens to land within a metre of one. A
+                        // stop that lands in a gap left nothing live, so nothing moved at all.
+                        if (rel < 24 || rel > PRESENT_AT + 900 || rel >= bestRel) continue;
                         const k = persp0 / (persp0 + rel);
                         if (st0.fw * Math.abs(Math.cos((st0.rot * Math.PI) / 180)) * k < 24) continue;
                         bestRel = rel; liveI = i;
@@ -3090,7 +3093,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                     </div>
                 </div>
                 {/* no instructions in the corridor: it carries no hint text */}
-                {!EDIT_MODE && ARCH_DEMO.map((a) => (<span key={`l${a.k}`} className="gl-archlabel" lang="ar" dir="rtl" aria-hidden="true">ادخل</span>))}
+                {!EDIT_MODE && ARCH_DEMO.map((a) => (<span key={`l${a.k}`} className="gl-archlabel" lang="ar" dir="rtl" aria-hidden="true">{CATS[a.k].ar}</span>))}
                 <div className="gl-topright">
                     <button type="button" className="gl-corner gl-topbtn" onClick={() => { setAllCount(ALL_CARDS); setCatalog(true); }} aria-label="All products">All</button>
                     <button type="button" className="gl-corner gl-topbtn gl-iconbtn" onClick={() => { setQuery(''); setSearchOpen(true); }} aria-label="Search the pieces by name">
