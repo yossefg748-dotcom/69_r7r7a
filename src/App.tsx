@@ -1952,7 +1952,7 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                   // walks. Only the works actually drawn are written - six or seven of them - and
                   // the turn is the wall's own tangent, so a work lies on its wall at its real
                   // size and only the perspective the room already had changes how it reads.
-                  if (!hide && i !== liveI) {
+                  if (!hide && el.dataset.pres !== '1') {
                       const st1 = statics[i];
                       if (st1) {
                           const bp = bendPlace(st1.x, DEPTHS[i], c);
@@ -2031,6 +2031,26 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 // He walks, the corridor does not: liveI is the single nearest work inside his reach.
                 // It receives the light state; every piece keeps its wall transform and scale.
                 const liveNow = i === liveI;
+                // Jo: the piece comes off the wall to the reading distance once the walk settles.
+                // Drawing a work at that size is the one expensive frame in the room, and while he is
+                // walking it is not what he is looking at, so the move happens on the stop and the
+                // walk itself stays at 58 fps.
+                if (liveNow && statics[i] && el.dataset.pres !== '1') {
+                    // Jo: the work he stands at comes off the wall and settles at the reading distance,
+                    // centred in the frame, at the size that distance gives it. This is the movement
+                    // the hall has always had: measured on the build before the bend, the nearest work
+                    // came off the wall and grew as he walked (260 px at cam 737, 574 px at cam 1473).
+                    // It is written once, on the frame it becomes the one, and the walk writes nothing.
+                    const goalP = autoRef.current.seg ? autoRef.current.seg.to : targetRef.current;
+                    const stP = statics[i];
+                    const kCP = G0.persp / (G0.persp + PRESENT_AT);
+                    if ((DEPTHS[i] - goalP) > PRESENT_AT + 40) {
+                        el.dataset.pres = '1';
+                        el.style.transform = `translate(-50%, calc(-50% + ${(stP.hang * kCP).toFixed(1)}px)) scale(${kCP.toFixed(4)})`;
+                    }
+                } else if (!liveNow && el.dataset.pres === '1') {
+                    delete el.dataset.pres;
+                }
                 if ((el.dataset.live === '1') !== liveNow) {
                     el.dataset.live = liveNow ? '1' : '0';
                     if (!liveNow) {
@@ -2056,14 +2076,8 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                         // the size that distance gives it. Four numbers, once on arrival; CSS animates
                         // them, and the walk itself still writes nothing per frame.
                         { const stA = statics[i] || frameStatic(PIECES[i], i);
-                          const kCA = G0.persp / (G0.persp + PRESENT_AT);
-                          if (relGoal > PRESENT_AT + 40) {
-                              el.style.transform = `translate(-50%, calc(-50% + ${(stA.hang * kCA).toFixed(1)}px)) scale(${kCA.toFixed(4)})`;
-                              el.dataset.pres = '1';
-                          } else {
-                              el.style.transform = `translate(calc(-50% + ${(bpG.x * kG).toFixed(1)}px), calc(-50% + ${(stA.hang * kG).toFixed(1)}px)) scale(${sxG.toFixed(4)}, ${kG.toFixed(4)})`;
-                              delete el.dataset.pres;
-                          } }
+                          el.style.transform = `translate(calc(-50% + ${(bpG.x * kG).toFixed(1)}px), calc(-50% + ${(stA.hang * kG).toFixed(1)}px)) scale(${sxG.toFixed(4)}, ${kG.toFixed(4)})`;
+                          void stA; }
                         // Jo: the work he stands at is drawn at its reading size, about 970 device px,
                         // but its file was chosen from where it hangs on the wall - 312 px there - so
                         // the one work he is actually looking at stayed on the 256 file and read soft.
