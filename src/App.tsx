@@ -494,11 +494,19 @@ const GATE_FOOT_GAP = GATE_CTRL_ROW + GATE_LABEL_H - 8;
 // own depth plus the offset the world itself sits at, measured on the built site at 390x844, and
 // it is the same number at every frame size because it is geometry, not a share of the frame.
 const GATE_STOP_DEPTH = 300;
+// Jo's lag, measured: reading window.innerHeight inside the frame loop flushes the layout the
+// loop has just written, and at 6x CPU throttle that alone was 11% of the door stretch. The
+// height only changes on a resize, so it is read there and cached here.
+let VH_CACHE = 0;
+const viewH = () => {
+    if (!VH_CACHE) VH_CACHE = window.innerHeight || 900;
+    return VH_CACHE;
+};
 const gateFrame = () => {
     const g = corridorGeom();
     const persp = g.persp || 500;
     const sc = persp / (persp + GATE_STOP_DEPTH);   // how much the stop's depth shrinks it
-    const vh = window.innerHeight || 900;
+    const vh = viewH();
     const topW = (0 - vh / 2) / sc;                // the top edge of the frame, in world px
     const botW = ((vh - GATE_FOOT_GAP) - vh / 2) / sc;
     return { sc, drawn: botW - topW, mid: (topW + botW) / 2 };
@@ -3598,7 +3606,7 @@ function Room({ k, from, onBack, onPiece }: { k: number; from: number; onBack: (
     // the room is measured again while it settles: the first measurement can land before the room has
     // its final transform, and a work that is wholly in frame would keep a caption it should have
     useEffect(() => {
-        const on = () => markCut();
+        const on = () => { VH_CACHE = 0; markCut(); };
         markCut();
         const ts = [0, 60, 200, 500, 900].map((d) => window.setTimeout(markCut, d));
         const w = world.current;
