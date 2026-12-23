@@ -509,19 +509,22 @@ html body .gl-archdemo .gl-archrecess { transform: translateZ(-2px); }
    comes level, and the opening is built as a box - back plane, two jambs and a head - so the
    wall reads as thick and the door goes inward in perspective. Flat tones only, no glow. */
 html body .gl-archdemo { transform-style: preserve-3d; --reveal: 26%; }
-html body .gl-archdemo .gl-archrecess { transform: translateZ(calc(-1 * var(--reveal))) !important; opacity: 1 !important; }
+html body .gl-archdemo .gl-archrecess { transform: translateZ(calc(-1 * var(--reveal))) !important; opacity: 1 !important;
+    /* Jo, 23 Dec 1:44 PM: the wall has a thickness and the room beyond is a shade darker than it,
+       so the cut reads as a way through rather than a panel on the wall. Flat tones, no glow. */
+    background: linear-gradient(180deg, #edeae4 0%, #f5f3ef 42%, #fbfaf8 100%) !important; }
 html body .gl-archdemo .gl-archjamb,
 html body .gl-archdemo .gl-archhead {
     position: absolute;
-    background: #ffffff;
-    box-shadow: inset 0 0 0 1px #e6e6e6;
+    background: #f2efe9;
+    box-shadow: inset 0 0 0 1px #e4e2dd;
     backface-visibility: visible;
     pointer-events: none;
 }
 html body .gl-archdemo .gl-archjamb { top: 0; bottom: 0; width: var(--reveal); }
 html body .gl-archdemo .gl-archjamb-l { left: 0; transform-origin: 0% 50%; transform: rotateY(90deg); }
 html body .gl-archdemo .gl-archjamb-r { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg); }
-html body .gl-archdemo .gl-archhead { left: 0; right: 0; top: 0; height: var(--reveal); transform-origin: 50% 0%; transform: rotateX(-90deg); background: #ffffff; }
+html body .gl-archdemo .gl-archhead { left: 0; right: 0; top: 0; height: var(--reveal); transform-origin: 50% 0%; transform: rotateX(-90deg); background: #e8e5df; }
 html body .gl-archdemo .gl-archleaf { position: relative; z-index: 2; }
 
 /* Bank transfer box for buyers outside Egypt (cart and order sheet). */
