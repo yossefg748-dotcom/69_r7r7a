@@ -1769,7 +1769,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                       const a = arches[i]; if (!a) return;
                       const rel = +(a.dataset.z || 0) - c;
                       const eop = Math.round(Math.max(0, Math.min(1, (2100 - rel) / 600)) * Math.max(0, Math.min(1, (rel + 60) / 260)) * 100) / 100;
-                      if ((E as any).__p !== eop) { (E as any).__p = eop; E.style.setProperty('--entryop', String(eop)); E.style.pointerEvents = eop > 0.5 ? 'auto' : 'none'; }
+                      if ((E as any).__p !== eop) { (E as any).__p = eop; E.style.setProperty('--entryop', String(eop)); E.style.pointerEvents = eop > 0.25 ? 'auto' : 'none'; }
                       if (eop <= 0) return;
                       const r = a.getBoundingClientRect();
                       const sd = +(a.dataset.s || 1);
