@@ -615,7 +615,7 @@ function buildCorridor(spacing?: string) {
     DOORZ = 7670 + EXTRA;
     DOORFLY = 7930 + EXTRA;
     // the doorway has a stop of its own, so the walk comes on it instead of passing it
-    STOPS = Array.from(new Set([ENTRY, ...DEPTHS.map((x) => x - STOPREL), MAXCAM])).sort((a, b) => a - b);
+        STOPS = Array.from(new Set([ENTRY, ...DEPTHS.map((x) => x - STOPREL), MAXCAM])).sort((a, b) => a - b);
 }
 buildCorridor('normal');
 
@@ -1750,36 +1750,34 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 { const nop = Math.round(Math.max(0, Math.min(1, (3300 - rel) / 400)) * Math.max(0, Math.min(1, (rel - 150) / 350)) * 100) / 100;
                   if (!sa.__l) sa.__l = new Map(Array.from(scene.querySelectorAll<HTMLElement>('.gl-archname')).map((n) => [n.dataset.k, n]));
                   const L = (sa.__l as Map<string, HTMLElement>).get(el.dataset.k);
-                  if (L) { if ((L as any).__p !== nop) { (L as any).__p = nop; L.style.setProperty('--nameop', String(nop)); } const gg = corridorGeom(); const hh = ROOM.archH * gg.S; const rx = Math.round(sd0 * (gg.wallX - 4) * 0.62); const ry = Math.round((gg.floorOff - hh / 2) - hh * 0.16); const nsc = Math.round(((gg.persp + Math.max(rel, 1)) / gg.persp) * 100) / 100; L.style.transform = `translate(-50%, -50%) translate3d(${rx}px, ${ry}px, ${-rel}px) scale(${nsc})`; } } el.classList.toggle('near', rel > 60 && rel < 760);
- const sd = +(el.dataset.s || 1); el.style.setProperty('--ox', Math.max(-260, Math.min(430, 86 + sd * rel * 0.25)) + 'px'); // the door swings into its own room as he comes level with it, the way the gate at the end does: shut on the wall while it is far, // clear of the corridor before it is big enough to crowd him or to meet the door opposite. One transform on the leaf, no CSS.
-const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLElement>('.gl-archleaf')); if (leaf) { if (!(leaf as any).__hinge) { (leaf as any).__hinge = 1; leaf.style.transformOrigin = sd < 0 ? '100% 50%' : '0% 50%'; leaf.style.transition = 'none'; leaf.style.backfaceVisibility = 'visible'; } const sw = Math.max(0, Math.min(1, (2400 - rel) / 1000)); const deg = Math.round(sw * 92) * (sd < 0 ? -1 : 1); if ((leaf as any).__deg !== deg) { (leaf as any).__deg = deg; leaf.style.transform = `rotateY(${deg}deg)`; } } }); }
+                  if (L) { if ((L as any).__p !== nop) { (L as any).__p = nop; L.style.setProperty('--nameop', String(nop)); } const gg = corridorGeom(); const hh = ROOM.archH * gg.S; const rx = Math.round(sd0 * (gg.wallX - 4) * 0.62); const ry = Math.round((gg.floorOff - hh / 2) - hh * 0.16); const nsc = Math.round(((gg.persp + Math.max(rel, 1)) / gg.persp) * 100) / 100; L.style.transform = `translate(-50%, -50%) translate3d(${rx}px, ${ry}px, ${-rel}px) scale(${nsc})`; }
+                }
+            }); }
             // the closed iron gate across the corridor is gone: Jo asked for the two side doors as they
             // were at first, and the gate stuttered on phones as it swung. Nothing replaces it.
-            // the door's label: one per opening, pinned to the opening's own projected place on
-            // screen, sized in screen pixels so it is legible at any distance, and only drawn once
-            // the gate has swung. It never floats on the floor and never appears on a shut door.
+            // the way in: one word and an arrow per opening, drawn in screen pixels beside the
+            // opening it belongs to, so it is the same readable size at every distance and can be
+            // tapped. The position is written once per step from the opening's own projected box;
+            // the fade is the same per-step write that fades the name. Nothing is measured per frame.
             { const sa: any = scene;
-              if (!sa.__lab) sa.__lab = Array.from(scene.querySelectorAll<HTMLElement>('.gl-archlabel'));
-              const labs = sa.__lab as HTMLElement[];
-              if (labs.length) {
-                  if (Math.abs(c - (sa.__labc || -9999)) > 2) {
-                      sa.__labc = c;
-                      const arches = Array.from(scene.querySelectorAll<HTMLElement>('.gl-archdemo'));
-                      labs.forEach((lab, i) => {
-                          const a = arches[i]; if (!a) return;
-                          const op = +(a.style.getPropertyValue('--open') || '0');
-                          const r = a.getBoundingClientRect();
-                          const sd = +(a.dataset.s || 1);
-                          // the label belongs inside the opening, so it is only drawn when its
-                          // own box lands wholly on screen: a doorway cut by the frame edge used
-                          // to leave a slice of the label floating there like a stray bracket
-                          const lx = Math.round(r.left + r.width / 2 + sd * 6);
-                          const ly = Math.round(r.top + r.height * 0.52);
-                          const show = op > 0.55 && r.width > 0 && lx > 34 && lx < innerWidth - 34 && ly > 18 && ly < innerHeight - 18;
-                          lab.style.opacity = show ? String(Math.min(1, (op - 0.55) * 2.4)) : '0';
-                          if (show) { lab.style.left = `${lx}px`; lab.style.top = `${ly}px`; }
-                      });
-                  }
+              if (!sa.__en) sa.__en = Array.from(scene.querySelectorAll<HTMLElement>('.gl-archentry'));
+              const ens = sa.__en as HTMLElement[];
+              if (ens.length && Math.abs(c - (sa.__enc || -9999)) > 2) {
+                  sa.__enc = c;
+                  const arches = Array.from(scene.querySelectorAll<HTMLElement>('.gl-archdemo'));
+                  ens.forEach((E, i) => {
+                      const a = arches[i]; if (!a) return;
+                      const rel = +(a.dataset.z || 0) - c;
+                      const eop = Math.round(Math.max(0, Math.min(1, (2100 - rel) / 600)) * Math.max(0, Math.min(1, (rel + 60) / 260)) * 100) / 100;
+                      if ((E as any).__p !== eop) { (E as any).__p = eop; E.style.setProperty('--entryop', String(eop)); E.style.pointerEvents = eop > 0.5 ? 'auto' : 'none'; }
+                      if (eop <= 0) return;
+                      const r = a.getBoundingClientRect();
+                      const sd = +(a.dataset.s || 1);
+                      const ex = Math.round(r.left + r.width / 2 - sd * 30);
+                      const ey = Math.round(r.top + r.height * 0.56);
+                      E.style.left = `${Math.max(46, Math.min(innerWidth - 46, ex))}px`;
+                      E.style.top = `${Math.max(30, Math.min(innerHeight - 30, ey))}px`;
+                  });
               }
             }
             { const inz = Math.abs(c - ARCHZ_STOP) < 45; if (!inz) keepDismissRef.current = false; const dn = !EDIT_MODE && inz && !keepDismissRef.current; if (dn !== doorNearRef.current) { doorNearRef.current = dn; setDoorNear(dn); } }
@@ -3110,7 +3108,11 @@ const leaf = (el as any).__leaf || ((el as any).__leaf = el.querySelector<HTMLEl
                 <div className="gl-world" ref={worldRef}>
                     <div className="gl-wallsurf gl-wall-l" style={{ width: 1000, height: 2 * corridorGeom().halfH, top: '50%', transform: `translate(-50%, -50%) translate3d(calc(-1 * (min(56vw, 540px) + 90px)), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
                     <div className="gl-wallsurf gl-wall-r" style={{ width: 1000, height: 2 * corridorGeom().halfH, top: '50%', transform: `translate(-50%, -50%) translate3d(calc(min(56vw, 540px) + 90px), 0px, ${-(Math.max(cam + 60, 60) + Math.max(7870 - Math.max(cam + 60, 60), 300) / 2)}px) rotateY(-90deg) scaleX(${Math.max(7870 - Math.max(cam + 60, 60), 300) / 1000})` }} />
-                    {!EDIT_MODE && ARCH_DEMO.map((a) => { const cn = CATS[a.k]; const az = ARCHZ; const g = corridorGeom(); const aw = ROOM.archW * g.S; return <div key={a.k} className="gl-archdemo" role="button" data-k={a.k} aria-label={`ادخل ${cn.en}`} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoomSide(a.side); setRoom(a.k); }} data-s={a.side} data-z={az} style={{ transform: archTf(a.side, az, cam), visibility: 'hidden', width: `${aw.toFixed(1)}px`, height: `${(ROOM.archH * g.S).toFixed(1)}px`, ['--reveal' as string]: `${Math.round(aw * 0.34)}px` }}><span className="gl-archrecess" aria-hidden="true" /><span className="gl-archjamb gl-archjamb-l" aria-hidden="true" /><span className="gl-archjamb gl-archjamb-r" aria-hidden="true" /><span className="gl-archhead" aria-hidden="true" /><img src={doorLeafArt} alt="" aria-hidden="true" className="gl-archleaf" draggable={false} decoding="async" /></div>; })}{!EDIT_MODE && ARCH_DEMO.map((a) => (<span key={`n${a.k}`} className="gl-archname" data-k={a.k} aria-hidden="true">{CATS[a.k].ar}</span>))}
+                    {!EDIT_MODE && ARCH_DEMO.map((a) => { const cn = CATS[a.k]; const az = ARCHZ; const g = corridorGeom(); const aw = ROOM.archW * g.S; return <div key={a.k} className="gl-archdemo" role="button" data-k={a.k} aria-label={`ادخل ${cn.en}`} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoomSide(a.side); setRoom(a.k); }} data-s={a.side} data-z={az} style={{ transform: archTf(a.side, az, cam), visibility: 'hidden', width: `${aw.toFixed(1)}px`, height: `${(ROOM.archH * g.S).toFixed(1)}px`, ['--reveal' as string]: `${Math.round(aw * 0.34)}px` }}><span className="gl-archrecess" aria-hidden="true" /></div>; })}{!EDIT_MODE && ARCH_DEMO.map((a) => (<span key={`n${a.k}`} className="gl-archname" data-k={a.k} aria-hidden="true">{CATS[a.k].ar}</span>))}
+                    {/* Jo, 23 Dec 1:24 PM: «تطلع تاب سهم دخول كدا لو عايز يدخل يدوس عليه». The way in is a
+                        plain word and arrow in the gallery's own type, no box and no background, faded in by
+                        the same driver that fades the name - one property write per step, nothing per frame. */}
+                    {!EDIT_MODE && ARCH_DEMO.map((a) => (<button key={`e${a.k}`} type="button" className="gl-archentry" data-k={a.k} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoomSide(a.side); setRoom(a.k); }} aria-label={`ادخل ${CATS[a.k].en}`}><span className="gl-archentry-t">ادخل</span><span className="gl-archentry-a" aria-hidden="true">›</span></button>))}
                     <div className="gl-cap" aria-hidden="true" />
                     <div className="gl-pieces" style={{ transform: `translateZ(${cam}px)` }}>
                     {PIECES.map((p, i) => (
