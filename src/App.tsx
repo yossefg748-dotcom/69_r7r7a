@@ -1780,6 +1780,28 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                   });
               }
             }
+            // Jo, 23 Dec 1:44 PM: on his phone the page dies at the doors. Every work in the
+            // corridor carries a decoded photo - 38 of them - and only the two or three in front
+            // of him are ever on screen. The frame's box is fixed by its own aspect ratio (written
+            // once, from the photo it first showed), so a photo that is far away can be let go
+            // without moving or resizing anything; it is fetched again, out of cache, while it is
+            // still thousands of pixels away. Nothing on screen is ever touched.
+            { const sa: any = scene;
+              if (!sa.__pc) sa.__pc = Array.from(scene.querySelectorAll<HTMLImageElement>('.gl-pieces img.gl-front')).map((im) => {
+                  if (im.naturalWidth && im.naturalHeight) im.style.aspectRatio = `${im.naturalWidth} / ${im.naturalHeight}`;
+                  return { im, z: +(im.closest<HTMLElement>('.gl-frame')?.dataset.z || 0) };
+              });
+              const pis = sa.__pc as { im: HTMLImageElement; z: number }[];
+              if (pis.length && Math.abs(c - (sa.__pcc || -99999)) > 120) {
+                  sa.__pcc = c;
+                  for (const { im, z } of pis) {
+                      const rel = z - c;
+                      const near = rel > -1200 && rel < 3600;
+                      if (!near && im.getAttribute('src')) { im.dataset.off = im.getAttribute('src') || ''; im.removeAttribute('src'); }
+                      else if (near && !im.getAttribute('src') && im.dataset.off) { im.src = im.dataset.off; }
+                  }
+              }
+            }
             { const inz = Math.abs(c - ARCHZ_STOP) < 45; if (!inz) keepDismissRef.current = false; const dn = !EDIT_MODE && inz && !keepDismissRef.current; if (dn !== doorNearRef.current) { doorNearRef.current = dn; setDoorNear(dn); } }
 
             // One composited camera layer moves every product together.
@@ -3116,7 +3138,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     <div className="gl-cap" aria-hidden="true" />
                     <div className="gl-pieces" style={{ transform: `translateZ(${cam}px)` }}>
                     {PIECES.map((p, i) => (
-                        <button key={p.n} type="button" data-i={i} className={`gl-frame gl-${p.side}${PED.has(p.n) ? " gl-hasped" : ""}`} style={frameStyleFor(p, i, 0)} onClick={() => { if (!suppressClick.current) { openPiece(p, i); try { easeRef.current(0.22, 64); } catch { /* loop finishes it */ } } }} onPointerEnter={() => hoverPiece(i)} onPointerLeave={() => hoverPiece(null)} aria-label={`${p.name} — open the piece`}>
+                        <button key={p.n} type="button" data-i={i} data-z={Math.round(DEPTHS[i])} className={`gl-frame gl-${p.side}${PED.has(p.n) ? " gl-hasped" : ""}`} style={frameStyleFor(p, i, 0)} onClick={() => { if (!suppressClick.current) { openPiece(p, i); try { easeRef.current(0.22, 64); } catch { /* loop finishes it */ } } }} onPointerEnter={() => hoverPiece(i)} onPointerLeave={() => hoverPiece(null)} aria-label={`${p.name} — open the piece`}>
                             <span className="gl-shade" aria-hidden="true" />
                             <span className="gl-halo" aria-hidden="true" />
                             <span className="gl-art"><span className="gl-mat"><img src={customPhoto(p) || variantUrl(p.key, 64) || p.img} data-key={customPhoto(p) ? undefined : p.key} data-q={customPhoto(p) ? undefined : '64'} data-big={customPhoto(p) ? undefined : (BIG640.has(p.key) ? '1' : '0')} data-full={customPhoto(p) || p.img} alt={p.alt} draggable={false} decoding="async" onError={(e) => { const el = e.currentTarget as HTMLImageElement; const full = el.dataset.full; if (full && !el.src.endsWith(full)) { el.dataset.fallback = '1'; el.src = full; } }} className={`gl-front${p.sold ? " gl-soldimg" : ""}`} /></span></span>

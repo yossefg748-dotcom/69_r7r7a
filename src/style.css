@@ -59,6 +59,9 @@ html:has(.gl-app), html:has(.gl-app) body { overflow-x: hidden; }
 .gl-art { display: block; background: none; border: none; padding: 0; box-shadow: none; }
 .gl-mat { display: block; background: none; padding: 0; border: none; }
 .gl-mat img { display: block; width: 100%; height: auto; pointer-events: none; }
+/* Jo, 23 Dec 1:44 PM: the frame's box is its own, written from the photo's aspect ratio, so a
+   photo that is let go far from him leaves the wall exactly the size it was. */
+.gl-mat img.gl-front { aspect-ratio: var(--ar, 4 / 5); }
 .gl-plaque { display: block; width: 100%; margin: 0; background: none; border: none; color: var(--ds-ink); padding: 0; font-size: 10.5px; line-height: 15px; letter-spacing: .05em; text-transform: uppercase; text-align: left; }
 .gl-plaque b { font-weight: 600; }
 
