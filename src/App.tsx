@@ -3134,7 +3134,6 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     {/* Jo, 23 Dec 1:24 PM: «تطلع تاب سهم دخول كدا لو عايز يدخل يدوس عليه». The way in is a
                         plain word and arrow in the gallery's own type, no box and no background, faded in by
                         the same driver that fades the name - one property write per step, nothing per frame. */}
-                    {!EDIT_MODE && ARCH_DEMO.map((a) => (<button key={`e${a.k}`} type="button" className="gl-archentry" data-k={a.k} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoomSide(a.side); setRoom(a.k); }} aria-label={`ادخل ${CATS[a.k].en}`}><span className="gl-archentry-t">ادخل</span><span className="gl-archentry-a" aria-hidden="true">›</span></button>))}
                     <div className="gl-cap" aria-hidden="true" />
                     <div className="gl-pieces" style={{ transform: `translateZ(${cam}px)` }}>
                     {PIECES.map((p, i) => (
@@ -3190,6 +3189,11 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         </button>
                     </div>
                 </div>
+                {/* Jo, 23 Dec 1:44 PM: the way in is drawn over the corridor, not in it. Inside the
+                    world a work that has come close covers the word, and the tap opens the work
+                    instead of the room. Out here it is a plain overlay on the scene, above
+                    everything the walk draws. */}
+                    {!EDIT_MODE && ARCH_DEMO.map((a) => (<button key={`e${a.k}`} type="button" className="gl-archentry" data-k={a.k} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoomSide(a.side); setRoom(a.k); }} aria-label={`ادخل ${CATS[a.k].en}`}><span className="gl-archentry-t">ادخل</span><span className="gl-archentry-a" aria-hidden="true">›</span></button>))}
                 {/* no instructions in the corridor: it carries no hint text */}
 
                 <div className="gl-topright">
