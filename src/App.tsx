@@ -844,7 +844,7 @@ const bendRings = (cam: number): { d: string; o: number }[] => {
 
 
 // ---- ambient audio engine (module scope: no component-lifecycle dependency) ----
-type AudioRig = { ctx: AudioContext; gain: GainNode };
+type AudioRig = { ctx: AudioContext; gain: GainNode; stepDry: GainNode; stepRoom: ConvolverNode };
 let audioRig: AudioRig | null = null;
 let audioStartedAt = 0;
 let audioMuted = false;
@@ -989,6 +989,11 @@ const buildAudio = (): AudioRig | null => {
     const gain = ctx.createGain();
     gain.gain.value = 0.0001;
     gain.connect(ctx.destination);
+    // the walk's own bus: the click goes out dry and into one shared room, and nothing else
+    // (the space bed, the birds) runs through it
+    const stepDry = ctx.createGain(); stepDry.gain.value = 1; stepDry.connect(ctx.destination);
+    const stepWet = ctx.createGain(); stepWet.gain.value = STEP_ROOM_WET; stepWet.connect(ctx.destination);
+    const stepRoom = buildStepRoom(ctx); stepRoom.connect(stepWet);
     // the birds have their own small bus and go straight out: the space bed below is silent
     // (Jo asked for no bed, no music), and the outside world should be heard without it.
     const birdOut = ctx.createGain(); birdOut.gain.value = 1; birdOut.connect(ctx.destination);
@@ -1113,7 +1118,7 @@ const buildAudio = (): AudioRig | null => {
     };
     window.setTimeout(playBar, 1200);
     gain.gain.setTargetAtTime(AMB_LEVEL, ctx.currentTime, 2.4);
-    return { ctx, gain };
+    return { ctx, gain, stepDry, stepRoom };
 };
 const AMB_LEVEL = 0;
 // classic leather-shoe footstep
@@ -1149,7 +1154,41 @@ let walkRate = 0;
 // how loud one footfall sits under the room. The takes are all normalised to one peak, so this is
 // the only level the walk has, and it is the level the old recording played at: quiet, under the
 // space, never in front of it.
-const STEP_GAIN = 0.27;          // Jo, 21 Dec: the heel sat too far forward, so it comes down
+const STEP_GAIN = 0.27;
+// ---- the room under the walk ----
+// Jo, 23 Dec: «عايزها بصدى صوت زي الموجوده فالفيديو». The reference's step falls 20 dB in 6 ms
+// and then a warm tail runs on for half a second: the click is short, the space is long. So the
+// step is a click now and the room after it is one convolution shared by every footfall, built
+// once at the first gesture (a decaying-noise impulse, -60 dB at 1.8 s, the highs dying at 0.9 s
+// so the tail reads warm), never per step and never per frame.
+const STEP_ROOM_S = 1.8;         // one number: the length of the tail behind each step
+const STEP_ROOM_WET = 0.003;      // how loud the room sits under the click
+const buildStepRoom = (ctx: AudioContext): ConvolverNode => {
+    const conv = ctx.createConvolver();
+    const sr = ctx.sampleRate;
+    const n = Math.max(1, Math.floor(sr * (STEP_ROOM_S + 0.18)));
+    const buf = ctx.createBuffer(1, n, sr);
+    const d = buf.getChannelData(0);
+    let lp = 0;
+    for (let i = 0; i < n; i++) {
+        const t = i / sr;
+        const w = Math.random() * 2 - 1;
+        lp += (w - lp) * 0.16;                       // the highs die first: a warm room, not a plate
+        const low = lp * Math.exp(-6.9 * t / STEP_ROOM_S);
+        const high = (w - lp) * 0.35 * Math.exp(-6.9 * t / (STEP_ROOM_S * 0.5));
+        d[i] = t < 0.006 ? 0 : low + high;           // a hair of pre-delay, so the click stays clean
+    }
+    for (const [ms, g] of [[11, 0.5], [19, 0.35], [29, 0.22], [41, 0.14]]) {
+        const i = Math.floor(sr * ms / 1000);
+        if (i < n) d[i] += g;
+    }
+    let peak = 0;
+    for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(d[i]));
+    if (peak > 0) for (let i = 0; i < n; i++) d[i] /= peak;
+    conv.normalize = false;
+    conv.buffer = buf;
+    return conv;
+};          // Jo, 21 Dec: the heel sat too far forward, so it comes down
                                  // about 2 dB from 0.34 and the weight comes off with the low end
 // one footfall every 620 ms at his own pace, quicker as he moves: the cadence the walk always
 // had, now carried by single steps instead of by the rate of a loop
@@ -1179,32 +1218,52 @@ const fireStep = (ctx: AudioContext, at: number) => {
     let pick = (Math.random() * ready.length) | 0;
     if (ready.length > 1 && pick === stepLast) pick = (pick + 1) % ready.length;
     stepLast = pick;
+    const take = ready[pick];
+    const t0 = Math.max(ctx.currentTime + 0.002, at);
+    const rig = audioRig;
+    // every step feeds the same two places: straight out, and into the room. One connect per
+    // node, the same nodes every step, nothing measured per frame.
+    const out = (node: AudioNode) => {
+        if (rig) { node.connect(rig.stepDry); node.connect(rig.stepRoom); } else node.connect(ctx.destination);
+    };
+    // the click: the take, lifted into heel territory, gone in about twenty milliseconds. The
+    // room does the rest - that is what makes it the reference's step and not a longer shoe.
     const src = ctx.createBufferSource();
-    src.buffer = ready[pick];
-    src.playbackRate.value = 0.97 + Math.random() * 0.06;
-    // Jo's ear on the first build: the heel was too thick and too heavy. The takes themselves are
-    // re-cut with everything under about 320 Hz gone, so this filter is only insurance against any
-    // low end left in them, the presence lift is smaller than it was, and the level comes down a
-    // touch. The envelope is what makes it a click on stone: full in a millisecond and a half,
-    // gone in a tenth of a second, with no tail hanging under the room. Fixed, never per frame and
-    // never measured - the same three nodes on every step.
+    src.buffer = take;
+    src.playbackRate.value = 1.18 + Math.random() * 0.10;
     const presence = ctx.createBiquadFilter();
     presence.type = 'highshelf';
     presence.frequency.value = 2600;
-    presence.gain.value = 2;
+    presence.gain.value = 9;
     const body = ctx.createBiquadFilter();
     body.type = 'highpass';
-    body.frequency.value = 220;
+    body.frequency.value = 210;
     body.Q.value = 0.7;
     const g = ctx.createGain();
-    const level = STEP_GAIN * (0.94 + Math.random() * 0.12);
-    const t0 = Math.max(ctx.currentTime + 0.002, at);
+    const level = STEP_GAIN * 1.7 * (0.94 + Math.random() * 0.12);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(level, t0 + 0.0015);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.13);
-    src.connect(presence); presence.connect(body); body.connect(g); g.connect(ctx.destination);
+    g.gain.exponentialRampToValueAtTime(level, t0 + 0.0012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.022);
+    src.connect(presence); presence.connect(body); body.connect(g); out(g);
     try { src.start(t0); } catch { return; }
     src.onended = () => { try { presence.disconnect(); body.disconnect(); g.disconnect(); } catch { /* already gone */ } };
+    // the weight: the same take an octave down, gated to seventy milliseconds, so the heel has a
+    // thump under the click. Jo's takes carry nothing under about 320 Hz, so this is the only way
+    // to put weight under them without a new recording.
+    const wsrc = ctx.createBufferSource();
+    wsrc.buffer = take;
+    wsrc.playbackRate.value = 0.60 + Math.random() * 0.05;
+    const wlp = ctx.createBiquadFilter();
+    wlp.type = 'lowpass';
+    wlp.frequency.value = 900;
+    const wg = ctx.createGain();
+    const wlevel = level * 0.30;
+    wg.gain.setValueAtTime(0.0001, t0);
+    wg.gain.exponentialRampToValueAtTime(wlevel, t0 + 0.0015);
+    wg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.050);
+    wsrc.connect(wlp); wlp.connect(wg); out(wg);
+    try { wsrc.start(t0); } catch { /* the click is the step */ }
+    wsrc.onended = () => { try { wlp.disconnect(); wg.disconnect(); } catch { /* already gone */ } };
     stepFired++;
     (window as unknown as { __steps?: number }).__steps = stepFired;
 };
