@@ -1808,14 +1808,17 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                       const a = arches[i]; if (!a) return;
                       const rel = +(a.dataset.z || 0) - c;
                       const eop = Math.round(Math.max(0, Math.min(1, (2100 - rel) / 600)) * Math.max(0, Math.min(1, (rel + 60) / 260)) * 100) / 100;
-                      if ((E as any).__p !== eop) { (E as any).__p = eop; E.style.setProperty('--entryop', String(eop)); E.style.pointerEvents = eop > 0.25 ? 'auto' : 'none'; }
+                      if ((E as any).__p !== eop) { (E as any).__p = eop; E.style.setProperty('--entryop', String(eop)); E.style.pointerEvents = eop > 0.05 ? 'auto' : 'none'; }
                       if (eop <= 0) return;
                       const r = a.getBoundingClientRect();
                       const sd = +(a.dataset.s || 1);
                       const ex = Math.round(r.left + r.width / 2 - sd * 30);
                       const ey = Math.round(r.top + r.height * 0.56);
+                      // Jo, 24 Dec 11:18 PM: the word never slides under the Back / Walk in bar. It stops
+                      // 100 px above the bottom of the frame, which clears the bar at every point of the
+                      // approach, and it keeps the same place on the opening until the frame needs it.
                       E.style.left = `${Math.max(46, Math.min(innerWidth - 46, ex))}px`;
-                      E.style.top = `${Math.max(30, Math.min(innerHeight - 30, ey))}px`;
+                      E.style.top = `${Math.max(30, Math.min(innerHeight - 100, ey))}px`;
                   });
               }
             }
@@ -3232,7 +3235,12 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     world a work that has come close covers the word, and the tap opens the work
                     instead of the room. Out here it is a plain overlay on the scene, above
                     everything the walk draws. */}
-                    {!EDIT_MODE && ARCH_DEMO.map((a) => (<button key={`e${a.k}`} type="button" className="gl-archentry" data-k={a.k} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoomSide(a.side); setRoom(a.k); }} aria-label={`ادخل ${CATS[a.k].en}`}><span className="gl-archentry-t">ادخل</span><span className="gl-archentry-a" aria-hidden="true">›</span></button>))}
+                    {!EDIT_MODE && ARCH_DEMO.map((a) => (<button key={`e${a.k}`} type="button" className="gl-archentry" data-k={a.k} onClick={() => { if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoomSide(a.side); setRoom(a.k); }}
+                                // Jo, 24 Dec 11:18 PM: on a phone the corridor's own drag handling cancels the click a tap
+                                // would make, so the word opened nothing while he walked. The release on the word opens
+                                // the room itself, and the click that follows is swallowed so it cannot open it twice.
+                                onPointerDown={(e) => { e.stopPropagation(); }}
+                                onPointerUp={(e) => { e.stopPropagation(); if (suppressClick.current) return; playCreak(); roomRef.current = a.k; setRoomSide(a.side); setRoom(a.k); suppressClick.current = true; window.setTimeout(() => { suppressClick.current = false; }, 400); }} aria-label={`ادخل ${CATS[a.k].en}`}><span className="gl-archentry-t">ادخل</span><span className="gl-archentry-a" aria-hidden="true">›</span></button>))}
                 {/* no instructions in the corridor: it carries no hint text */}
 
                 <div className="gl-topright">
