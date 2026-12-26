@@ -207,14 +207,16 @@ function Page() {
         const how = await shareSettings(settingsText({ look: diff, archive: arch, photos: nums, slots }), files);
         setBusy(false);
         if (how === 'shared') {
-            setNote(files.length ? (files.length === 1 ? 'اتبعتت ✓ الإعدادات ومعاها صورة واحدة. هتنزل على الموقع في دقيقة.' : `اتبعتت ✓ الإعدادات ومعاها ${files.length} صور. هتنزل على الموقع في دقيقة.`) : 'اتبعتت ✓ هينزل على الموقع في دقيقة.');
+            // only now is it sent: the sheet finished. The photos went with it, so they clear with it.
+            setNote(files.length ? 'اتبعتت ✓ التغيير بيظهر على الموقع أول ما البعتة توصل، والصور معاها.' : 'اتبعتت ✓ التغيير بيظهر على الموقع أول ما البعتة توصل.');
             if (files.length) setPhotos({});
-        } else if (how === 'files-kept') {
-            setNote(`الإعدادات اتبعتت، بس المتصفح ده مش بيبعت الصور من الصفحة. ${files.length === 1 ? 'الصورة لسه هنا' : files.length + ' صور لسه هنا'} في الصفحة — ابعتها من الشات ومعاها رقم القطعة المكتوب تحت كل صورة.`);
+        } else if (how === 'failed') {
+            // the photos are still here and nothing was sent: say so, do not claim a save
+            setNote('مش اتبعتت. الصور لسه هنا — جرب تاني.');
         } else if (how === 'sms') {
-            setNote('فتحنا رسالة ومعاها الإعدادات — ابعتا وهتنزل على الموقع.' + (files.length ? ` الصور لسه هنا في الصفحة: ابعتها من الشات ومعاها رقم القطعة.` : ''));
+            setNote('فتحنا رسالة ومعاها الإعدادات — ابعتا وهتنزل على الموقع.');
         } else {
-            setNote('');
+            setNote('مش اتبعتت.');
         }
     };
 
@@ -236,7 +238,7 @@ function Page() {
                         <>
                             <button type="button" className="st-back" onClick={() => go('hub')}>‹ الإعدادات</button>
                             <h1>{page === 'save' ? 'حفظ' : (PAGES.find((x) => x.k === page)?.ar || '')}</h1>
-                            <p>{page === 'save' ? 'دوس حفظ وهيوصل لمشمش وينزل على الموقع — التغيير بيظهر لكل الزوار خلال دقيقة.' : (PAGES.find((x) => x.k === page)?.sub || '')}</p>
+                            <p>{page === 'save' ? 'دوس حفظ — التغيير بيظهر على الموقع أول ما البعتة توصل.' : (PAGES.find((x) => x.k === page)?.sub || '')}</p>
                         </>
                     )}
                 </div>
@@ -452,7 +454,7 @@ function Page() {
 
             {page !== 'hub' && (
 <section className="st-sec st-save">
-                <header className="st-sec-h"><span className="st-n">✓</span><div><h2>حفظ</h2><p>دوس حفظ وهيوصل لمشمش وينزل على الموقع — التغيير بيظهر لكل الزوار خلال دقيقة.</p></div></header>
+                <header className="st-sec-h"><span className="st-n">✓</span><div><h2>حفظ</h2><p>دوس حفظ — التغيير بيظهر على الموقع أول ما البعتة توصل.</p></div></header>
                 <button type="button" className="st-btn st-btn-main" disabled={busy} onClick={publish}>{busy ? 'بيتحفظ…' : 'حفظ'}</button>
 
                 {note && <p className="st-note">{note}</p>}

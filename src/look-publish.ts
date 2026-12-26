@@ -35,29 +35,31 @@ export function settingsText(diff: Diff): string {
 type ShareData = { title?: string; text?: string; files?: File[] };
 type ShareNav = Navigator & { share?: (d: ShareData) => Promise<void>; canShare?: (d: ShareData) => boolean };
 
-/* 'files-kept' means the settings went but the photos could not: the browser on this phone will not
-   hand files to the share sheet. The page says so plainly and keeps them, rather than pretending. */
-export type ShareResult = 'shared' | 'sms' | 'none' | 'files-kept';
+/* A save that carries photos has exactly one way out: the phone's own share sheet, completed. There
+   is no fallback for it, because the sms: route carries text only - a photo save sent that way would
+   lose the files while the page said it went, and nothing on the other side would ever know. So with
+   photos the answer is either 'shared', meaning the sheet finished, or 'failed', meaning it was
+   cancelled, blocked, or this browser will not hand files over. The page says plainly that it did not
+   go and keeps the photos in place. */
+export type ShareResult = 'shared' | 'sms' | 'none' | 'failed';
 
 export async function shareSettings(text: string, files: File[] = []): Promise<ShareResult> {
     const nav = navigator as ShareNav;
     const title = 'إعدادات الموقع';
+    if (files.length) {
+        if (typeof nav.share !== 'function') return 'failed';
+        const data: ShareData = { title, text, files };
+        const can = typeof nav.canShare === 'function' ? nav.canShare(data) : false;
+        if (!can) return 'failed';
+        try { await nav.share(data); return 'shared'; }
+        catch { return 'failed'; }
+    }
     if (typeof nav.share === 'function') {
-        if (files.length) {
-            const data: ShareData = { title, text, files };
-            const can = typeof nav.canShare === 'function' ? nav.canShare(data) : false;
-            if (can) {
-                try { await nav.share(data); return 'shared'; }
-                catch (e) { if ((e as Error).name === 'AbortError') return 'none'; }
-            }
-            try { await nav.share({ title, text }); return 'files-kept'; }
-            catch (e) { if ((e as Error).name === 'AbortError') return 'none'; }
-        }
         try { await nav.share({ title, text }); return 'shared'; }
         catch (e) { if ((e as Error).name === 'AbortError') return 'none'; }
     }
     try {
         window.location.href = `sms:${INSTINCT_SMS}?&body=${encodeURIComponent(text)}`;
-        return files.length ? 'files-kept' : 'sms';
+        return 'sms';
     } catch { return 'none'; }
 }
