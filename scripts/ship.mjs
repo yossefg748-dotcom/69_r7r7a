@@ -2,12 +2,12 @@
 // One command that ships the site: build it, put the build on gh-pages, and prove Pages serves it.
 // Credentials come from the environment (GIT_USER, GIT_TOKEN) or from a token file whose path is in
 // GH_TOKEN_FILE. Nothing is ever printed from them.
-import { execFileSync, execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, cpSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const REPO = 'https://github.com/yossefg748-dotcom/69_r7r7a.git';
-const PAGES = 'https://yossefg748-dotcom.github.io/69_r7r7a/';
+const PAGES = 'https://69r7r7a.shop/';
 const WORK = '.gh-pages';
 
 const token = process.env.GIT_TOKEN || (process.env.GH_TOKEN_FILE && existsSync(process.env.GH_TOKEN_FILE)
@@ -23,8 +23,29 @@ const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { stdio: 'inherit'
 console.log('ship: building');
 run('npm', ['run', 'build']);
 
-const bundle = execSync("ls dist/assets/*.js | head -1").toString().trim().split('/').pop();
-console.log('ship: bundle', bundle);
+const assetRefs = (html) => {
+    const base = new URL(PAGES);
+    const refs = new Set();
+    for (const [, raw] of html.matchAll(/(?:src|href)=["']([^"']+)["']/gi)) {
+        try {
+            const u = new URL(raw, base);
+            if (u.origin !== base.origin || !u.pathname.startsWith(base.pathname)) continue;
+            if (!u.pathname.includes('/assets/')) continue;
+            if (!u.pathname.endsWith('.js') && !u.pathname.endsWith('.css')) continue;
+            refs.add(u.href);
+        } catch { /* ignore malformed or non-URL attributes */ }
+    }
+    return [...refs];
+};
+const assetName = (url) => new URL(url).pathname.split('/').pop();
+
+const rootAssets = assetRefs(readFileSync('dist/index.html', 'utf8'));
+if (!rootAssets.length) {
+    console.error('ship: dist/index.html has no local JS/CSS asset references');
+    process.exit(4);
+}
+const rootAssetNames = rootAssets.map(assetName);
+console.log('ship: root assets', rootAssetNames.join(', '));
 
 // .gh-pages must be its own git clone. If it is not (a checked-in folder, a broken clone),
 // `git -C .gh-pages commit` silently resolves to the project repo and force-pushes the source
@@ -53,17 +74,30 @@ cpSync('dist', WORK, { recursive: true });
 const cred = `credential.helper=!f() { echo username=${user}; echo password=${token}; }; f`;
 const git = (args) => run('git', ['-C', WORK, ...args]);
 git(['add', '-A']);
-try { git(['-c', 'user.email=agent@instinct', '-c', 'user.name=Instinct', 'commit', '-m', `site build ${bundle}`]); }
+try { git(['-c', 'user.email=agent@instinct', '-c', 'user.name=Instinct', 'commit', '-m', `site build ${rootAssetNames.join(' ')}`]); }
 catch { console.log('ship: nothing new to commit'); }
 run('git', ['-C', WORK, '-c', cred, 'push', '-f', REPO, 'HEAD:refs/heads/gh-pages']);
 
-console.log('ship: waiting for Pages to serve', bundle);
+const httpCode = (url) => {
+    try {
+        return execFileSync('curl', ['-sS', '-o', '/dev/null', '-w', '%{http_code}', url], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    } catch { return '000'; }
+};
+const readUrl = (url) => {
+    try { return execFileSync('curl', ['-fsS', url], { stdio: ['ignore', 'pipe', 'ignore'] }).toString(); }
+    catch { return ''; }
+};
+
+console.log('ship: waiting for Pages root assets', rootAssetNames.join(', '));
 let ok = false;
 for (let i = 0; i < 20 && !ok; i++) {
-    const html = execSync(`curl -s ${PAGES}`).toString();
-    ok = html.includes(bundle);
-    if (!ok) execSync('sleep 6');
+    const html = readUrl(PAGES);
+    const liveAssets = assetRefs(html);
+    const currentRefs = rootAssets.every((url) => liveAssets.includes(url));
+    const assetsOK = liveAssets.length > 0 && liveAssets.every((url) => httpCode(url) === '200');
+    ok = currentRefs && assetsOK;
+    if (!ok) execFileSync('sleep', ['6']);
 }
-const code = execSync(`curl -s -o /dev/null -w "%{http_code}" ${PAGES}`).toString().trim();
-console.log(`ship: ${ok ? 'Pages serves the new build' : 'Pages has NOT caught up yet'} (status ${code}) — ${PAGES}`);
+const code = httpCode(PAGES);
+console.log(`ship: ${ok ? 'Pages serves the current root assets' : 'Pages has NOT caught up yet'} (status ${code}) — ${PAGES}`);
 process.exit(ok ? 0 : 1);
