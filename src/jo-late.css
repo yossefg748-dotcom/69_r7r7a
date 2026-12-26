@@ -569,3 +569,10 @@ html body .gl-of-total b { display: block !important; font-size: 30px !important
 html body .gl-of-total .gl-usd { grid-column: 2 !important; justify-self: end !important; margin-top: 3px !important;
     font-size: 12px !important; letter-spacing: .02em !important; color: #8a857c !important; }
 html body .gl-of-send { margin-top: 26px !important; padding: 17px 18px !important; }
+
+/* Jo, 26 Dec: on the piece page the work stays whole and large and the sales text under it scrolls.
+   The bar that carries Back and Walk in keeps its own band at the bottom: the panel's scroll area
+   and the photo area both stop above it, so Add to cart can no longer lie across the Walk in
+   control, and the last row is reached by scrolling the text the way the page already moves. */
+html .gl-pv { height: calc(100dvh - 56px) !important; max-height: calc(100dvh - 56px) !important; }
+html .gl-pv .gl-piece-img { height: calc(100dvh - 56px) !important; }

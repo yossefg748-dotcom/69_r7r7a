@@ -615,7 +615,11 @@ function buildCorridor(spacing?: string) {
     DOORZ = 7670 + EXTRA;
     DOORFLY = 7930 + EXTRA;
     // the doorway has a stop of its own, so the walk comes on it instead of passing it
-        STOPS = Array.from(new Set([ENTRY, ...DEPTHS.map((x) => x - STOPREL), MAXCAM])).sort((a, b) => a - b);
+        // Jo, 26 Dec: the doorway is a stop of its own, like a piece. The stop the walk used to
+        // make was 1,928 px short of it, so a visitor walking normally never came within the 45 px
+        // the arrow needs and the openings could not be reached at all. Now the walk comes on the
+        // doorway, the arrow is there as he arrives, and one tap goes in.
+        STOPS = Array.from(new Set([ENTRY, ARCHZ_STOP, ...DEPTHS.map((x) => x - STOPREL), MAXCAM])).sort((a, b) => a - b);
 }
 buildCorridor('normal');
 
@@ -2525,7 +2529,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         if (!a.seg && now >= a.holdUntil) {
                             const cur = targetRef.current;
                             // only the pieces: it walks through each doorway and stops at the next piece, nowhere else
-                            const next = [...DEPTHS.map((x) => x - STOPREL)].filter((st) => st < DOORTRIG).sort((x, y) => x - y).find((st) => st > cur + 40);
+                            const next = [...DEPTHS.map((x) => x - STOPREL), ARCHZ_STOP].filter((st) => st < DOORTRIG).sort((x, y) => x - y).find((st) => st > cur + 40);
                             if (next != null) a.seg = { from: cur, to: next, t0: now };
                         }
                         if (a.seg) {
