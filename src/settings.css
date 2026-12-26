@@ -103,3 +103,33 @@ body {
 .st-ph-change { font-size: 11.5px; font-weight: 700; color: #1a5fb4; }
 /* a number that must not be re-ordered by the Arabic line it sits in */
 .st-num { unicode-bidi: isolate; direction: ltr; font-variant-numeric: tabular-nums; }
+
+/* Jo, 22 Dec 11:14 PM: the hub - every thing on its own page, nothing stacked. One row per thing,
+   the same white and the same hairline the rest of the sheet uses, and a whole row is the tap. */
+.st-hub { margin: 16px 0 0; display: grid; gap: 10px; }
+.st-hub-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; min-height: 64px;
+    padding: 12px 14px; border: 1px solid #e6e1d8; border-radius: 16px; background: #fff; font: inherit; color: #16130f; cursor: pointer; }
+.st-hub-row:active { background: #fbfaf7; }
+.st-hub-t { flex: 1 1 auto; display: grid; gap: 3px; }
+.st-hub-t b { font-size: 15px; font-weight: 600; }
+.st-hub-t i { font-size: 12.5px; line-height: 18px; color: #6b6259; font-style: normal; }
+.st-hub-go { flex: 0 0 auto; font-size: 20px; line-height: 1; color: #6b6259; }
+.st-hub-save { border-color: #16130f; }
+
+/* the way back from a page: the same pill as the shop link, quiet */
+.st-back { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 6px; padding: 0 12px; border: 1px solid #e6e1d8;
+    border-radius: 999px; background: #fff; color: #16130f; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+/* the reference beside a control: the letters it sets, at the size and spacing it sets them */
+.st-row-side { margin-inline-start: auto; flex: 0 0 auto; display: inline-flex; align-items: center; max-width: 46%; overflow: hidden; }
+.st-ref-t { font-size: 15px; line-height: 1.25; color: #16130f; white-space: nowrap; text-align: end; }
+
+/* the card in miniature beside the spacing sliders - padding, photo width and line gap are the
+   values on those sliders, so it reacts as he holds them */
+.st-ref-c { display: inline-grid; place-items: center; width: 56px; height: 56px; border: 1px solid #e6e1d8;
+    border-radius: 8px; background: #fff; overflow: hidden; }
+.st-ref-c-card { display: grid; justify-items: center; align-content: center; width: 100%; height: 100%;
+    background: #fbfaf7; border-radius: 6px; }
+.st-ref-c-ph { display: block; height: 24px; background: #d9d4cb; border-radius: 2px; }
+.st-ref-c-l { display: block; width: 72%; height: 3px; background: #16130f; opacity: .75; border-radius: 2px; }
+.st-ref-c-l.short { width: 44%; }

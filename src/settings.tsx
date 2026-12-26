@@ -29,9 +29,12 @@ const Seg = ({ value, opts, on }: { value: string; opts: { v: string; t: string 
     </div>
 );
 
-const Row = ({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) => (
+/* Jo, 26 Dec 1:24 PM: «كل كنترول جنبه حاجة بتوريه بيعمل ايه ... متشوفهاش موصوفة».
+   So a row can carry a reference on its own line: the letters at the size and spacing the slider
+   sets, or the card itself at the padding and gap the slider sets. Nothing here is a description. */
+const Row = ({ label, hint, side, children }: { label: string; hint?: string; side?: React.ReactNode; children: React.ReactNode }) => (
     <div className="st-row">
-        <div className="st-row-h"><b>{label}</b>{hint && <i>{hint}</i>}</div>
+        <div className="st-row-h"><b>{label}</b>{hint && <i>{hint}</i>}{side && <span className="st-row-side">{side}</span>}</div>
         {children}
     </div>
 );
@@ -43,6 +46,19 @@ const Section = ({ n, title, sub, children }: { n: number; title: string; sub: s
     </section>
 );
 
+/* the card in miniature, beside the three spacing sliders: its inner padding is the card padding,
+   its photo width is the photo width, its line gap is the text gap. It moves with the slider he is
+   holding, so the spacing is shown on the card itself instead of written under the label. */
+const CardRef = ({ look }: { look: Look }) => (
+    <span className="st-ref-c" aria-hidden="true">
+        <span className="st-ref-c-card" style={{ padding: `${Math.max(1, Math.round(look.pad / 5))}px` }}>
+            <span className="st-ref-c-ph" style={{ width: `${look.boxW}%` }} />
+            <span className="st-ref-c-l" style={{ marginTop: `${Math.max(1, Math.round(look.tgap / 5))}px` }} />
+            <span className="st-ref-c-l short" style={{ marginTop: `${Math.max(1, Math.round(look.tgap / 5))}px` }} />
+        </span>
+    </span>
+);
+
 const HERO = [{ v: 'center', t: 'في النص' }, { v: 'top', t: 'فوق' }, { v: 'bottom', t: 'تحت' }, { v: 'left', t: 'على الشمال' }];
 const PV = [{ v: 'side', t: 'جنب الصورة' }, { v: 'under', t: 'تحت الصورة' }, { v: 'first', t: 'فوق الصورة' }, { v: 'center', t: 'تحت في النص' }];
 const PHOTO = [{ v: 'clean', t: 'زي ما هو' }, { v: 'frame', t: 'برواز' }, { v: 'card', t: 'كارت' }, { v: 'shadow', t: 'ظل' }];
@@ -52,7 +68,34 @@ const CARDBG = [{ v: 'wall', t: 'لون الحيطة' }, { v: 'white', t: 'أب�
 const COLS = [{ v: '2', t: '٢' }, { v: '3', t: '٣' }, { v: '4', t: '٤' }, { v: '5', t: '٥' }];
 const GAP = [{ v: 'tight', t: 'قريب' }, { v: 'normal', t: 'عادي' }, { v: 'wide', t: 'واسع' }];
 
+/* Jo, 22 Dec 11:14 PM: «عايز صفحه الاعدادات مقسمه» - products on their own page and every other
+   thing on its own page, nothing stacked on anything else. So: a short hub, and one page per thing.
+   The address carries the page (?p=type), so a reload lands back where he was and the back button
+   works. The draft is one object for the whole shop, so a change made on any page is saved by the
+   same save button, wherever he presses it. */
+const PAGES = [
+    { k: 'type', n: 1, ar: 'الخطوط', sub: 'خط الموقع كله، وحجمه، والمسافات بين الحروف والسطور.' },
+    { k: 'colour', n: 2, ar: 'الألوان', sub: 'لون الحيطة والكلام والسعر والكارت.' },
+    { k: 'card', n: 3, ar: 'كارت القطعة', sub: 'شكل صورة القطعة والسعر والبرواز في كل الموقع.' },
+    { k: 'place', n: 4, ar: 'المكان', sub: 'الكلام فين في أول صفحة، والكلام فين في صفحة القطعة.' },
+    { k: 'layout', n: 5, ar: 'التوزيع', sub: 'الأعمدة والمسافات في صفحة All، والمسافة بين القطع في الممر.' },
+    { k: 'photos', n: 6, ar: 'صور القطع', sub: 'دوس على القطعة وهات صورتها الأصلية من معرضك.' },
+    { k: 'text', n: 7, ar: 'النصوص', sub: 'كلام صفحة عن البراند — العربي والإنجليزي.' },
+];
+const pageFromUrl = () => { try { const v = new URLSearchParams(window.location.search).get('p') || 'hub'; return v === 'save' || PAGES.some((x) => x.k === v) ? v : 'hub'; } catch { return 'hub'; } };
+
 function Page() {
+    const [page, setPage] = useState<string>(pageFromUrl);
+    const go = (k: string) => {
+        setPage(k);
+        try { const u = new URL(window.location.href); if (k === 'hub') u.searchParams.delete('p'); else u.searchParams.set('p', k); window.history.pushState({ p: k }, '', u.toString()); } catch { /* the page still changes */ }
+        window.scrollTo({ top: 0 });
+    };
+    useEffect(() => {
+        const onPop = () => setPage(pageFromUrl());
+        window.addEventListener('popstate', onPop);
+        return () => window.removeEventListener('popstate', onPop);
+    }, []);
     const [look, setLook] = useState<Look>(() => loadDraft() || LOOK_DEFAULT);
     const [ready, setReady] = useState(false);
     const [savedAt, setSavedAt] = useState('');
@@ -164,13 +207,42 @@ function Page() {
         <div className="st-page">
             <header className="st-top">
                 <div>
-                    <h1>إعدادات الموقع</h1>
-                    <p>ظبّط اللي انت عايزه، وبعدين اضغط «حفظ ونشر» في الآخر — التغيير بيظهر لكل الزوار، مفيش كود تنسخه.</p>
+                    {page === 'hub' ? (
+                        <>
+                            <h1>إعدادات الموقع</h1>
+                            <p>كل حاجة في صفحتها. افتح اللي انت عايزه، ظبّطه، وبعدين «حفظ» — التغيير بيظهر لكل الزوار، مفيش كود تنسخه.</p>
+                        </>
+                    ) : (
+                        <>
+                            <button type="button" className="st-back" onClick={() => go('hub')}>‹ الإعدادات</button>
+                            <h1>{page === 'save' ? 'حفظ' : (PAGES.find((x) => x.k === page)?.ar || '')}</h1>
+                            <p>{page === 'save' ? 'دوس حفظ وهيوصل لمشمش وينزل على الموقع — التغيير بيظهر لكل الزوار خلال دقيقة.' : (PAGES.find((x) => x.k === page)?.sub || '')}</p>
+                        </>
+                    )}
                 </div>
                 <a className="st-shop" href="../">الموقع ↗</a>
             </header>
 
-            {/* what he is changing, right at the top and always in view */}
+            {page === 'hub' && (
+                <nav className="st-hub">
+                    {PAGES.map((x) => (
+                        <button type="button" key={x.k} className="st-hub-row" onClick={() => go(x.k)}>
+                            <span className="st-n">{x.n}</span>
+                            <span className="st-hub-t"><b>{x.ar}</b><i>{x.sub}</i></span>
+                            <span className="st-hub-go" aria-hidden="true">›</span>
+                        </button>
+                    ))}
+                    <button type="button" className="st-hub-row st-hub-save" onClick={() => go('save')}>
+                        <span className="st-n">✓</span>
+                        <span className="st-hub-t"><b>حفظ</b><i>يحفظ كل الصفحات مرة واحدة</i></span>
+                        <span className="st-hub-go" aria-hidden="true">›</span>
+                    </button>
+                </nav>
+            )}
+
+            {/* what he is changing, right at the top of the pages whose controls move it - the live
+                card reacting is the reference, not a description of one */}
+            {(page === 'type' || page === 'colour' || page === 'card' || page === 'place' || page === 'layout') && (
             <div className="st-prev" style={{ background: preview.wall, color: preview.ink, fontFamily: preview.font, letterSpacing: preview.ls }}>
                 <div className="st-prev-card" style={{ background: look.cardbg === 'own' ? look.card : look.cardbg === 'white' ? '#fff' : preview.wall, padding: look.pad, gap: look.tgap }}>
                     {/* Jo judges the preview by what he sees in it, so it carries the real piece the card
@@ -185,8 +257,10 @@ function Page() {
                 </div>
                 <span className="st-prev-tag">معاينة · Preview</span>
             </div>
+            )}
 
-            <Section n={1} title="الخطوط" sub="خط الموقع كله، وحجمه، والمسافات بين الحروف والسطور.">
+            {page === 'type' && (
+<Section n={1} title="الخطوط" sub="خط الموقع كله، وحجمه، والمسافات بين الحروف والسطور.">
                 <Row label="خط الموقع" hint="كل خط هنا مرسوم بحروفه — دوس عليه وهو بيطبق على الموقع كله">
                     <div className="st-fonts">
                         {FONTS.map((f) => (
@@ -198,18 +272,20 @@ function Page() {
                         ))}
                     </div>
                 </Row>
-                <Row label="حجم الخط" hint={`${Math.round(look.scale * 100)}%`}>
+                <Row label="حجم الخط" hint={`${Math.round(look.scale * 100)}%`} side={<span className="st-ref-t" style={{ fontFamily: preview.font, fontSize: `${15 * look.scale}px` }}>رحرحة</span>}>
                     <input className="st-range" type="range" min={0.85} max={1.2} step={0.01} value={look.scale} onChange={(e) => patch({ scale: +e.target.value })} />
                 </Row>
-                <Row label="المسافات بين الحروف" hint={`${look.ls.toFixed(3)}em`}>
+                <Row label="المسافات بين الحروف" hint={`${look.ls.toFixed(3)}em`} side={<span className="st-ref-t" style={{ fontFamily: preview.font, letterSpacing: `${look.ls}em` }}>رحرحة ٦٩</span>}>
                     <input className="st-range" type="range" min={-0.02} max={0.12} step={0.005} value={look.ls} onChange={(e) => patch({ ls: +e.target.value })} />
                 </Row>
-                <Row label="تباعد السطور" hint={`×${look.lh.toFixed(2)}`}>
+                <Row label="تباعد السطور" hint={`×${look.lh.toFixed(2)}`} side={<span className="st-ref-t" style={{ fontFamily: preview.font, lineHeight: look.lh }}>رحرحة<br />٦٩</span>}>
                     <input className="st-range" type="range" min={0.85} max={1.35} step={0.01} value={look.lh} onChange={(e) => patch({ lh: +e.target.value })} />
                 </Row>
             </Section>
+)}
 
-            <Section n={2} title="الألوان" sub="لون الحيطة والكلام والسعر والكارت.">
+            {page === 'colour' && (
+<Section n={2} title="الألوان" sub="لون الحيطة والكلام والسعر والكارت.">
                 <Row label="لون الحيطة" hint="لون خلفية الموقع كله">
                     <div className="st-sw">
                         {WALLS.map((w) => <button type="button" key={w.id} className={'st-sw-b' + (look.wall.toLowerCase() === w.id ? ' on' : '')} style={{ background: w.id }} onClick={() => patch({ wall: w.id })} aria-label={w.name} />)}
@@ -235,35 +311,43 @@ function Page() {
                     </div>
                 </Row>
             </Section>
+)}
 
-            <Section n={3} title="كارت القطعة" sub="شكل صورة القطعة والسعر والبرواز في كل الموقع.">
+            {page === 'card' && (
+<Section n={3} title="كارت القطعة" sub="شكل صورة القطعة والسعر والبرواز في كل الموقع.">
                 <Row label="الصورة"><Seg value={look.photo} opts={PHOTO} on={(v) => patch({ photo: v as Look['photo'] })} /></Row>
                 <Row label="السعر"><Seg value={look.price} opts={PRICE} on={(v) => patch({ price: v as Look['price'] })} /></Row>
                 <Row label="البرواز"><Seg value={look.border} opts={BORDER} on={(v) => patch({ border: v as Look['border'] })} /></Row>
                 <Row label="خلفية الكارت"><Seg value={look.cardbg} opts={CARDBG} on={(v) => patch({ cardbg: v as Look['cardbg'] })} /></Row>
             </Section>
+)}
 
-            <Section n={4} title="المكان" sub="الكلام فين في أول صفحة، والكلام فين في صفحة القطعة.">
+            {page === 'place' && (
+<Section n={4} title="المكان" sub="الكلام فين في أول صفحة، والكلام فين في صفحة القطعة.">
                 <Row label="كلام أول صفحة"><Seg value={look.hero} opts={HERO} on={(v) => patch({ hero: v as Look['hero'] })} /></Row>
                 <Row label="كلام صفحة القطعة"><Seg value={look.pv} opts={PV} on={(v) => patch({ pv: v as Look['pv'] })} /></Row>
             </Section>
+)}
 
-            <Section n={5} title="التوزيع" sub="الأعمدة والمسافات في صفحة All، والمسافة بين القطع في الممر.">
+            {page === 'layout' && (
+<Section n={5} title="التوزيع" sub="الأعمدة والمسافات في صفحة All، والمسافة بين القطع في الممر.">
                 <Row label="عدد الأعمدة في All"><Seg value={look.cols} opts={COLS} on={(v) => patch({ cols: v as Look['cols'] })} /></Row>
                 <Row label="المسافة بين الكروت"><Seg value={look.gap} opts={GAP} on={(v) => patch({ gap: v as Look['gap'] })} /></Row>
                 <Row label="المسافة في الممر" hint="الممر بيرجع لأوله لما تغيّرها"><Seg value={look.wallGap} opts={GAP} on={(v) => patch({ wallGap: v as Look['wallGap'] })} /></Row>
-                <Row label="المساحة جوّه الكارت" hint={`${look.pad}px من كل ناحية`}>
+                <Row label="المساحة جوّه الكارت" hint={`${look.pad}px من كل ناحية`} side={<CardRef look={look} />}>
                     <input className="st-range" type="range" min={0} max={48} step={2} value={look.pad} onChange={(e) => patch({ pad: +e.target.value })} />
                 </Row>
-                <Row label="المسافة بين سطور الكلام" hint={`${look.tgap}px`}>
+                <Row label="المسافة بين سطور الكلام" hint={`${look.tgap}px`} side={<CardRef look={look} />}>
                     <input className="st-range" type="range" min={0} max={40} step={2} value={look.tgap} onChange={(e) => patch({ tgap: +e.target.value })} />
                 </Row>
-                <Row label="عرض الصورة في خانتها" hint={`${look.boxW}%`}>
+                <Row label="عرض الصورة في خانتها" hint={`${look.boxW}%`} side={<CardRef look={look} />}>
                     <input className="st-range" type="range" min={40} max={100} step={2} value={look.boxW} onChange={(e) => patch({ boxW: +e.target.value })} />
                 </Row>
             </Section>
+)}
 
-            <Section n={6} title="صور القطع" sub="دوس على القطعة وهات صورتها الأصلية من معرضك. الأصل بيتبعت مع «حفظ» — مفيش رفع ولا حاجة بتتخزن في أي سيرفر.">
+            {page === 'photos' && (
+<Section n={6} title="صور القطع" sub="دوس على القطعة وهات صورتها الأصلية من معرضك. الأصل بيتبعت مع «حفظ» — مفيش رفع ولا حاجة بتتخزن في أي سيرفر.">
                 <input ref={fileRef} type="file" accept="image/*" onChange={onPicked} className="st-file" aria-label="اختار صورة القطعة" />
 
                 {/* what he just picked, at the size the shop draws it, so sharp and soft are told apart here */}
@@ -309,8 +393,10 @@ function Page() {
                 {chosenCount > 0 && <p className="st-note">{chosenCount} صورة جاهزة تتبعت مع «حفظ».</p>}
                 <a className="st-btn st-btn-line st-btn-sm" href="../?edit=1&sec=pieces">الاسم والسعر بيتعدلوا في المحرر ↗</a>
             </Section>
+)}
 
-            <Section n={7} title="النصوص" sub="كلام صفحة عن البراند — العربي والإنجليزي. سيب خانة فاضية وهياخد النص الأصلي.">
+            {page === 'text' && (
+<Section n={7} title="النصوص" sub="كلام صفحة عن البراند — العربي والإنجليزي. سيب خانة فاضية وهياخد النص الأصلي.">
                 <Row label="السطر الصغير تحت العنوان">
                     <input className="st-input" value={texts.sub} onChange={(e) => setTexts({ ...texts, sub: e.target.value })} placeholder="رحرحة — who we are, why we upcycle, where we stand" />
                 </Row>
@@ -325,8 +411,10 @@ function Page() {
                     </Row>
                 ))}
             </Section>
+)}
 
-            <section className="st-sec st-save">
+            {page !== 'hub' && (
+<section className="st-sec st-save">
                 <header className="st-sec-h"><span className="st-n">✓</span><div><h2>حفظ</h2><p>دوس حفظ وهيوصل لمشمش وينزل على الموقع — التغيير بيظهر لكل الزوار خلال دقيقة.</p></div></header>
                 <button type="button" className="st-btn st-btn-main" disabled={busy} onClick={publish}>{busy ? 'بيتحفظ…' : 'حفظ'}</button>
 
@@ -334,6 +422,7 @@ function Page() {
                 {savedAt && <p className="st-saved">آخر حفظ على الموقع: {savedAt.slice(0, 16).replace('T', ' · ')}</p>}
                 {!ready && <p className="st-saved">بيقرا إعدادات الموقع…</p>}
             </section>
+)}
         </div>
     );
 }
