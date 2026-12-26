@@ -14,6 +14,7 @@ import './settings.css';
 const KEY = 'gallery-settings-draft.v1';
 
 type Draft = { look: Look };
+type Shot = { file: File; url: string; w: number; h: number };
 const loadDraft = (): Look | null => {
     try { const raw = window.localStorage.getItem(KEY); if (!raw) return null; return sanitizeLook(JSON.parse(raw)); } catch { return null; }
 };
@@ -79,7 +80,7 @@ const PAGES = [
     { k: 'card', n: 3, ar: 'كارت القطعة', sub: 'شكل صورة القطعة والسعر والبرواز في كل الموقع.' },
     { k: 'place', n: 4, ar: 'المكان', sub: 'الكلام فين في أول صفحة، والكلام فين في صفحة القطعة.' },
     { k: 'layout', n: 5, ar: 'التوزيع', sub: 'الأعمدة والمسافات في صفحة All، والمسافة بين القطع في الممر.' },
-    { k: 'photos', n: 6, ar: 'صور القطع', sub: 'دوس على القطعة وهات صورتها الأصلية من معرضك.' },
+    { k: 'photos', n: 6, ar: 'صور القطع', sub: 'لحد ٥ صور للقطعة، من معرضك.' },
     { k: 'text', n: 7, ar: 'النصوص', sub: 'كلام صفحة عن البراند — العربي والإنجليزي.' },
 ];
 const pageFromUrl = () => { try { const v = new URLSearchParams(window.location.search).get('p') || 'hub'; return v === 'save' || PAGES.some((x) => x.k === v) ? v : 'hub'; } catch { return 'hub'; } };
@@ -108,43 +109,54 @@ function Page() {
     // same share sheet the settings use; nothing is uploaded and nothing is stored anywhere.
     const cards = useMemo(() => pieceCards(), []);
     const [sel, setSel] = useState('01');
-    const [photos, setPhotos] = useState<Record<string, { file: File; url: string; w: number; h: number }>>({});
+    // Jo, 26 Dec 1:56 PM: «عايز كل برودكت يكون بياخد كذا صوره ... لحد ٥ صور في المنتج الواحد».
+    // Five slots per piece. Slot one is the photo the piece already has, so a piece he has not touched
+    // looks exactly as it did; the four after it are his to fill, and each one comes back off.
+    const [photos, setPhotos] = useState<Record<string, (Shot | undefined)[]>>({});
+    const [selSlot, setSelSlot] = useState(0);
     const [zoom, setZoom] = useState(false);
     const fileRef = useRef<HTMLInputElement | null>(null);
-    const pendingRef = useRef<string>('');
+    const pendingRef = useRef<{ n: string; slot: number }>({ n: '', slot: 0 });
 
-    const pick = (n: string) => {
-        pendingRef.current = n;
+    const pick = (n: string, slot: number) => {
+        pendingRef.current = { n, slot };
         setSel(n);
+        setSelSlot(slot);
         setZoom(false);
         const el = fileRef.current;
         if (el) { el.value = ''; el.click(); }
     };
     const onPicked = (e: React.ChangeEvent<HTMLInputElement>) => {
         const f = e.target.files && e.target.files[0];
-        const n = pendingRef.current;
+        const { n, slot } = pendingRef.current;
         if (!f || !n) return;
         const url = URL.createObjectURL(f);
         const probe = new Image();
         const store = (w: number, h: number) => setPhotos((cur) => {
-            if (cur[n]) URL.revokeObjectURL(cur[n].url);
-            return { ...cur, [n]: { file: f, url, w, h } };
+            const list = [...(cur[n] || [])];
+            const was = list[slot];
+            if (was) URL.revokeObjectURL(was.url);
+            list[slot] = { file: f, url, w, h };
+            return { ...cur, [n]: list };
         });
         probe.onload = () => store(probe.naturalWidth, probe.naturalHeight);
         probe.onerror = () => store(0, 0);
         probe.src = url;
     };
-    const drop = (n: string) => setPhotos((cur) => {
-        const v = cur[n];
+    const drop = (n: string, slot: number) => setPhotos((cur) => {
+        const list = [...(cur[n] || [])];
+        const v = list[slot];
         if (!v) return cur;
         URL.revokeObjectURL(v.url);
-        const next = { ...cur };
-        delete next[n];
-        return next;
+        delete list[slot];
+        return { ...cur, [n]: list };
     });
-    const chosenCount = Object.keys(photos).length;
+    const shotOf = (n: string, slot: number) => (photos[n] || [])[slot];
+    const countOf = (n: string) => (photos[n] || []).filter(Boolean).length;
+    const firstFree = (n: string) => { const l = photos[n] || []; for (let i = 0; i < 5; i++) if (!l[i]) return i; return 0; };
+    const chosenCount = Object.keys(photos).reduce((a, n) => a + countOf(n), 0);
     const selCard = cards.find((c) => c.n === sel) || cards[0];
-    const selPhoto = photos[sel];
+    const selShot = shotOf(sel, selSlot);
 
     // the published look is where he starts: his own draft (if he was in the middle of something)
     // outranks it, and an empty page is never shown as the truth
@@ -176,15 +188,23 @@ function Page() {
         if (texts.en.some(Boolean)) arch.en = texts.en;
         // the photos travel with the save, each file named for the piece it belongs to, so the other
         // side can put each one in its place without asking which is which
-        const nums = Object.keys(photos).sort();
-        const files = nums.map((n) => {
-            const v = photos[n];
-            const m = /\.([a-z0-9]+)$/i.exec(v.file.name || '');
-            const ext = (m ? m[1] : (v.file.type.split('/')[1] || 'jpg')).toLowerCase();
-            return new File([v.file], `q-${n}.${ext}`, { type: v.file.type || 'image/jpeg' });
+        // each file is named for its piece and its slot, so the other side can put every one in its
+        // place without asking: q-13 is the piece's first photo, q-13-2 … q-13-5 the ones after it
+        const nums = Object.keys(photos).filter((n) => countOf(n) > 0).sort();
+        const files: File[] = [];
+        const slots: Record<string, number[]> = {};
+        nums.forEach((n) => {
+            const list = photos[n] || [];
+            slots[n] = list.map((v, i) => (v ? i + 1 : 0)).filter((x) => x > 0);
+            list.forEach((v, i) => {
+                if (!v) return;
+                const m = /\.([a-z0-9]+)$/i.exec(v.file.name || '');
+                const ext = (m ? m[1] : (v.file.type.split('/')[1] || 'jpg')).toLowerCase();
+                files.push(new File([v.file], i === 0 ? `q-${n}.${ext}` : `q-${n}-${i + 1}.${ext}`, { type: v.file.type || 'image/jpeg' }));
+            });
         });
         setBusy(true);
-        const how = await shareSettings(settingsText({ look: diff, archive: arch, photos: nums }), files);
+        const how = await shareSettings(settingsText({ look: diff, archive: arch, photos: nums, slots }), files);
         setBusy(false);
         if (how === 'shared') {
             setNote(files.length ? (files.length === 1 ? 'اتبعتت ✓ الإعدادات ومعاها صورة واحدة. هتنزل على الموقع في دقيقة.' : `اتبعتت ✓ الإعدادات ومعاها ${files.length} صور. هتنزل على الموقع في دقيقة.`) : 'اتبعتت ✓ هينزل على الموقع في دقيقة.');
@@ -347,50 +367,67 @@ function Page() {
 )}
 
             {page === 'photos' && (
-<Section n={6} title="صور القطع" sub="دوس على القطعة وهات صورتها الأصلية من معرضك. الأصل بيتبعت مع «حفظ» — مفيش رفع ولا حاجة بتتخزن في أي سيرفر.">
+<Section n={6} title="صور القطع" sub="كل قطعة بتاخد لحد ٥ صور. دوس على القطعة وهات صورتها من معرضك — الأصل بيتبعت مع «حفظ»، مفيش رفع ولا حاجة بتتخزن في أي سيرفر.">
                 <input ref={fileRef} type="file" accept="image/*" onChange={onPicked} className="st-file" aria-label="اختار صورة القطعة" />
 
-                {/* what he just picked, at the size the shop draws it, so sharp and soft are told apart here */}
+                {/* the slot he is on, at the size the shop draws it, so sharp and soft are told apart here */}
                 <div className="st-shot">
                     <div className={'st-shot-img' + (zoom ? ' zoom' : '')}>
-                        <img src={selPhoto ? selPhoto.url : selCard.img} alt="" decoding="async" />
+                        <img src={selShot ? selShot.url : selCard.img} alt="" decoding="async" />
                     </div>
                     <div className="st-shot-meta">
                         <b>{selCard.n} · {selCard.name}</b>
                         <span>{selCard.sub}</span>
                         <span className="st-shot-px">
-                            {selPhoto ? (
+                            {selShot ? (
                                 <>
-                                    الصورة الجديدة{' '}
-                                    {selPhoto.w > 0 && <span className="st-num" dir="ltr">{selPhoto.w}×{selPhoto.h}</span>}
+                                    صورة {selSlot + 1} ·{' '}
+                                    {selShot.w > 0 && <span className="st-num" dir="ltr">{selShot.w}×{selShot.h}</span>}
                                     {' · '}
-                                    <span className="st-num" dir="ltr">{Math.round(selPhoto.file.size / 1024)}</span> ك.ب
+                                    <span className="st-num" dir="ltr">{Math.round(selShot.file.size / 1024)}</span> ك.ب
                                 </>
-                            ) : 'الصورة الحالية على الموقع'}
+                            ) : (selSlot === 0 ? 'الصورة الحالية على الموقع' : `خانة ${selSlot + 1} فاضية`)}
                         </span>
                     </div>
                     <div className="st-shot-act">
-                        <button type="button" className="st-btn st-btn-main st-btn-sm" onClick={() => pick(selCard.n)}>{selPhoto ? 'غيّر الصورة' : 'هات الصورة'}</button>
+                        <button type="button" className="st-btn st-btn-main st-btn-sm" onClick={() => pick(selCard.n, selSlot)}>{selShot ? 'غيّر الصورة' : 'هات الصورة'}</button>
                         <button type="button" className="st-btn st-btn-line st-btn-sm" onClick={() => setZoom((z) => !z)}>{zoom ? 'صغّرها' : 'شوفها بحجمها'}</button>
-                        {selPhoto && <button type="button" className="st-btn st-btn-line st-btn-sm" onClick={() => drop(selCard.n)}>امسحها</button>}
+                        {selShot && selSlot > 0 && <button type="button" className="st-btn st-btn-line st-btn-sm" onClick={() => drop(selCard.n, selSlot)}>امسحها</button>}
                     </div>
+                </div>
+
+                {/* the five slots, always on screen: how many are left is something he sees, not reads */}
+                <div className="st-slots">
+                    {[0, 1, 2, 3, 4].map((i) => {
+                        const sh = shotOf(selCard.n, i);
+                        return (
+                            <div key={i} className={'st-slot' + (i === selSlot ? ' on' : '') + (sh || i === 0 ? '' : ' empty')}>
+                                <button type="button" className="st-slot-b" onClick={() => { setSelSlot(i); setZoom(false); if (!sh && i > 0) pick(selCard.n, i); }} aria-label={`صورة ${i + 1}`}>
+                                    {sh ? <img src={sh.url} alt="" decoding="async" /> : i === 0 ? <img src={selCard.img} alt="" decoding="async" /> : <span className="st-slot-add" aria-hidden="true">+</span>}
+                                </button>
+                                <span className="st-slot-n">{i + 1}</span>
+                                {sh && i > 0 && <button type="button" className="st-slot-x" onClick={() => drop(selCard.n, i)} aria-label={`امسح صورة ${i + 1}`}>×</button>}
+                            </div>
+                        );
+                    })}
                 </div>
 
                 <div className="st-photos">
                     {cards.map((c) => {
-                        const ch = photos[c.n];
+                        const ch = shotOf(c.n, 0);
+                        const cnt = countOf(c.n);
                         return (
-                            <button type="button" key={c.n} className={'st-ph' + (ch ? ' new' : '') + (c.n === sel ? ' sel' : '')} onClick={() => pick(c.n)} aria-label={`غيّر صورة ${c.name}`}>
+                            <button type="button" key={c.n} className={'st-ph' + (ch ? ' new' : '') + (c.n === sel ? ' sel' : '')} onClick={() => { const free = firstFree(c.n); if (cnt >= 5) { setSel(c.n); setSelSlot(0); return; } pick(c.n, free); }} aria-label={`غيّر صورة ${c.name}`}>
                                 <img src={ch ? ch.url : c.img} alt="" loading="lazy" decoding="async" />
                                 <span className="st-ph-n">{c.n}</span>
-                                {ch && <span className="st-ph-new">جديدة</span>}
+                                {cnt > 0 && <span className="st-ph-new">{cnt === 1 ? 'صورة جديدة' : `${cnt} صور`}</span>}
                                 <span className="st-ph-name">{c.name}</span>
-                                <span className="st-ph-change">غيّر الصورة</span>
+                                <span className="st-ph-change">{cnt >= 5 ? '٥ صور' : 'غيّر الصورة'}</span>
                             </button>
                         );
                     })}
                 </div>
-                {chosenCount > 0 && <p className="st-note">{chosenCount} صورة جاهزة تتبعت مع «حفظ».</p>}
+                {chosenCount > 0 && <p className="st-note">{chosenCount === 1 ? 'صورة واحدة جاهزة تتبعت مع «حفظ».' : `${chosenCount} صور جاهزة تتبعت مع «حفظ».`}</p>}
                 <a className="st-btn st-btn-line st-btn-sm" href="../?edit=1&sec=pieces">الاسم والسعر بيتعدلوا في المحرر ↗</a>
             </Section>
 )}

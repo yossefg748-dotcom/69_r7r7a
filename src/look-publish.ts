@@ -18,7 +18,7 @@
    line he actually talks to Instinct on; the WhatsApp route to it was retired on Dec 12. */
 export const INSTINCT_SMS = '+16503829469';
 
-export type Diff = { look: Record<string, unknown>; archive?: Record<string, unknown>; photos?: string[] };
+export type Diff = { look: Record<string, unknown>; archive?: Record<string, unknown>; photos?: string[]; slots?: Record<string, number[]> };
 
 export function settingsText(diff: Diff): string {
     const body: Record<string, unknown> = {};
@@ -27,6 +27,8 @@ export function settingsText(diff: Diff): string {
     // Jo, 22 Dec: the original photos ride along with the save. The numbers say which pieces they
     // are, and each file is named q-<number> so the other side never has to guess.
     if (diff.photos && diff.photos.length) body.photos = diff.photos;
+    // which slots of each piece the files belong to, when a piece carries more than its first photo
+    if (diff.slots && Object.keys(diff.slots).length) body.photoSlots = diff.slots;
     return `إعدادات الموقع — 69 رحرحة\n${JSON.stringify(body)}`;
 }
 

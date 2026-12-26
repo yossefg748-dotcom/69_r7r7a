@@ -107,3 +107,24 @@ export const PHOTOS: Record<string, string[]> = {
   '35': [phph_35_0, phph_35_1, phph_35_2, phph_35_3, phph_35_4, phph_35_5],
   '36': [phph_36_0, phph_36_2],
 };
+
+/* Jo, 26 Dec 1:56 PM: «عايز كل برودكت يكون بياخد كذا صوره ... لحد ٥ صور في المنتج الواحد».
+   The photos he puts in from the settings page land in this folder, named q-<piece> for the piece's
+   first photo and q-<piece>-<slot> for the ones after it, so nothing has to be wired by hand: what
+   is here is picked up at build and leads that piece's gallery. The photos that were already there
+   stay behind them, so a piece he has not touched looks exactly as it did, and a piece with nothing
+   new draws no extra request. */
+const PUBLISHED = import.meta.glob('./q-*.{webp,jpg,jpeg,png}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const SLOTS: Record<string, { slot: number; url: string }[]> = {};
+Object.keys(PUBLISHED).forEach((path) => {
+    const m = /^\.\/q-(\d{2})(?:-(\d))?\.[a-z0-9]+$/i.exec(path);
+    if (!m) return;
+    const n = m[1];
+    const slot = m[2] ? Number(m[2]) : 1;
+    if (slot < 1 || slot > 5) return;
+    (SLOTS[n] = SLOTS[n] || []).push({ slot, url: PUBLISHED[path] });
+});
+Object.keys(SLOTS).forEach((n) => {
+    const mine = SLOTS[n].sort((a, b) => a.slot - b.slot).map((x) => x.url);
+    PHOTOS[n] = [...mine, ...(PHOTOS[n] || [])];
+});
