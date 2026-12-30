@@ -1,0 +1,260 @@
+#!/usr/bin/env node
+// A page for every piece and every category, written as real HTML at build time.
+//
+// Jo, 30 Dec: a product link pasted anywhere has to open that product. Until now every deep path
+// fell to public/404.html - noindex, and a redirect to the entrance - so the only URL anyone could
+// land on was the front door, and Google could only ever index that one page.
+//
+// So: after the app is built, this writes /product/<slug>/index.html for all 36 pieces and
+// /products/<category>/index.html for the six sections, plus /products/all/, and rewrites
+// sitemap.xml with every one of them. They are plain documents - inline CSS, no JavaScript - so
+// they cost the gallery nothing: the corridor's bundle is untouched and a deep link never loads it.
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = join(ROOT, 'dist');
+const SITE = 'https://69r7r7a.shop';
+const BRAND_AR = 'رحرحه';
+const BRAND_AR2 = 'رحرحة';
+const BRAND_EN = '69 R7R7A';
+const BRAND_LINE = 'استوديو مصري يصنع قطعًا فنية فريدة يدويًا من خامات معاد تدويرها في القاهرة.';
+
+/* ---- the catalogue, read from the source that already holds it ------------------------------ */
+
+const piecesSrc = readFileSync(join(ROOT, 'src/pieces.ts'), 'utf8');
+
+// the image imports: identifier -> the file it points at
+const IMG = new Map();
+for (const m of piecesSrc.matchAll(/^import\s+(\w+)\s+from\s+'\.\/(photos\/[^']+)';$/gm)) IMG.set(m[1], m[2]);
+
+const start = piecesSrc.indexOf('export const PIECES');
+const open = piecesSrc.indexOf('= [', start) + 2;
+let depth = 0, end = -1;
+for (let i = open; i < piecesSrc.length; i++) {
+    const c = piecesSrc[i];
+    if (c === '[') depth++;
+    else if (c === ']') { depth--; if (depth === 0) { end = i + 1; break; } }
+}
+if (start < 0 || end < 0) throw new Error('pages: could not find the PIECES array in src/pieces.ts');
+const literal = piecesSrc.slice(open, end);
+const scope = new Proxy({}, { has: () => true, get: (_t, k) => IMG.get(String(k)) || String(k) });
+const PIECES = new Function('scope', `with (scope) { return ${literal}; }`)(scope);
+if (!Array.isArray(PIECES) || PIECES.length < 30) throw new Error('pages: the pieces did not parse');
+
+const appSrc = readFileSync(join(ROOT, 'src/App.tsx'), 'utf8');
+const catsLine = appSrc.match(/const CATS:[^\n]*?= (\[[^\n]*?\]);/);
+const roomsLine = appSrc.match(/const ROOM_IDS: string\[\]\[\] = (\[[\s\S]*?\n\]);/);
+if (!catsLine || !roomsLine) throw new Error('pages: could not find CATS / ROOM_IDS in src/App.tsx');
+const CATS = new Function(`return ${catsLine[1]};`)();
+const CFG = JSON.parse(readFileSync(join(ROOT, 'public/site.config.json'), 'utf8'));
+const ORDER_PHONE = String(CFG.order.whatsappNumber).replace(/[^0-9]/g, '');
+const ROOM_IDS = new Function(`return ${roomsLine[1]};`)();
+
+/* ---- the photos the build already emitted, by their source name ------------------------------ */
+
+const assets = readdirSync(join(DIST, 'assets'));
+const built = (source) => {
+    const file = source.split('/').pop();
+    const stem = file.replace(/\.[a-z0-9]+$/i, '');
+    const hit = assets.find((a) => a.startsWith(stem + '-') && a.endsWith('.webp')) || assets.find((a) => a.startsWith(stem + '-'));
+    if (!hit) throw new Error(`pages: no built asset for ${source}`);
+    return `/assets/${hit}`;
+};
+
+/* ---- the shape of the URLs ------------------------------------------------------------------ */
+
+const slug = (s) => s
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+const catSlug = CATS.map((c) => slug(c.en));
+const pieceSlug = new Map();
+const used = new Set();
+for (const p of PIECES) {
+    let s = slug(p.name) || `piece-${p.n}`;
+    while (used.has(s)) s = `${s}-${p.n}`;
+    used.add(s);
+    pieceSlug.set(p.n, s);
+}
+
+// which pieces hang in which section, from the rooms the corridor already uses
+const catOf = new Map();
+ROOM_IDS.forEach((ids, i) => ids.forEach((id) => { if (PIECES.some((p) => p.n === id)) catOf.set(id, i); }));
+
+const priceOf = (p) => (String(p.meta || '').match(/EGP\s*[\d,]+/) || [''])[0];
+const descOf = (p) => {
+    const m = String(p.meta || '').match(/^(EGP\s*[\d,]+)\s*(?:·\s*)?(.*)$/);
+    return m ? m[2].replace(/·\s*sold out\s*$/i, '').trim() : '';
+};
+const isSold = (p) => /sold out/i.test(String(p.meta || '')) || !!p.sold;
+// the same message the gallery opens, so an order from this page reaches him saying the same thing
+const orderHref = (p) => `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(
+    CFG.order.messageTemplate.replace('{num}', p.num || p.n).replace('{name}', p.name).replace('{price}', priceOf(p) || 'price on request'))}`;
+
+/* ---- one document ------------------------------------------------------------------------- */
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const CSS = `*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:#16130f}
+body{font:16px/1.7 Georgia,"Times New Roman",serif;padding:20px 18px 56px;max-width:640px;margin:0 auto}
+a{color:inherit}
+.crumb{font-size:12px;letter-spacing:.06em;color:#6b6259;margin:0 0 18px}
+.crumb a{text-decoration:none;border-bottom:1px solid #e6e1d8}
+h1{margin:0 0 2px;font-size:26px;line-height:1.25;font-weight:600;letter-spacing:.01em}
+.ar{font-size:20px;color:#6b6259;margin:0 0 14px}
+figure{margin:0 0 18px}
+figure img{display:block;width:100%;height:auto;border:1px solid #e6e1d8;background:#fbfaf7}
+.price{font-size:22px;font-weight:700;margin:14px 0 4px;letter-spacing:.02em}
+.desc{margin:0 0 18px;color:#3c352e}
+.sold{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;border:1px solid #16130f;padding:3px 8px;margin:0 0 12px}
+.buy{display:inline-block;border:1.5px solid #16130f;padding:11px 22px;text-decoration:none;font-weight:600;margin:0 0 22px}
+h2{font-size:14px;letter-spacing:.1em;text-transform:uppercase;margin:26px 0 10px;font-weight:600}
+ul{list-style:none;margin:0;padding:0}
+li{padding:9px 0;border-top:1px solid #e6e1d8;display:flex;gap:12px;align-items:baseline;justify-content:space-between}
+li a{text-decoration:none}
+li .p{color:#6b6259;font-size:14px;white-space:nowrap}
+.brand{margin:34px 0 0;padding-top:18px;border-top:1px solid #e6e1d8;font-size:13px;color:#6b6259}
+.brand b{display:block;color:#16130f;font-size:15px;letter-spacing:.04em;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid a{text-decoration:none}
+.grid img{display:block;width:100%;height:auto;border:1px solid #e6e1d8;background:#fbfaf7}
+.grid span{display:block;font-size:13px;margin-top:6px;line-height:1.4}
+.grid i{display:block;font-style:normal;font-size:12px;color:#6b6259}
+@media(min-width:560px){.grid{grid-template-columns:1fr 1fr 1fr}}`;
+
+const head = (title, desc, canonical, extra = '') => `<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}" />
+<link rel="canonical" href="${canonical}" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="${BRAND_AR} · ${BRAND_EN}" />
+<meta property="og:title" content="${esc(title)}" />
+<meta property="og:description" content="${esc(desc)}" />
+<meta property="og:url" content="${canonical}" />
+${extra}<style>${CSS}</style>
+</head>`;
+
+const brandBlock = () => `<div class="brand"><b>${BRAND_AR} · ${BRAND_AR2} · <span dir="ltr">${BRAND_EN}</span></b>${BRAND_LINE}<br /><a href="/">المعرض · the gallery ↗</a></div>`;
+
+const write = (url, html) => {
+    const dir = join(DIST, url.replace(/^\/|\/$/g, ''), url === '/' ? '' : '');
+    mkdirSync(url === '/' ? DIST : dir, { recursive: true });
+    writeFileSync(url === '/' ? join(DIST, 'index.html') : join(dir, 'index.html'), html);
+};
+
+/* ---- the pages ----------------------------------------------------------------------------- */
+
+const urls = [];
+
+for (const p of PIECES) {
+    const s = pieceSlug.get(p.n);
+    const cat = catOf.has(p.n) ? CATS[catOf.get(p.n)] : null;
+    const catUrl = cat ? `/products/${catSlug[CATS.indexOf(cat)]}/` : '/products/all/';
+    const url = `/product/${s}/`;
+    const img = built(IMG.get(p.img) || p.img);
+    const price = priceOf(p);
+    const desc = descOf(p);
+    const sold = isSold(p);
+    const title = `${p.name} — ${p.sub} · ${BRAND_AR} ${BRAND_EN}`;
+    const description = `${p.name} · ${p.sub}. ${price}${desc ? ` · ${desc}` : ''}. ${BRAND_AR} (${BRAND_AR2}) · ${BRAND_EN}, ${BRAND_LINE}`;
+    const siblings = PIECES.filter((o) => o.n !== p.n && catOf.get(o.n) === catOf.get(p.n)).slice(0, 8);
+    const jsonld = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: `${p.name} · ${p.sub}`,
+        image: [`${SITE}${img}`],
+        description: desc || p.alt || p.name,
+        brand: { '@type': 'Brand', name: `${BRAND_AR} · ${BRAND_EN}` },
+        sku: p.n,
+        offers: {
+            '@type': 'Offer',
+            priceCurrency: 'EGP',
+            price: (price.match(/[\d,]+/) || ['0'])[0].replace(/,/g, ''),
+            availability: sold ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+            url: `${SITE}${url}`,
+        },
+    };
+    const html = `${head(title, description, `${SITE}${url}`, `<meta property="og:image" content="${SITE}${img}" />\n<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n`)}
+<body>
+<p class="crumb"><a href="/">${BRAND_AR} <span dir="ltr">${BRAND_EN}</span></a> · <a href="${catUrl}">${cat ? `${cat.ar} · ${cat.en}` : 'الكل · all'}</a></p>
+<h1>${esc(p.sub)}</h1>
+<p class="ar">${esc(p.name)}</p>
+<figure><img src="${img}" alt="${esc(p.alt || p.name)}" /></figure>
+${sold ? '<p class="sold">خلصت · <span dir="ltr">sold out</span></p>' : ''}
+<p class="price">${esc(price)}</p>
+<p class="desc">${esc(desc)}</p>
+<p class="desc"><b>${BRAND_AR} · ${BRAND_AR2} · <span dir="ltr">${BRAND_EN}</span></b> — ${esc(BRAND_LINE)}</p>
+${sold ? '' : `<a class="buy" href="${esc(orderHref(p))}" target="_blank" rel="noopener noreferrer">اطلبها على واتساب · <span dir="ltr">order on WhatsApp ↗</span></a>`}
+<p class="desc"><a href="/">شوفها في المعرض · <span dir="ltr">see it in the gallery ↗</span></a></p>
+${siblings.length ? `<h2>من نفس القسم · <span dir="ltr">more in ${cat ? esc(cat.en) : 'the shop'}</span></h2>
+<ul>${siblings.map((o) => `<li><a href="/product/${pieceSlug.get(o.n)}/">${esc(o.name)} · ${esc(o.sub)}</a><span class="p">${esc(priceOf(o))}</span></li>`).join('')}</ul>` : ''}
+${brandBlock()}
+</body>
+</html>
+`;
+    write(url, html);
+    urls.push(url);
+}
+
+const catPages = CATS.map((c, i) => {
+    const items = PIECES.filter((p) => catOf.get(p.n) === i);
+    const url = `/products/${catSlug[i]}/`;
+    const title = `${c.ar} · ${c.en} — ${BRAND_AR} ${BRAND_EN}`;
+    const description = `${items.length} ${items.length === 1 ? 'قطعة' : 'قطع'} في قسم ${c.ar} (${c.en}) من ${BRAND_AR} · ${BRAND_EN}. ${BRAND_LINE}`;
+    const html = `${head(title, description, `${SITE}${url}`)}
+<body>
+<p class="crumb"><a href="/">${BRAND_AR} <span dir="ltr">${BRAND_EN}</span></a> · <a href="/products/all/">الكل · <span dir="ltr">all</span></a></p>
+<h1>${esc(c.ar)}</h1>
+<p class="ar"><span dir="ltr">${esc(c.en)} · ${items.length} ${items.length === 1 ? 'piece' : 'pieces'}</span></p>
+<div class="grid">${items.map((p) => `<a href="/product/${pieceSlug.get(p.n)}/"><img src="${built(IMG.get(p.img) || p.img)}" alt="${esc(p.alt || p.name)}" loading="lazy" /><span>${esc(p.name)}<i>${esc(p.sub)} · ${esc(priceOf(p))}</i></span></a>`).join('')}</div>
+${brandBlock()}
+</body>
+</html>
+`;
+    write(url, html);
+    urls.push(url);
+    return url;
+});
+
+{
+    const url = '/products/all/';
+    const title = `كل القطع · all ${PIECES.length} pieces — ${BRAND_AR} ${BRAND_EN}`;
+    const description = `${PIECES.length} قطعة من ${BRAND_AR} · ${BRAND_EN}, ${BRAND_LINE} الأقسام: ${CATS.map((c) => `${c.ar} (${c.en})`).join('، ')}.`;
+    const html = `${head(title, description, `${SITE}${url}`)}
+<body>
+<p class="crumb"><a href="/">${BRAND_AR} <span dir="ltr">${BRAND_EN}</span></a> · كل القطع · <span dir="ltr">all</span></p>
+<h1>كل القطع</h1>
+<p class="ar"><span dir="ltr">all ${PIECES.length} pieces</span> · ${BRAND_AR} <span dir="ltr">${BRAND_EN}</span></p>
+<ul>${CATS.map((c, i) => `<li><a href="/products/${catSlug[i]}/">${esc(c.ar)} · ${esc(c.en)}</a><span class="p">${PIECES.filter((p) => catOf.get(p.n) === i).length}</span></li>`).join('')}</ul>
+<h2>القطع · the pieces</h2>
+<div class="grid">${PIECES.map((p) => `<a href="/product/${pieceSlug.get(p.n)}/"><img src="${built(IMG.get(p.img) || p.img)}" alt="${esc(p.alt || p.name)}" loading="lazy" /><span>${esc(p.name)}<i>${esc(p.sub)} · ${esc(priceOf(p))}</i></span></a>`).join('')}</div>
+${brandBlock()}
+</body>
+</html>
+`;
+    write(url, html);
+    urls.push(url);
+}
+
+/* ---- the sitemap --------------------------------------------------------------------------- */
+
+const today = new Date().toISOString().slice(0, 10);
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${['/', ...urls].map((u) => `  <url>\n    <loc>${SITE}${u}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`).join('\n')}
+</urlset>
+`;
+writeFileSync(join(DIST, 'sitemap.xml'), sitemap);
+
+console.log(`pages: ${PIECES.length} products, ${CATS.length} categories, 1 index, sitemap ${urls.length + 1} urls`);
