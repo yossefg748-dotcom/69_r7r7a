@@ -10,6 +10,7 @@
 // sitemap.xml with every one of them. They are plain documents - inline CSS, no JavaScript - so
 // they cost the gallery nothing: the corridor's bundle is untouched and a deep link never loads it.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync } from 'node:fs';
+import { aboutHtml } from './about-content.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -131,6 +132,23 @@ li .p{color:#6b6259;font-size:14px;white-space:nowrap}
 .logo{height:34px;width:auto;display:inline-block;vertical-align:-9px;border:0}
 .logo-foot{height:80px;width:auto;display:block;vertical-align:baseline;margin:0 0 4px}
 a.home{text-decoration:none;border:0}
+.sub{font-size:18px;color:#3c352e;margin:2px 0 2px}
+.lead{font-size:17px}
+.en{direction:ltr;text-align:left;color:#5c544b;font-size:15px;line-height:1.7;margin:0 0 16px}
+p.en:first-of-type{margin-top:0}
+.kv{border-top:1px solid #e6e1d8;padding:10px 0}
+.kv span{display:block}
+.kv .en{margin:2px 0 0;font-size:14px;color:#6b6259}
+.tl,.col{border-top:1px solid #e6e1d8;padding:12px 0}
+.tl .d,.col .n{font-size:12px;letter-spacing:.1em;color:#6b6259}
+.tl b,.col b{display:block;font-size:16px;margin:3px 0 6px}
+.tl p,.col p{margin:0 0 6px}
+.tl .en,.col .en{font-size:14px;margin:0}
+a.press{display:block;border-top:1px solid #e6e1d8;padding:12px 0;text-decoration:none}
+a.press .meta{display:block;font-size:12px;letter-spacing:.04em;color:#6b6259}
+a.press .t{display:block;font-size:15px;margin-top:3px;line-height:1.5;text-align:start}
+a.press .go{font-size:13px;color:#6b6259}
+.cta{margin:16px 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}`;
 
 const head = (title, desc, canonical, extra = '') => `<!doctype html>
@@ -149,7 +167,7 @@ const head = (title, desc, canonical, extra = '') => `<!doctype html>
 ${extra}<style>${CSS}</style>
 </head>`;
 
-const brandBlock = () => `<div class="brand"><b><img src="/img/logo-69-lg.webp" class="logo logo-foot" width="120" height="80" alt="${BRAND_AR} · ${BRAND_AR2} · ${BRAND_EN}" /><span class="sr">${BRAND_AR} · ${BRAND_AR2} · <span dir="ltr">${BRAND_EN}</span></span></b>${BRAND_LINE}<br /><a href="/">المعرض · the gallery ↗</a></div>`;
+const brandBlock = () => `<div class="brand"><b><img src="/img/logo-69-lg.webp" class="logo logo-foot" width="120" height="80" alt="${BRAND_AR} · ${BRAND_AR2} · ${BRAND_EN}" /><span class="sr">${BRAND_AR} · ${BRAND_AR2} · <span dir="ltr">${BRAND_EN}</span></span></b>${BRAND_LINE}<br /><a href="/">المعرض · the gallery ↗</a> · <a href="/about/">عنّا · about</a></div>`;
 
 const write = (url, html) => {
     const dir = join(DIST, url.replace(/^\/|\/$/g, ''), url === '/' ? '' : '');
@@ -248,6 +266,15 @@ ${brandBlock()}
 </html>
 `;
     write(url, html);
+    urls.push(url);
+}
+
+/* ---- about --------------------------------------------------------------------------------- */
+
+{
+    const url = '/about/';
+    const wa = `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent('أهلاً! عايز أعرف أكتر عن قطع 69 رحرحه · hello, I want to ask about 69 R7R7A')}`;
+    write(url, aboutHtml({ esc, head, brandBlock, site: SITE, wa }));
     urls.push(url);
 }
 
