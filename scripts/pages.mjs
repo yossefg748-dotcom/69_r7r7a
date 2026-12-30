@@ -127,7 +127,11 @@ li .p{color:#6b6259;font-size:14px;white-space:nowrap}
 .grid img{display:block;width:100%;height:auto;border:1px solid #e6e1d8;background:#fbfaf7}
 .grid span{display:block;font-size:13px;margin-top:6px;line-height:1.4}
 .grid i{display:block;font-style:normal;font-size:12px;color:#6b6259}
-@media(min-width:560px){.grid{grid-template-columns:1fr 1fr 1fr}}`;
+@media(min-width:560px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.logo{height:22px;width:auto;display:inline-block;vertical-align:-5px;border:0}
+.logo-foot{height:34px;vertical-align:-9px}
+a.home{text-decoration:none;border:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}`;
 
 const head = (title, desc, canonical, extra = '') => `<!doctype html>
 <html lang="ar" dir="rtl">
@@ -145,7 +149,7 @@ const head = (title, desc, canonical, extra = '') => `<!doctype html>
 ${extra}<style>${CSS}</style>
 </head>`;
 
-const brandBlock = () => `<div class="brand"><b>${BRAND_AR} · ${BRAND_AR2} · <span dir="ltr">${BRAND_EN}</span></b>${BRAND_LINE}<br /><a href="/">المعرض · the gallery ↗</a></div>`;
+const brandBlock = () => `<div class="brand"><b><img src="/img/logo-69.webp" class="logo logo-foot" width="50" height="34" alt="${BRAND_AR} · ${BRAND_AR2} · ${BRAND_EN}" /><span class="sr">${BRAND_AR} · ${BRAND_AR2} · <span dir="ltr">${BRAND_EN}</span></span></b>${BRAND_LINE}<br /><a href="/">المعرض · the gallery ↗</a></div>`;
 
 const write = (url, html) => {
     const dir = join(DIST, url.replace(/^\/|\/$/g, ''), url === '/' ? '' : '');
@@ -187,7 +191,7 @@ for (const p of PIECES) {
     };
     const html = `${head(title, description, `${SITE}${url}`, `<meta property="og:image" content="${SITE}${img}" />\n<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n`)}
 <body>
-<p class="crumb"><a href="/">${BRAND_AR} <span dir="ltr">${BRAND_EN}</span></a> · <a href="${catUrl}">${cat ? `${cat.ar} · ${cat.en}` : 'الكل · all'}</a></p>
+<p class="crumb"><a href="/" class="home" aria-label="${BRAND_AR} · ${BRAND_AR2} · ${BRAND_EN}"><img src="/img/logo-69.webp" class="logo" width="32" height="22" alt="${BRAND_AR} · ${BRAND_AR2} · ${BRAND_EN}" /><span class="sr">${BRAND_AR} · ${BRAND_AR2} · <span dir="ltr">${BRAND_EN}</span></span></a> · <a href="${catUrl}">${cat ? `${cat.ar} · ${cat.en}` : 'الكل · all'}</a></p>
 <h1>${esc(p.sub)}</h1>
 <p class="ar">${esc(p.name)}</p>
 <figure><img src="${img}" alt="${esc(p.alt || p.name)}" /></figure>
@@ -214,7 +218,7 @@ const catPages = CATS.map((c, i) => {
     const description = `${items.length} ${items.length === 1 ? 'قطعة' : 'قطع'} في قسم ${c.ar} (${c.en}) من ${BRAND_AR} · ${BRAND_EN}. ${BRAND_LINE}`;
     const html = `${head(title, description, `${SITE}${url}`)}
 <body>
-<p class="crumb"><a href="/">${BRAND_AR} <span dir="ltr">${BRAND_EN}</span></a> · <a href="/products/all/">الكل · <span dir="ltr">all</span></a></p>
+<p class="crumb"><a href="/" class="home" aria-label="${BRAND_AR} · ${BRAND_AR2} · ${BRAND_EN}"><img src="/img/logo-69.webp" class="logo" width="32" height="22" alt="${BRAND_AR} · ${BRAND_AR2} · ${BRAND_EN}" /><span class="sr">${BRAND_AR} · ${BRAND_AR2} · <span dir="ltr">${BRAND_EN}</span></span></a> · <a href="/products/all/">الكل · <span dir="ltr">all</span></a></p>
 <h1>${esc(c.ar)}</h1>
 <p class="ar"><span dir="ltr">${esc(c.en)} · ${items.length} ${items.length === 1 ? 'piece' : 'pieces'}</span></p>
 <div class="grid">${items.map((p) => `<a href="/product/${pieceSlug.get(p.n)}/"><img src="${built(IMG.get(p.img) || p.img)}" alt="${esc(p.alt || p.name)}" loading="lazy" /><span>${esc(p.name)}<i>${esc(p.sub)} · ${esc(priceOf(p))}</i></span></a>`).join('')}</div>
@@ -233,7 +237,7 @@ ${brandBlock()}
     const description = `${PIECES.length} قطعة من ${BRAND_AR} · ${BRAND_EN}, ${BRAND_LINE} الأقسام: ${CATS.map((c) => `${c.ar} (${c.en})`).join('، ')}.`;
     const html = `${head(title, description, `${SITE}${url}`)}
 <body>
-<p class="crumb"><a href="/">${BRAND_AR} <span dir="ltr">${BRAND_EN}</span></a> · كل القطع · <span dir="ltr">all</span></p>
+<p class="crumb"><a href="/" class="home" aria-label="${BRAND_AR} · ${BRAND_AR2} · ${BRAND_EN}"><img src="/img/logo-69.webp" class="logo" width="32" height="22" alt="${BRAND_AR} · ${BRAND_AR2} · ${BRAND_EN}" /><span class="sr">${BRAND_AR} · ${BRAND_AR2} · <span dir="ltr">${BRAND_EN}</span></span></a> · كل القطع · <span dir="ltr">all</span></p>
 <h1>كل القطع</h1>
 <p class="ar"><span dir="ltr">all ${PIECES.length} pieces</span> · ${BRAND_AR} <span dir="ltr">${BRAND_EN}</span></p>
 <ul>${CATS.map((c, i) => `<li><a href="/products/${catSlug[i]}/">${esc(c.ar)} · ${esc(c.en)}</a><span class="p">${PIECES.filter((p) => catOf.get(p.n) === i).length}</span></li>`).join('')}</ul>
