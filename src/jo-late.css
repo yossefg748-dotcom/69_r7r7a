@@ -527,6 +527,20 @@ html body .gl-archdemo .gl-archjamb-r { right: 0; transform-origin: 100% 50%; tr
 html body .gl-archdemo .gl-archhead { left: 0; right: 0; top: 0; height: var(--reveal); transform-origin: 50% 0%; transform: rotateX(-90deg); background: #e8e5df; }
 html body .gl-archdemo .gl-archleaf { position: relative; z-index: 2; }
 
+/* Jo, 30 Dec 12:27 PM: «عايزك تحط الرسمه ... علي بيبان الاقسام» and then «كان رسمه علي الباب الحديد
+   من دا» - his iron gate, the same drawing that is on the end door, set into the two openings.
+   It is one background image on the recess the opening already has: the drawing's own transparency
+   carries the line over the wall's flat tones, so there is no blend mode, no filter and no new
+   element, and the image is the one the end door already decoded - nothing extra to fetch or paint. */
+html body .gl-archdemo .gl-archrecess {
+    background-image: url('./photos/door.webp'), linear-gradient(180deg, #edeae4 0%, #f5f3ef 42%, #fbfaf8 100%) !important;
+    /* the gate fills the opening floor to head, the lattice over the leaves as he drew them; the crop
+       is at the sides only, where the jambs and the frame edge already are, and nothing is stretched */
+    background-size: cover, cover !important;
+    background-position: center, center !important;
+    background-repeat: no-repeat, no-repeat !important;
+}
+
 /* Bank transfer box for buyers outside Egypt (cart and order sheet). */
 .gl-bank { margin: 6px 0 14px; }
 .gl-bank-list { margin: 10px 0 12px; padding: 0; border-top: 1px solid rgba(0,0,0,.1); }
