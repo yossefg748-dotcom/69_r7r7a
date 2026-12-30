@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://69r7r7a.shop/sitemap.xml

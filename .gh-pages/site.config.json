@@ -1,16 +1,16 @@
 {
   "_comment": "Every setting settled for the gallery, in one place. The site reads this file; the settings/editor page opens from it. Values are real units (metres, px at a 844-px frame) unless the key says otherwise.",
   "room": {
-    "corridorW": 1.48,
+    "corridorW": 2.00,
     "ceilingH": 3.2,
     "eyeH": 1.6,
     "refFocal": 500,
     "refH": 844,
-    "pieceW": 0.88,
+    "pieceW": 0.80,
     "pieceHang": 1.5,
     "doorW": 0.92,
     "doorH": 2.1,
-    "archW": 0.62,
+    "archW": 0.9,
     "archH": 1.55,
     "stride": 0.72,
     "wallGap": 0.05
@@ -62,7 +62,8 @@
     "doorwayClearancePx": 900,
     "doorClearancePx": 1400,
     "doorwayStopBack": 1400,
-    "doorAirPx": 1800
+    "doorAirPx": 1800,
+    "spaceOut": 1.7
   },
   "captions": {
     "align": "left",

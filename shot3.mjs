@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const w=(t)=>new Promise(r=>setTimeout(r,t));
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const q=await b.newPage(); await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await q.goto('http://localhost:4768/product/egyptian-car-banner-bag/',{waitUntil:'load'}); await w(800);
+const info=await q.evaluate(()=>[...document.querySelectorAll('img.logo')].map(i=>({nw:i.naturalWidth,nh:i.naturalHeight,w:Math.round(i.getBoundingClientRect().width),h:Math.round(i.getBoundingClientRect().height),y:Math.round(i.getBoundingClientRect().y)})));
+console.log('logos', JSON.stringify(info));
+await q.screenshot({path:'/downloads/logo-crumb.png', clip:{x:0,y:0,width:390,height:70}});
+const footY = await q.evaluate(()=>Math.round(document.querySelector('.brand').getBoundingClientRect().y));
+await q.screenshot({path:'/downloads/logo-foot.png', clip:{x:0,y:footY-10,width:390,height:110}});
+await b.close();

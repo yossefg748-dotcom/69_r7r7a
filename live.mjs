@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const w=(t)=>new Promise(r=>setTimeout(r,t));
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const q=await b.newPage(); await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await q.goto('https://69r7r7a.shop/product/egyptian-car-banner-bag/',{waitUntil:'load',timeout:60000}); await w(1200);
+const p1=await q.evaluate(()=>({title:document.title, h1:document.querySelector('h1')?.textContent, price:document.querySelector('.price')?.textContent, wa:!!document.querySelector('a.buy'), imgs:document.images.length, broken:[...document.images].filter(i=>!i.complete||i.naturalWidth===0).length, text:document.body.innerText.length}));
+console.log('product', JSON.stringify(p1));
+await q.screenshot({path:'/downloads/live-product.png', fullPage:true});
+await q.goto('https://69r7r7a.shop/products/bags/',{waitUntil:'load',timeout:60000}); await w(1200);
+const p2=await q.evaluate(()=>({title:document.title, h1:document.querySelector('h1')?.textContent, cards:document.querySelectorAll('.grid a').length, broken:[...document.images].filter(i=>!i.complete||i.naturalWidth===0).length}));
+console.log('category', JSON.stringify(p2));
+await q.screenshot({path:'/downloads/live-category.png', fullPage:true});
+await b.close();
