@@ -28,6 +28,9 @@ export type Look = {
     // Jo, 31 Dec: «عايز اختار اسرع او ابطئ الخطوات» - the interval between the footfalls, his to set.
     // 1 is the walk as it is now, above 1 is quicker, below 1 is slower. The sound itself never changes.
     pace: number;
+    // Jo, 31 Dec: «عايز اختار من اصوات خطوات كتير» - which recording the walk is made of. Every one of
+    // them is a real heel recorded on a real floor, cut into single footfalls; nothing here is made up.
+    sound: string;
 };
 
 export const LOOK_DEFAULT: Look = {
@@ -36,7 +39,7 @@ export const LOOK_DEFAULT: Look = {
     hero: 'center', pv: 'side', photo: 'clean', price: 'big', border: 'bold', cardbg: 'wall',
     cols: '4', gap: 'normal', wallGap: 'normal',
     wall: '#ffffff', ink: '#16130f', accent: '#16130f', card: '#ffffff',
-    pad: 20, tgap: 0, boxW: 88, pace: 1,
+    pad: 20, tgap: 0, boxW: 88, pace: 1, sound: 'stone',
 };
 
 const AR_S = "'Geeza Pro', 'Noto Naskh Arabic', sans-serif";
@@ -183,6 +186,7 @@ const ENUMS: Partial<Record<keyof Look, string[]>> = {
     cols: ['2', '3', '4', '5'],
     gap: ['tight', 'normal', 'wide'],
     wallGap: ['close', 'normal', 'wide'],
+    sound: ['stone', 'parquet', 'concrete', 'wood'],
 };
 
 export const sanitizeLook = (raw: unknown): Look => {

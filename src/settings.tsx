@@ -35,11 +35,18 @@ const Seg = ({ value, opts, on }: { value: string; opts: { v: string; t: string 
    sets, or the card itself at the padding and gap the slider sets. Nothing here is a description. */
 // The pace preview plays the real footfall recordings, spaced at the interval the slider is on, so
 // what he hears beside the control is the walk he is setting and not a stand-in click.
-const pacePlayer: { ctx: AudioContext | null; takes: AudioBuffer[]; load: Promise<void> | null } = { ctx: null, takes: [], load: null };
-const loadPaceTakes = async (ctx: AudioContext) => {
-    if (!pacePlayer.load) {
-        pacePlayer.load = (async () => {
-            const { STEP_TAKES } = await import('./stepSound');
+const SOUNDS: { id: string; ar: string; en: string; load: () => Promise<{ STEP_TAKES: string[] }> }[] = [
+    { id: 'stone', ar: 'حجر · السلم', en: 'stone staircase', load: () => import('./stepSound') },
+    { id: 'parquet', ar: 'باركيه', en: 'parquet', load: () => import('./steps-parquet') },
+    { id: 'concrete', ar: 'خرسانة', en: 'concrete', load: () => import('./steps-concrete') },
+    { id: 'wood', ar: 'أرض خشب', en: 'wooden floor', load: () => import('./steps-wood') },
+];
+const pacePlayer: { ctx: AudioContext | null; takes: Record<string, AudioBuffer[]>; load: Record<string, Promise<void>> } = { ctx: null, takes: {}, load: {} };
+const loadPaceTakes = async (ctx: AudioContext, id: string) => {
+    if (!pacePlayer.load[id]) {
+        pacePlayer.load[id] = (async () => {
+            const set = SOUNDS.find((x) => x.id === id) || SOUNDS[0];
+            const { STEP_TAKES } = await set.load();
             const out: AudioBuffer[] = [];
             for (const u of STEP_TAKES.slice(0, 3)) {
                 try {
@@ -49,24 +56,25 @@ const loadPaceTakes = async (ctx: AudioContext) => {
                     out.push(await ctx.decodeAudioData(ab.buffer));
                 } catch { /* one take short is still a walk */ }
             }
-            pacePlayer.takes = out;
+            pacePlayer.takes[id] = out;
         })();
     }
-    await pacePlayer.load;
+    await pacePlayer.load[id];
 };
-const hearPace = async (pace: number) => {
+const hearPace = async (pace: number, id = 'stone') => {
     try {
         const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
         if (!AC) return;
         if (!pacePlayer.ctx) pacePlayer.ctx = new AC();
         const ctx = pacePlayer.ctx;
         if (ctx.state !== 'running') await ctx.resume();
-        await loadPaceTakes(ctx);
-        if (!pacePlayer.takes.length) return;
+        await loadPaceTakes(ctx, id);
+        const takes = pacePlayer.takes[id] || [];
+        if (!takes.length) return;
         const gap = 0.6 / (pace > 0 ? pace : 1);
         const t0 = ctx.currentTime + 0.06;
         for (let i = 0; i < 3; i++) {
-            const buf = pacePlayer.takes[i % pacePlayer.takes.length];
+            const buf = takes[i % takes.length];
             const src = ctx.createBufferSource();
             src.buffer = buf;
             src.playbackRate.value = 1.2;
@@ -127,7 +135,7 @@ const PAGES = [
     { k: 'layout', n: 5, ar: 'التوزيع', sub: 'الأعمدة والمسافات في صفحة All، والمسافة بين القطع في الممر.' },
     { k: 'photos', n: 6, ar: 'صور القطع', sub: 'لحد ٥ صور للقطعة، من معرضك.' },
     { k: 'text', n: 7, ar: 'النصوص', sub: 'كلام صفحة عن البراند — العربي والإنجليزي.' },
-    { k: 'pace', n: 8, ar: 'سرعة الخطوات', sub: 'من بطيء جدًا لسريع — على راحتك، والصوت زي ما هو.' },
+    { k: 'pace', n: 8, ar: 'الصوت', sub: 'صوت الخطوات وسرعتها — من بطيء جدًا لسريع.' },
 ];
 const pageFromUrl = () => { try { const v = new URLSearchParams(window.location.search).get('p') || 'hub'; return v === 'save' || PAGES.some((x) => x.k === v) ? v : 'hub'; } catch { return 'hub'; } };
 
@@ -485,11 +493,30 @@ function Page() {
 )}
 
             {page === 'pace' && (
-<Section n={8} title="سرعة الخطوات" sub="الخطوات ماشية مع مشيك في الممر — التحكم هنا بيوسّع أو بيقرّب المسافة بين الخطوة والتانية. الصوت نفسه مايتغيرش، والصوت شغال من أول ما تدخل.">
+<Section n={8} title="الصوت" sub="كل صوت هنا تسجيل حقيقي لكعب رجالي على أرض حقيقية، مقصوص خطوة خطوة — مفيش صوت مصنوع. اللي تختاره هو اللي بيمشي بيه الموقع.">
+                <style>{`.st-sounds{display:grid;gap:2px}
+.st-sound{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid rgba(22,19,15,.12)}
+.st-sound:first-child{border-top:0}
+.st-sound-pick{flex:1;text-align:right;appearance:none;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.st-sound-pick b{display:block;font-size:15px}
+.st-sound-pick i{display:block;font-style:normal;font-size:12px;color:#6b6259;margin-top:2px;letter-spacing:.02em}
+.st-sound.on .st-sound-pick b{text-decoration:underline;text-underline-offset:3px}`}</style>
+                <Row label="صوت الخطوات · the step" hint="دوس على الاسم تختاره، وعلى «اسمعها» تسمعه قبل ما تختار">
+                    <div className="st-sounds">
+                        {SOUNDS.map((x) => (
+                            <div key={x.id} className={'st-sound' + (look.sound === x.id ? ' on' : '')}>
+                                <button type="button" className="st-sound-pick" onClick={() => patch({ sound: x.id })} aria-pressed={look.sound === x.id}>
+                                    <b>{x.ar}</b><i>{x.en}</i>
+                                </button>
+                                <button type="button" className="st-btn st-btn-line st-btn-sm" onClick={() => { void hearPace(look.pace, x.id); }}>اسمعها · hear it</button>
+                            </div>
+                        ))}
+                    </div>
+                </Row>
                 <Row
                     label="سرعة الخطوات · step pace"
                     hint={`×${look.pace.toFixed(2)} · خطوة كل ${Math.round(600 / look.pace)} مللي ثانية`}
-                    side={<button type="button" className="st-btn st-btn-line st-btn-sm" onClick={() => { void hearPace(look.pace); }}>اسمعها · hear it</button>}
+                    side={<button type="button" className="st-btn st-btn-line st-btn-sm" onClick={() => { void hearPace(look.pace, look.sound); }}>اسمعها · hear it</button>}
                 >
                     <input className="st-range" type="range" min={0.35} max={2.5} step={0.05} value={look.pace} onChange={(e) => patch({ pace: +e.target.value })} aria-label="سرعة الخطوات" />
                 </Row>

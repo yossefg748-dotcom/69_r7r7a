@@ -1213,11 +1213,17 @@ const buildStepRoom = (ctx: AudioContext): ConvolverNode => {
 // one footfall every 620 ms at his own pace, quicker as he moves: the cadence the walk always
 // had, now carried by single steps instead of by the rate of a loop
 const STEP_PERIOD_S = 0.62;
+let stepSetId = '';
 const loadSteps = (ctx: AudioContext) => {
+    // a different set means different buffers: drop what the last one decoded
+    if (stepSetId && stepSetId !== STEP_SOUND) {
+        stepBufs = []; stepTried = false; stepLoading = false; stepLast = -1;
+    }
     if (stepLoading || stepTried) return;
     stepTried = true;
     stepLoading = true;
-    import('./stepSound').then(({ STEP_TAKES }) => {
+    stepSetId = STEP_SOUND;
+    (STEP_SETS[STEP_SOUND] || STEP_SETS.stone)().then(({ STEP_TAKES }) => {
         let left = STEP_TAKES.length;
         const done = () => { if (--left === 0) stepLoading = false; };
         STEP_TAKES.forEach((url, i) => {
@@ -1295,6 +1301,15 @@ const fireStep = (ctx: AudioContext, at: number) => {
 // scales the ground between two footfalls, so the steps stay locked to the movement and the sound
 // itself is untouched.
 let STEP_PACE = 1;
+// which recording the walk is made of, chosen in the settings. Each set is a real heel on a real
+// floor, cut into single footfalls; only the one he picked is ever downloaded.
+let STEP_SOUND = 'stone';
+const STEP_SETS: Record<string, () => Promise<{ STEP_TAKES: string[] }>> = {
+    stone: () => import('./stepSound'),
+    parquet: () => import('./steps-parquet'),
+    concrete: () => import('./steps-concrete'),
+    wood: () => import('./steps-wood'),
+};
 const stepByDistance = (dC: number) => {
     // one stride of ground, in the corridor's own units: about a pace for a man walking the hall,
     // so the whole corridor is a few dozen steps rather than a handful
@@ -4589,6 +4604,7 @@ export function App() {
     // the look (font, size, spacing, wall) lives on the app root, so the settings sheet changes the real shop
     const [look, setLook] = useLookState();
     STEP_PACE = look.pace || 1;
+    STEP_SOUND = look.sound || 'stone';
     // Jo, 22 Dec: the words on the archive page are his too, so they travel in settings.json with the
     // look and are applied here, the moment the file lands. Empty fields keep the words already there.
     // (Back on the deployed corridor after the file it lived in was reverted with the bend.)
