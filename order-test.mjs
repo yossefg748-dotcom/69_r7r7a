@@ -39,7 +39,7 @@ const sum=await q.evaluate(()=>{const p=document.querySelector('.gl-of-lead b');
 console.log('summary', JSON.stringify(sum));
 console.log('send', await q.evaluate(()=>{const e=[...document.querySelectorAll('.gl-of-send')].find(b=>/ابعت الأوردر/.test(b.textContent)); if(e){e.click();return true;} return false;})); await w(500);
 const urls=await q.evaluate(()=>window.__urls);
-console.log('URLS', JSON.stringify(urls));
+console.log('URLS', JSON.stringify(urls.map(u=>u.slice(0,26))));
 if(urls.length){ const raw=decodeURIComponent(urls[0].replace(/^sms:[^?]*\?&?/,'').replace(/^https:\/\/wa\.me\/[0-9]+\?text=/,'')); console.log('URL0:', urls[0].slice(0,40)); console.log('BODY:\n'+raw); }
 const wurls=await q.evaluate(()=>[...document.querySelectorAll('a')].map(a=>a.href).filter(h=>/wa\.me/.test(h)));
 // simulate the phone leaving for the message app (or not, for the failure case)

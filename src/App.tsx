@@ -3289,7 +3289,10 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     </button>
                     <button type="button" className="gl-corner gl-topbtn" onClick={onAbout} aria-label="About us">about us<span className="gl-chev"> ›</span></button>
                 </div>
-                <button type="button" className="gl-sound" onClick={toggleSound} aria-label={soundOn ? (muted ? 'Unmute ambient sound' : 'Mute ambient sound') : 'Tap for ambient sound'}><svg className="gl-sound-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 6.1h2.3L8.1 3.5v9L4.9 9.9H2.6z" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round" />{soundOn && !muted ? <><path d="M10.3 5.7a3.3 3.3 0 0 1 0 4.6" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" /><path d="M12.1 4.1a5.6 5.6 0 0 1 0 7.8" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" /></> : <path d="M10.4 5.9l4 4.2M14.4 5.9l-4 4.2" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />}</svg><span className="gl-sound-words">{soundOn ? (muted ? 'sound off' : 'sound on') : 'tap for sound'}</span></button>
+                {/* one word in the corner, top left, that says whether the sound is on and turns it off:
+                    no box, no icon, nothing that explains itself. Jo: «انت متديش اوبشن» — this is the
+                    single control, and sound is already playing by the time it is visible. */}
+                <button type="button" className="gl-sound" onClick={toggleSound} aria-label={muted ? 'Turn the sound on' : 'Turn the sound off'} aria-pressed={!muted}>{muted ? 'الصوت · off' : 'الصوت · on'}</button>
                 <div className="gl-controls">
                     <button type="button" className="gl-btn" onClick={() => walk(-1)} onPointerDown={() => startHold(-1)} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}>‹ Back</button>
                     <button type="button" className="gl-btn" onClick={() => walk(1)} onPointerDown={() => startHold(1)} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}>Walk in ›</button>
@@ -4097,26 +4100,14 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
     );
 }
 
-function Hero({ onEnter, onAbout, hear, onHear, inApp }: { onEnter: () => void; onAbout: () => void; hear: 'tap' | 'ok' | 'blocked'; onHear: (e: React.MouseEvent) => void; inApp: boolean }) {
+function Hero({ onEnter, onAbout }: { onEnter: () => void; onAbout: () => void }) {
     return (
         <div className="gl-hero">
             <div className="gl-hero-center">
                 <video className="gl-hero-logo" src={heroVideo} poster={heroPoster} autoPlay muted loop playsInline preload="auto" aria-label="The 69 رحرحة logo, spinning in nickel — tap to enter the corridor" onClick={onEnter} style={{ cursor: "pointer" }} />
                 <button type="button" className="gl-shopnow" onClick={onEnter}>shop now</button>
                 <button type="button" className="gl-aboutlink" onClick={onAbout}>about us</button>
-                {hear !== 'ok' && (
-                    <button type="button" onClick={onHear} style={{
-                        marginTop: '14px', appearance: 'none', border: '1px solid rgba(22,19,15,.35)',
-                        background: 'rgba(255,255,255,.72)', color: '#16130f', borderRadius: '999px',
-                        padding: '9px 16px', font: '600 13px/1.2 Georgia,serif', letterSpacing: '.02em',
-                        cursor: 'pointer', maxWidth: '84vw',
-                    }}>
-                        {hear === 'blocked'
-                            ? (inApp ? 'افتح الرابط في سفاري عشان تسمع' : 'مفيش صوت؟ شوف سويتش الصامت على جنب التليفون')
-                            : 'دوس هنا عشان تسمع'}
-                    </button>
-                )}
-                {hear === 'ok' && <p style={{ margin: '12px 0 0', font: '400 12px/1.5 Georgia,serif', color: '#6b6259', maxWidth: '78vw' }}>مش سامع حاجة؟ شوف سويتش الصامت على جنب التليفون.</p>}
+
             </div>
         </div>
     );
@@ -4591,20 +4582,7 @@ function OrderSheet() {
 }
 
 export function App() {
-    // Jo, 31 Dec, on his iPhone: still nothing after the first fix. iOS only gives audio to a real
-    // gesture, and a page that opens in an in-app browser or with the ring/silent switch on stays
-    // silent whatever the page does. So the entrance carries one honest control: tap it, hear a
-    // tone, and if there is still no tone the page says which of the two it is instead of
-    // pretending the sound is on.
-    const [hear, setHear] = useState<'tap' | 'ok' | 'blocked'>('tap');
-    const inAppBrowser = typeof navigator !== 'undefined' && /(Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Snapchat|Twitter|LinkedIn|GSA\/|; wv\))/i.test(navigator.userAgent);
-    const hearTap = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        ensureAudio();
-        const rig = audioRig;
-        if (rig && rig.ctx.state === 'running') { setHear('ok'); proofTone(rig); }
-        else setHear('blocked');
-    };
+
     // the look (font, size, spacing, wall) lives on the app root, so the settings sheet changes the real shop
     const [look, setLook] = useLookState();
     // Jo, 22 Dec: the words on the archive page are his too, so they travel in settings.json with the
@@ -4660,7 +4638,7 @@ export function App() {
                         try { const u = new URL(window.location.href); u.searchParams.set('edit', '1'); u.searchParams.set('pv', '1'); window.location.replace(u.toString()); }
                         catch { window.location.reload(); }
                     }} />}
-                    {view === 'hero' && <Hero onEnter={() => go('gallery')} onAbout={() => { aboutFromRef.current = 'hero'; go('about'); }} hear={hear} onHear={hearTap} inApp={inAppBrowser} />}
+                    {view === 'hero' && <Hero onEnter={() => { ensureAudio(); go('gallery'); }} onAbout={() => { aboutFromRef.current = 'hero'; go('about'); }} />}
                     {view === 'about' && <About onBack={() => go(aboutFromRef.current)} />}
                     {view === 'gallery' && <Gallery key={'g-' + look.wallGap} onHouse={() => go('house')} onAbout={() => { aboutFromRef.current = 'gallery'; go('about'); }} />}
                     {view === 'house' && <House onBack={() => go('gallery')} />}
