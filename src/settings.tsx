@@ -83,7 +83,7 @@ const hearPace = async (pace: number, id = 'stone') => {
             src.buffer = buf;
             src.playbackRate.value = 1.2;
             const g = ctx.createGain();
-            g.gain.value = 0.85;
+            g.gain.value = 1.0;
             src.connect(g); g.connect(ctx.destination);
             src.start(t0 + i * gap);
         }

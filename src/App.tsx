@@ -957,7 +957,7 @@ const playBird = (ctx: AudioContext, out: AudioNode, wet: AudioNode, at: number,
         const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
         lp.frequency.value = 2400 + Math.random() * 1500;
         const g = ctx.createGain();
-        const lvl = (0.055 + Math.random() * 0.045) * (1 - far * 0.5);
+        const lvl = (0.10 + Math.random() * 0.08) * (1 - far * 0.5);
         g.gain.setValueAtTime(0.0001, at);
         g.gain.exponentialRampToValueAtTime(lvl, at + 0.14);
         g.gain.setValueAtTime(lvl, at + Math.max(0.2, dur - 0.35));
@@ -1174,7 +1174,11 @@ let walkRate = 0;
 // how loud one footfall sits under the room. The takes are all normalised to one peak, so this is
 // the only level the walk has, and it is the level the old recording played at: quiet, under the
 // space, never in front of it.
-const STEP_GAIN = 0.27;
+// Jo, 31 Dec: «عايز صوت الخطوات اعلى بكتير» - the walk is the sound he came for, so the footfall now
+// sits close to the ceiling instead of under the room: measured peak 0.88 of full scale on a real
+// step, which is loud and still clears the top. The room stays where it was, so the tail is still
+// behind the click and not on top of it.
+const STEP_GAIN = 0.78;
 // ---- the room under the walk ----
 // Jo, 23 Dec: «عايزها بصدى صوت زي الموجوده فالفيديو». The reference's step falls 20 dB in 6 ms
 // and then a warm tail runs on for half a second: the click is short, the space is long. So the

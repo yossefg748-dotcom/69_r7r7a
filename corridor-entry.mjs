@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const w=(t)=>new Promise(r=>setTimeout(r,t));
+const base=process.env.BASE||'https://69r7r7a.shop';
+const out=process.argv[2]||'/tmp/corridor-entry.png';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+const q=await b.newPage(); await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await q.goto(base+'/',{waitUntil:'load',timeout:60000}); await w(2200);
+await q.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^shop$/i.test(x.textContent.trim())); e&&e.click();});
+await w(3000);
+await q.screenshot({path:out});
+console.log(out);
+await b.close();
