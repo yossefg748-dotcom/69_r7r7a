@@ -1366,6 +1366,21 @@ const unlockMedia = () => {
         void silentEl.play().catch(() => {});
     } catch { /* optional */ }
 };
+// A short tone that proves the speaker is actually alive, played inside the tap. The creak and the
+// steps are decoded files and may still be in flight on the first tap; this one cannot fail to
+// exist, so a silent phone is a silent phone and not a slow decode.
+const proofTone = (rig: AudioRig) => {
+    try {
+        const t = rig.ctx.currentTime;
+        const o = rig.ctx.createOscillator(); const g = rig.ctx.createGain();
+        o.type = 'sine'; o.frequency.value = 660;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.09, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+        o.connect(g); g.connect(rig.ctx.destination);
+        o.start(t); o.stop(t + 0.2);
+    } catch { /* the walk still works without it */ }
+};
 const ensureAudio = (): AudioRig | null => {
     try {
         unlockMedia();
@@ -4082,13 +4097,26 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
     );
 }
 
-function Hero({ onEnter, onAbout }: { onEnter: () => void; onAbout: () => void }) {
+function Hero({ onEnter, onAbout, hear, onHear, inApp }: { onEnter: () => void; onAbout: () => void; hear: 'tap' | 'ok' | 'blocked'; onHear: (e: React.MouseEvent) => void; inApp: boolean }) {
     return (
         <div className="gl-hero">
             <div className="gl-hero-center">
                 <video className="gl-hero-logo" src={heroVideo} poster={heroPoster} autoPlay muted loop playsInline preload="auto" aria-label="The 69 رحرحة logo, spinning in nickel — tap to enter the corridor" onClick={onEnter} style={{ cursor: "pointer" }} />
                 <button type="button" className="gl-shopnow" onClick={onEnter}>shop now</button>
                 <button type="button" className="gl-aboutlink" onClick={onAbout}>about us</button>
+                {hear !== 'ok' && (
+                    <button type="button" onClick={onHear} style={{
+                        marginTop: '14px', appearance: 'none', border: '1px solid rgba(22,19,15,.35)',
+                        background: 'rgba(255,255,255,.72)', color: '#16130f', borderRadius: '999px',
+                        padding: '9px 16px', font: '600 13px/1.2 Georgia,serif', letterSpacing: '.02em',
+                        cursor: 'pointer', maxWidth: '84vw',
+                    }}>
+                        {hear === 'blocked'
+                            ? (inApp ? 'افتح الرابط في سفاري عشان تسمع' : 'مفيش صوت؟ شوف سويتش الصامت على جنب التليفون')
+                            : 'دوس هنا عشان تسمع'}
+                    </button>
+                )}
+                {hear === 'ok' && <p style={{ margin: '12px 0 0', font: '400 12px/1.5 Georgia,serif', color: '#6b6259', maxWidth: '78vw' }}>مش سامع حاجة؟ شوف سويتش الصامت على جنب التليفون.</p>}
             </div>
         </div>
     );
@@ -4427,6 +4455,20 @@ function OrderSheet() {
 }
 
 export function App() {
+    // Jo, 31 Dec, on his iPhone: still nothing after the first fix. iOS only gives audio to a real
+    // gesture, and a page that opens in an in-app browser or with the ring/silent switch on stays
+    // silent whatever the page does. So the entrance carries one honest control: tap it, hear a
+    // tone, and if there is still no tone the page says which of the two it is instead of
+    // pretending the sound is on.
+    const [hear, setHear] = useState<'tap' | 'ok' | 'blocked'>('tap');
+    const inAppBrowser = typeof navigator !== 'undefined' && /(Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Snapchat|Twitter|LinkedIn|GSA\/|; wv\))/i.test(navigator.userAgent);
+    const hearTap = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        ensureAudio();
+        const rig = audioRig;
+        if (rig && rig.ctx.state === 'running') { setHear('ok'); proofTone(rig); }
+        else setHear('blocked');
+    };
     // the look (font, size, spacing, wall) lives on the app root, so the settings sheet changes the real shop
     const [look, setLook] = useLookState();
     // Jo, 22 Dec: the words on the archive page are his too, so they travel in settings.json with the
@@ -4482,7 +4524,7 @@ export function App() {
                         try { const u = new URL(window.location.href); u.searchParams.set('edit', '1'); u.searchParams.set('pv', '1'); window.location.replace(u.toString()); }
                         catch { window.location.reload(); }
                     }} />}
-                    {view === 'hero' && <Hero onEnter={() => go('gallery')} onAbout={() => { aboutFromRef.current = 'hero'; go('about'); }} />}
+                    {view === 'hero' && <Hero onEnter={() => go('gallery')} onAbout={() => { aboutFromRef.current = 'hero'; go('about'); }} hear={hear} onHear={hearTap} inApp={inAppBrowser} />}
                     {view === 'about' && <About onBack={() => go(aboutFromRef.current)} />}
                     {view === 'gallery' && <Gallery key={'g-' + look.wallGap} onHouse={() => go('house')} onAbout={() => { aboutFromRef.current = 'gallery'; go('about'); }} />}
                     {view === 'house' && <House onBack={() => go('gallery')} />}

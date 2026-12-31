@@ -14,7 +14,7 @@ await q.evaluateOnNewDocument(()=>{
   window.AudioContext=Wrap;
   window.webkitAudioContext=Wrap;
 });
-await q.goto('http://127.0.0.1:8099/',{waitUntil:'load',timeout:60000}); await w(2500);
+await q.goto('https://69r7r7a.shop/',{waitUntil:'load',timeout:60000}); await w(2500);
 await q.touchscreen.tap(195,600); await w(800);
 const s1=await q.evaluate(()=>({n:window.__log.ctxs.length,state:window.__log.ctxs[0]&&window.__log.ctxs[0].state,starts:window.__log.starts}));
 console.log('after tap', JSON.stringify(s1));

@@ -1,0 +1,20 @@
+import puppeteer from 'puppeteer-core';
+const w=(t)=>new Promise(r=>setTimeout(r,t));
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--autoplay-policy=user-gesture-required']});
+const q=await b.newPage();
+await q.setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1');
+await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await q.evaluateOnNewDocument(()=>{window.__log={starts:0,ctxs:[]};
+  const S=window.AudioBufferSourceNode.prototype.start;
+  window.AudioBufferSourceNode.prototype.start=function(...a){window.__log.starts++;return S.apply(this,a);};
+  const O=window.AudioContext; const W=function(...a){const c=new O(...a);window.__log.ctxs.push(c);return c;}; W.prototype=O.prototype; window.AudioContext=W; window.webkitAudioContext=W;});
+await q.goto('http://127.0.0.1:8099/',{waitUntil:'load',timeout:60000}); await w(2500);
+const pill=async()=>q.evaluate(()=>{const bs=[...document.querySelectorAll('button')].map(b=>b.textContent.trim());return bs.filter(t=>/تسمع|سويتش|سفاري/.test(t));});
+console.log('pill before', JSON.stringify(await pill()));
+await q.screenshot({path:'/tmp/hear-before.png'});
+const btn=await q.evaluateHandle(()=>[...document.querySelectorAll('button')].find(b=>/دوس هنا عشان تسمع/.test(b.textContent)));
+if(btn.asElement()){ await btn.asElement().click(); }
+await w(900);
+console.log('after tap', JSON.stringify(await q.evaluate(()=>({state:window.__log.ctxs[0]&&window.__log.ctxs[0].state,starts:window.__log.starts,pill:[...document.querySelectorAll('button')].map(b=>b.textContent.trim()).filter(t=>/تسمع|سويتش|سفاري/.test(t)),note:(document.body.innerText.match(/مش سامع[^\n]*/)||[''])[0]}))));
+await q.screenshot({path:'/tmp/hear-after.png'});
+await b.close();
