@@ -4126,7 +4126,12 @@ function Hero({ onEnter, onAbout }: { onEnter: () => void; onAbout: () => void }
     return (
         <div className="gl-hero">
             <div className="gl-hero-center">
-                <video className="gl-hero-logo" src={heroVideo} poster={heroPoster} autoPlay muted loop playsInline preload="auto" aria-label="The 69 رحرحة logo, spinning in nickel — tap to enter the corridor" onClick={onEnter} style={{ cursor: "pointer" }} />
+                {/* Jo, 31 Dec: «الطبيعي يكون اللوجو بيلف تلقائي». It was a video, and a phone in Low Power
+                    Mode refuses to autoplay one, so his logo sat frozen on a single frame - a thin
+                    vertical line. The spin is now the logo's own frames played by a CSS animation, so it
+                    turns on any phone, on any battery setting, with no playback to be blocked. Same nine
+                    seconds a turn, same frames as the film. */}
+                <div className="gl-hero-logo gl-hero-spin" role="button" tabIndex={0} aria-label="The 69 رحرحة logo, spinning in nickel — tap to enter the corridor" onClick={onEnter} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEnter(); } }} style={{ cursor: "pointer" }} />
                 <button type="button" className="gl-shopnow" onClick={onEnter}>shop</button>
                 <button type="button" className="gl-aboutlink" onClick={onAbout}>about</button>
 

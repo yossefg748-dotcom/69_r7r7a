@@ -246,6 +246,113 @@ html:has(.gl-app), html:has(.gl-app) body { overflow-x: hidden; }
 .gl-doorvoid { transform: translate(-50%, -50%) translateZ(-60px) scale(1.128); }
 
 .gl-hero-logo { width: 150px; max-width: 42%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; background: var(--lk-w1, #fff); pointer-events: none; mix-blend-mode: multiply; }
+/* The intro logo spins without a video: the film's own 90 frames sit in one sheet and a stepped CSS
+   animation walks them one cell at a time, nine seconds a turn. Nothing to autoplay, so nothing iOS
+   can refuse - Low Power Mode froze the video on a single frame and left him a thin vertical line. */
+.gl-hero-logo.gl-hero-spin {
+    background-color: var(--lk-w1, #fff);
+    background-image: url('./photos/logo-spin.webp');
+    background-repeat: no-repeat;
+    background-size: 1000% 900%;
+    background-position: 0% 0%;
+    animation: gl-hero-spin 9s steps(1, end) infinite;
+    mix-blend-mode: multiply;
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+@keyframes gl-hero-spin {
+    0.0000% { background-position: 0.0000% 0.0000%; }
+    1.1111% { background-position: 11.1111% 0.0000%; }
+    2.2222% { background-position: 22.2222% 0.0000%; }
+    3.3333% { background-position: 33.3333% 0.0000%; }
+    4.4444% { background-position: 44.4444% 0.0000%; }
+    5.5556% { background-position: 55.5556% 0.0000%; }
+    6.6667% { background-position: 66.6667% 0.0000%; }
+    7.7778% { background-position: 77.7778% 0.0000%; }
+    8.8889% { background-position: 88.8889% 0.0000%; }
+    10.0000% { background-position: 100.0000% 0.0000%; }
+    11.1111% { background-position: 0.0000% 12.5000%; }
+    12.2222% { background-position: 11.1111% 12.5000%; }
+    13.3333% { background-position: 22.2222% 12.5000%; }
+    14.4444% { background-position: 33.3333% 12.5000%; }
+    15.5556% { background-position: 44.4444% 12.5000%; }
+    16.6667% { background-position: 55.5556% 12.5000%; }
+    17.7778% { background-position: 66.6667% 12.5000%; }
+    18.8889% { background-position: 77.7778% 12.5000%; }
+    20.0000% { background-position: 88.8889% 12.5000%; }
+    21.1111% { background-position: 100.0000% 12.5000%; }
+    22.2222% { background-position: 0.0000% 25.0000%; }
+    23.3333% { background-position: 11.1111% 25.0000%; }
+    24.4444% { background-position: 22.2222% 25.0000%; }
+    25.5556% { background-position: 33.3333% 25.0000%; }
+    26.6667% { background-position: 44.4444% 25.0000%; }
+    27.7778% { background-position: 55.5556% 25.0000%; }
+    28.8889% { background-position: 66.6667% 25.0000%; }
+    30.0000% { background-position: 77.7778% 25.0000%; }
+    31.1111% { background-position: 88.8889% 25.0000%; }
+    32.2222% { background-position: 100.0000% 25.0000%; }
+    33.3333% { background-position: 0.0000% 37.5000%; }
+    34.4444% { background-position: 11.1111% 37.5000%; }
+    35.5556% { background-position: 22.2222% 37.5000%; }
+    36.6667% { background-position: 33.3333% 37.5000%; }
+    37.7778% { background-position: 44.4444% 37.5000%; }
+    38.8889% { background-position: 55.5556% 37.5000%; }
+    40.0000% { background-position: 66.6667% 37.5000%; }
+    41.1111% { background-position: 77.7778% 37.5000%; }
+    42.2222% { background-position: 88.8889% 37.5000%; }
+    43.3333% { background-position: 100.0000% 37.5000%; }
+    44.4444% { background-position: 0.0000% 50.0000%; }
+    45.5556% { background-position: 11.1111% 50.0000%; }
+    46.6667% { background-position: 22.2222% 50.0000%; }
+    47.7778% { background-position: 33.3333% 50.0000%; }
+    48.8889% { background-position: 44.4444% 50.0000%; }
+    50.0000% { background-position: 55.5556% 50.0000%; }
+    51.1111% { background-position: 66.6667% 50.0000%; }
+    52.2222% { background-position: 77.7778% 50.0000%; }
+    53.3333% { background-position: 88.8889% 50.0000%; }
+    54.4444% { background-position: 100.0000% 50.0000%; }
+    55.5556% { background-position: 0.0000% 62.5000%; }
+    56.6667% { background-position: 11.1111% 62.5000%; }
+    57.7778% { background-position: 22.2222% 62.5000%; }
+    58.8889% { background-position: 33.3333% 62.5000%; }
+    60.0000% { background-position: 44.4444% 62.5000%; }
+    61.1111% { background-position: 55.5556% 62.5000%; }
+    62.2222% { background-position: 66.6667% 62.5000%; }
+    63.3333% { background-position: 77.7778% 62.5000%; }
+    64.4444% { background-position: 88.8889% 62.5000%; }
+    65.5556% { background-position: 100.0000% 62.5000%; }
+    66.6667% { background-position: 0.0000% 75.0000%; }
+    67.7778% { background-position: 11.1111% 75.0000%; }
+    68.8889% { background-position: 22.2222% 75.0000%; }
+    70.0000% { background-position: 33.3333% 75.0000%; }
+    71.1111% { background-position: 44.4444% 75.0000%; }
+    72.2222% { background-position: 55.5556% 75.0000%; }
+    73.3333% { background-position: 66.6667% 75.0000%; }
+    74.4444% { background-position: 77.7778% 75.0000%; }
+    75.5556% { background-position: 88.8889% 75.0000%; }
+    76.6667% { background-position: 100.0000% 75.0000%; }
+    77.7778% { background-position: 0.0000% 87.5000%; }
+    78.8889% { background-position: 11.1111% 87.5000%; }
+    80.0000% { background-position: 22.2222% 87.5000%; }
+    81.1111% { background-position: 33.3333% 87.5000%; }
+    82.2222% { background-position: 44.4444% 87.5000%; }
+    83.3333% { background-position: 55.5556% 87.5000%; }
+    84.4444% { background-position: 66.6667% 87.5000%; }
+    85.5556% { background-position: 77.7778% 87.5000%; }
+    86.6667% { background-position: 88.8889% 87.5000%; }
+    87.7778% { background-position: 100.0000% 87.5000%; }
+    88.8889% { background-position: 0.0000% 100.0000%; }
+    90.0000% { background-position: 11.1111% 100.0000%; }
+    91.1111% { background-position: 22.2222% 100.0000%; }
+    92.2222% { background-position: 33.3333% 100.0000%; }
+    93.3333% { background-position: 44.4444% 100.0000%; }
+    94.4444% { background-position: 55.5556% 100.0000%; }
+    95.5556% { background-position: 66.6667% 100.0000%; }
+    96.6667% { background-position: 77.7778% 100.0000%; }
+    97.7778% { background-position: 88.8889% 100.0000%; }
+    98.8889% { background-position: 100.0000% 100.0000%; }
+}
 @media (min-width: 768px) { .gl-hero-logo { width: 180px; } }
 
 .gl-soldimg { opacity: 1; filter: none; }

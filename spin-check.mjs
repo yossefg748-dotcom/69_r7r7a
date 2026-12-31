@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const w=(t)=>new Promise(r=>setTimeout(r,t));
+const base=process.env.BASE||'http://127.0.0.1:8099';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--autoplay-policy=user-gesture-required']});
+const q=await b.newPage(); await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await q.goto(base+'/',{waitUntil:'load',timeout:60000}); await w(1200);
+const a=await q.evaluate(()=>{const e=document.querySelector('.gl-hero-spin'); const cs=e?getComputedStyle(e):null; return e?{anim:cs.animationName+' '+cs.animationDuration, bg:cs.backgroundImage.split('/').pop().slice(0,30), size:cs.backgroundSize, w:Math.round(e.getBoundingClientRect().width), h:Math.round(e.getBoundingClientRect().height), video:!!document.querySelector('video.gl-hero-logo')}:null;});
+await q.screenshot({path:'/tmp/spin-a.png', clip:{x:110,y:295,width:170,height:180}});
+await w(2300);
+await q.screenshot({path:'/tmp/spin-b.png', clip:{x:110,y:295,width:170,height:180}});
+console.log(JSON.stringify(a));
+await b.close();
