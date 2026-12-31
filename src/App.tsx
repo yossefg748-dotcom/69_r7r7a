@@ -1291,10 +1291,14 @@ const fireStep = (ctx: AudioContext, at: number) => {
 // position that was drawn on this frame. Touch, momentum, wheel and the eased snap all move that
 // one number, so the feet follow whichever of them is moving him, in either direction, with no
 // clock of their own and nothing that trails behind. Stop moving and the steps stop.
+// the pace he set in the settings: 1 is the walk as it was, above 1 quicker, below 1 slower. It
+// scales the ground between two footfalls, so the steps stay locked to the movement and the sound
+// itself is untouched.
+let STEP_PACE = 1;
 const stepByDistance = (dC: number) => {
     // one stride of ground, in the corridor's own units: about a pace for a man walking the hall,
     // so the whole corridor is a few dozen steps rather than a handful
-    const stridePx = Math.max(200, ROOM.stride * corridorGeom().S * 0.92);
+    const stridePx = Math.max(200, ROOM.stride * corridorGeom().S * 0.92) / (STEP_PACE > 0 ? STEP_PACE : 1);
     if (!(stridePx > 1)) return;
     const rig = audioRig;
     if (!rig || audioMuted || !CFG.sound.steps) { walkSteps.acc = 0; walkSteps.first = false; return; }
@@ -4584,6 +4588,7 @@ export function App() {
 
     // the look (font, size, spacing, wall) lives on the app root, so the settings sheet changes the real shop
     const [look, setLook] = useLookState();
+    STEP_PACE = look.pace || 1;
     // Jo, 22 Dec: the words on the archive page are his too, so they travel in settings.json with the
     // look and are applied here, the moment the file lands. Empty fields keep the words already there.
     // (Back on the deployed corridor after the file it lived in was reverted with the bend.)

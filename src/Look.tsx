@@ -25,6 +25,9 @@ export type Look = {
     pad: number;      // the space inside the product card, in px
     tgap: number;     // the space between the text slots, in px
     boxW: number;     // how wide the photo sits in its box, in percent
+    // Jo, 31 Dec: «عايز اختار اسرع او ابطئ الخطوات» - the interval between the footfalls, his to set.
+    // 1 is the walk as it is now, above 1 is quicker, below 1 is slower. The sound itself never changes.
+    pace: number;
 };
 
 export const LOOK_DEFAULT: Look = {
@@ -33,7 +36,7 @@ export const LOOK_DEFAULT: Look = {
     hero: 'center', pv: 'side', photo: 'clean', price: 'big', border: 'bold', cardbg: 'wall',
     cols: '4', gap: 'normal', wallGap: 'normal',
     wall: '#ffffff', ink: '#16130f', accent: '#16130f', card: '#ffffff',
-    pad: 20, tgap: 0, boxW: 88,
+    pad: 20, tgap: 0, boxW: 88, pace: 1,
 };
 
 const AR_S = "'Geeza Pro', 'Noto Naskh Arabic', sans-serif";
@@ -198,6 +201,7 @@ export const sanitizeLook = (raw: unknown): Look => {
         if (k === 'pad') { if (typeof v === 'number' && v >= 0 && v <= 48) out.pad = Math.round(v); return; }
         if (k === 'tgap') { if (typeof v === 'number' && v >= 0 && v <= 40) out.tgap = Math.round(v); return; }
         if (k === 'boxW') { if (typeof v === 'number' && v >= 40 && v <= 100) out.boxW = Math.round(v); return; }
+        if (k === 'pace') { if (typeof v === 'number' && v >= 0.35 && v <= 2.5) out.pace = Math.round(v * 100) / 100; return; }
         if (k === 'font') { if (typeof v === 'string' && ids.has(v)) out.font = v; return; }
         if (k === 'wall' || k === 'ink' || k === 'accent' || k === 'card') { if (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) (out as Record<string, unknown>)[k as string] = v; return; }
         if (typeof v === 'string' && (v === 'inherit' || ids.has(v))) (out as Record<string, unknown>)[k as string] = v;

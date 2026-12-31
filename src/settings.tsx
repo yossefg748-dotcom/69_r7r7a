@@ -33,6 +33,51 @@ const Seg = ({ value, opts, on }: { value: string; opts: { v: string; t: string 
 /* Jo, 26 Dec 1:24 PM: «كل كنترول جنبه حاجة بتوريه بيعمل ايه ... متشوفهاش موصوفة».
    So a row can carry a reference on its own line: the letters at the size and spacing the slider
    sets, or the card itself at the padding and gap the slider sets. Nothing here is a description. */
+// The pace preview plays the real footfall recordings, spaced at the interval the slider is on, so
+// what he hears beside the control is the walk he is setting and not a stand-in click.
+const pacePlayer: { ctx: AudioContext | null; takes: AudioBuffer[]; load: Promise<void> | null } = { ctx: null, takes: [], load: null };
+const loadPaceTakes = async (ctx: AudioContext) => {
+    if (!pacePlayer.load) {
+        pacePlayer.load = (async () => {
+            const { STEP_TAKES } = await import('./stepSound');
+            const out: AudioBuffer[] = [];
+            for (const u of STEP_TAKES.slice(0, 3)) {
+                try {
+                    const bin = atob(u.split(',')[1]);
+                    const ab = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) ab[i] = bin.charCodeAt(i);
+                    out.push(await ctx.decodeAudioData(ab.buffer));
+                } catch { /* one take short is still a walk */ }
+            }
+            pacePlayer.takes = out;
+        })();
+    }
+    await pacePlayer.load;
+};
+const hearPace = async (pace: number) => {
+    try {
+        const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AC) return;
+        if (!pacePlayer.ctx) pacePlayer.ctx = new AC();
+        const ctx = pacePlayer.ctx;
+        if (ctx.state !== 'running') await ctx.resume();
+        await loadPaceTakes(ctx);
+        if (!pacePlayer.takes.length) return;
+        const gap = 0.6 / (pace > 0 ? pace : 1);
+        const t0 = ctx.currentTime + 0.06;
+        for (let i = 0; i < 3; i++) {
+            const buf = pacePlayer.takes[i % pacePlayer.takes.length];
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.playbackRate.value = 1.2;
+            const g = ctx.createGain();
+            g.gain.value = 0.85;
+            src.connect(g); g.connect(ctx.destination);
+            src.start(t0 + i * gap);
+        }
+    } catch { /* a preview that does not play is not a fault */ }
+};
+
 const Row = ({ label, hint, side, children }: { label: string; hint?: string; side?: React.ReactNode; children: React.ReactNode }) => (
     <div className="st-row">
         <div className="st-row-h"><b>{label}</b>{hint && <i>{hint}</i>}{side && <span className="st-row-side">{side}</span>}</div>
@@ -82,6 +127,7 @@ const PAGES = [
     { k: 'layout', n: 5, ar: 'التوزيع', sub: 'الأعمدة والمسافات في صفحة All، والمسافة بين القطع في الممر.' },
     { k: 'photos', n: 6, ar: 'صور القطع', sub: 'لحد ٥ صور للقطعة، من معرضك.' },
     { k: 'text', n: 7, ar: 'النصوص', sub: 'كلام صفحة عن البراند — العربي والإنجليزي.' },
+    { k: 'pace', n: 8, ar: 'سرعة الخطوات', sub: 'من بطيء جدًا لسريع — على راحتك، والصوت زي ما هو.' },
 ];
 const pageFromUrl = () => { try { const v = new URLSearchParams(window.location.search).get('p') || 'hub'; return v === 'save' || PAGES.some((x) => x.k === v) ? v : 'hub'; } catch { return 'hub'; } };
 
@@ -437,6 +483,18 @@ function Page() {
                 <a className="st-btn st-btn-line st-btn-sm" href="../?edit=1&sec=pieces">الاسم والسعر بيتعدلوا في المحرر ↗</a>
             </Section>
 )}
+
+            {page === 'pace' && (
+<Section n={8} title="سرعة الخطوات" sub="الخطوات ماشية مع مشيك في الممر — التحكم هنا بيوسّع أو بيقرّب المسافة بين الخطوة والتانية. الصوت نفسه مايتغيرش، والصوت شغال من أول ما تدخل.">
+                <Row
+                    label="سرعة الخطوات · step pace"
+                    hint={`×${look.pace.toFixed(2)} · خطوة كل ${Math.round(600 / look.pace)} مللي ثانية`}
+                    side={<button type="button" className="st-btn st-btn-line st-btn-sm" onClick={() => { void hearPace(look.pace); }}>اسمعها · hear it</button>}
+                >
+                    <input className="st-range" type="range" min={0.35} max={2.5} step={0.05} value={look.pace} onChange={(e) => patch({ pace: +e.target.value })} aria-label="سرعة الخطوات" />
+                </Row>
+            </Section>
+            )}
 
             {page === 'text' && (
 <Section n={7} title="النصوص" sub="كلام صفحة عن البراند — العربي والإنجليزي. سيب خانة فاضية وهياخد النص الأصلي.">
