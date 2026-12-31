@@ -73,7 +73,11 @@ const hearPace = async (pace: number, id = 'stone') => {
         if (!takes.length) return;
         const gap = 0.6 / (pace > 0 ? pace : 1);
         const t0 = ctx.currentTime + 0.06;
-        for (let i = 0; i < 3; i++) {
+        // Jo, 31 Dec: «عايز اسمعه» - «اسمعها» is a test, not a click. It walks for three seconds at
+        // the pace he has set, so what he hears beside the control is the walk itself: a slow pace
+        // gives him two steps in the three seconds, the fastest gives him fifteen.
+        const count = Math.max(2, Math.round(3 / gap));
+        for (let i = 0; i < count; i++) {
             const buf = takes[i % takes.length];
             const src = ctx.createBufferSource();
             src.buffer = buf;
