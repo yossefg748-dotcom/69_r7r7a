@@ -1,0 +1,20 @@
+import puppeteer from 'puppeteer-core';
+const w=(t)=>new Promise(r=>setTimeout(r,t));
+const base=process.argv[2]||'http://127.0.0.1:8099';
+const out=process.argv[3]||'/tmp/pace-195.png';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const q=await b.newPage(); await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await q.goto(base+'/settings/',{waitUntil:'load',timeout:60000}); await w(2500);
+await q.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(b=>/الصوت/.test(b.textContent)&&/من بطيء/.test(b.textContent)); x&&x.click();});
+await w(1200);
+const m=await q.evaluate(()=>{
+  const hint=[...document.querySelectorAll('.st-row-h i')].map(e=>e.textContent);
+  const r=document.querySelector('.st-range');
+  const nav=document.querySelector('.st-saved, .st-note')?.textContent||'';
+  return {hint, range:r?{value:r.value,min:r.min,max:r.max}:null, savedAtText:nav};
+});
+await q.evaluate(()=>{const s=document.querySelector('.st-sec'); s&&s.scrollIntoView({block:'start'});});
+await w(400);
+await q.screenshot({path:out});
+console.log(JSON.stringify(m));
+await b.close();

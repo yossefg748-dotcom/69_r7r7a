@@ -1,0 +1,17 @@
+import puppeteer from 'puppeteer-core';
+const w=(t)=>new Promise(r=>setTimeout(r,t));
+const base=process.argv[2]||'https://69r7r7a.shop';
+const out=process.argv[3]||'/tmp/sound-live.png';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const q=await b.newPage(); await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await q.goto(base+'/settings/',{waitUntil:'load',timeout:60000}); await w(2500);
+const opened=await q.evaluate(()=>{const x=[...document.querySelectorAll('button,a,div')].find(b=>/^\s*الصوت\s*$/.test(b.textContent||'')&&b.tagName==='BUTTON')||[...document.querySelectorAll('button')].find(b=>/الصوت/.test(b.textContent)&&/من بطيء/.test(b.textContent)); if(x){x.click();return true} return false;});
+await w(1500);
+const picked=await q.evaluate(()=>{const x=[...document.querySelectorAll('.st-sound-pick')].find(b=>/باركيه/.test(b.textContent)); if(x){x.click();return true} return false;});
+await w(800);
+await q.evaluate(()=>{const s=document.querySelector('.st-sec'); s&&s.scrollIntoView({block:'start'});});
+await w(500);
+await q.screenshot({path:out});
+const js=await q.evaluate(()=>performance.getEntriesByType('resource').map(r=>r.name).filter(n=>/settings-[^/]*\.js/.test(n)).pop()||'');
+console.log('opened',opened,'picked',picked,'chunk',js.split('/').pop(),'out',out);
+await b.close();
