@@ -116,6 +116,7 @@ function Page() {
     const [selSlot, setSelSlot] = useState(0);
     const [zoom, setZoom] = useState(false);
     const fileRef = useRef<HTMLInputElement | null>(null);
+    const slotsRef = useRef<HTMLDivElement | null>(null);
     const pendingRef = useRef<{ n: string; slot: number }>({ n: '', slot: 0 });
 
     const pick = (n: string, slot: number) => {
@@ -132,13 +133,16 @@ function Page() {
         if (!f || !n) return;
         const url = URL.createObjectURL(f);
         const probe = new Image();
-        const store = (w: number, h: number) => setPhotos((cur) => {
+        // Jo, 31 Dec: the five slots sit under the preview, and on his phone that row was a scroll
+        // away, so a piece looked like it took one photo. Bring the row up as soon as a file lands.
+        const showSlots = () => requestAnimationFrame(() => slotsRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+        const store = (w: number, h: number) => { setPhotos((cur) => {
             const list = [...(cur[n] || [])];
             const was = list[slot];
             if (was) URL.revokeObjectURL(was.url);
             list[slot] = { file: f, url, w, h };
             return { ...cur, [n]: list };
-        });
+        }); showSlots(); };
         probe.onload = () => store(probe.naturalWidth, probe.naturalHeight);
         probe.onerror = () => store(0, 0);
         probe.src = url;
@@ -369,8 +373,24 @@ function Page() {
 )}
 
             {page === 'photos' && (
-<Section n={6} title="صور القطع" sub="كل قطعة بتاخد لحد ٥ صور. دوس على القطعة وهات صورتها من معرضك — الأصل بيتبعت مع «حفظ»، مفيش رفع ولا حاجة بتتخزن في أي سيرفر.">
+<Section n={6} title="صور القطع" sub="كل قطعة بتاخد لحد ٥ صور. دوس على القطعة أو على أي خانة فوق، وهات الصورة من معرضك — الأصل بيتبعت مع «حفظ»، مفيش رفع ولا حاجة بتتخزن في أي سيرفر.">
                 <input ref={fileRef} type="file" accept="image/*" onChange={onPicked} className="st-file" aria-label="اختار صورة القطعة" />
+
+                {/* the five slots, always on screen: how many are left is something he sees, not reads */}
+                <div className="st-slots" ref={slotsRef}>
+                    {[0, 1, 2, 3, 4].map((i) => {
+                        const sh = shotOf(selCard.n, i);
+                        return (
+                            <div key={i} className={'st-slot' + (i === selSlot ? ' on' : '') + (sh || i === 0 ? '' : ' empty')}>
+                                <button type="button" className="st-slot-b" onClick={() => { setSelSlot(i); setZoom(false); if (!sh && i > 0) pick(selCard.n, i); }} aria-label={`صورة ${i + 1}`}>
+                                    {sh ? <img src={sh.url} alt="" decoding="async" /> : i === 0 ? <img src={selCard.img} alt="" decoding="async" /> : <span className="st-slot-add" aria-hidden="true">+</span>}
+                                </button>
+                                <span className="st-slot-n">{i + 1}</span>
+                                {sh && i > 0 && <button type="button" className="st-slot-x" onClick={() => drop(selCard.n, i)} aria-label={`امسح صورة ${i + 1}`}>×</button>}
+                            </div>
+                        );
+                    })}
+                </div>
 
                 {/* the slot he is on, at the size the shop draws it, so sharp and soft are told apart here */}
                 <div className="st-shot">
@@ -396,22 +416,6 @@ function Page() {
                         <button type="button" className="st-btn st-btn-line st-btn-sm" onClick={() => setZoom((z) => !z)}>{zoom ? 'صغّرها' : 'شوفها بحجمها'}</button>
                         {selShot && selSlot > 0 && <button type="button" className="st-btn st-btn-line st-btn-sm" onClick={() => drop(selCard.n, selSlot)}>امسحها</button>}
                     </div>
-                </div>
-
-                {/* the five slots, always on screen: how many are left is something he sees, not reads */}
-                <div className="st-slots">
-                    {[0, 1, 2, 3, 4].map((i) => {
-                        const sh = shotOf(selCard.n, i);
-                        return (
-                            <div key={i} className={'st-slot' + (i === selSlot ? ' on' : '') + (sh || i === 0 ? '' : ' empty')}>
-                                <button type="button" className="st-slot-b" onClick={() => { setSelSlot(i); setZoom(false); if (!sh && i > 0) pick(selCard.n, i); }} aria-label={`صورة ${i + 1}`}>
-                                    {sh ? <img src={sh.url} alt="" decoding="async" /> : i === 0 ? <img src={selCard.img} alt="" decoding="async" /> : <span className="st-slot-add" aria-hidden="true">+</span>}
-                                </button>
-                                <span className="st-slot-n">{i + 1}</span>
-                                {sh && i > 0 && <button type="button" className="st-slot-x" onClick={() => drop(selCard.n, i)} aria-label={`امسح صورة ${i + 1}`}>×</button>}
-                            </div>
-                        );
-                    })}
                 </div>
 
                 <div className="st-photos">
