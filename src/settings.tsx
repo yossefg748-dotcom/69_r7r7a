@@ -36,10 +36,10 @@ const Seg = ({ value, opts, on }: { value: string; opts: { v: string; t: string 
 // The pace preview plays the real footfall recordings, spaced at the interval the slider is on, so
 // what he hears beside the control is the walk he is setting and not a stand-in click.
 const SOUNDS: { id: string; ar: string; en: string; load: () => Promise<{ STEP_TAKES: string[] }> }[] = [
-    { id: 'stone', ar: 'حجر · السلم', en: 'stone staircase', load: () => import('./stepSound') },
+    { id: 'stone', ar: 'حجر السلم', en: 'stone', load: () => import('./stepSound') },
     { id: 'parquet', ar: 'باركيه', en: 'parquet', load: () => import('./steps-parquet') },
     { id: 'concrete', ar: 'خرسانة', en: 'concrete', load: () => import('./steps-concrete') },
-    { id: 'wood', ar: 'أرض خشب', en: 'wooden floor', load: () => import('./steps-wood') },
+    { id: 'wood', ar: 'أرض خشب', en: 'wood', load: () => import('./steps-wood') },
 ];
 const pacePlayer: { ctx: AudioContext | null; takes: Record<string, AudioBuffer[]>; load: Record<string, Promise<void>> } = { ctx: null, takes: {}, load: {} };
 const loadPaceTakes = async (ctx: AudioContext, id: string) => {
@@ -86,7 +86,7 @@ const hearPace = async (pace: number, id = 'stone') => {
     } catch { /* a preview that does not play is not a fault */ }
 };
 
-const Row = ({ label, hint, side, children }: { label: string; hint?: string; side?: React.ReactNode; children: React.ReactNode }) => (
+const Row = ({ label, hint, side, children }: { label: string; hint?: React.ReactNode; side?: React.ReactNode; children: React.ReactNode }) => (
     <div className="st-row">
         <div className="st-row-h"><b>{label}</b>{hint && <i>{hint}</i>}{side && <span className="st-row-side">{side}</span>}</div>
         {children}
@@ -498,11 +498,15 @@ function Page() {
 .st-sound{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid rgba(22,19,15,.12)}
 .st-sound:first-child{border-top:0}
 .st-sound-pick{flex:1;text-align:right;appearance:none;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
-.st-sound-pick b{display:block;font-size:15px}
-.st-sound-pick i{display:block;font-style:normal;font-size:12px;color:#6b6259;margin-top:2px;letter-spacing:.02em}
-.st-sound.on .st-sound-pick b{text-decoration:underline;text-underline-offset:3px}`}</style>
-                <Row label="صوت الخطوات · the step" hint="دوس على الاسم تختاره، وعلى «اسمعها» تسمعه قبل ما تختار">
-                    <div className="st-sounds">
+.st-sounds-cap{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:#6b6259}
+.st-sounds-cap i{display:block;font-style:normal;font-size:11.5px;letter-spacing:0;margin-top:3px}
+.st-sound-pick b{display:block;font-size:15px;white-space:nowrap}
+.st-sound-pick i{display:block;font-style:normal;font-size:12px;color:#6b6259;margin-top:2px;letter-spacing:.02em;white-space:nowrap}
+.st-sound.on .st-sound-pick b{text-decoration:underline;text-underline-offset:3px}
+.st-row-h b,.st-row-h i{white-space:nowrap}
+.st-pace-hear{width:100%;margin-top:14px;justify-content:center}`}</style>
+                <div className="st-sounds">
+                    <p className="st-sounds-cap">صوت الخطوات · the step <i>دوس على الاسم تختاره، وعلى «اسمعها» تسمعه</i></p>
                         {SOUNDS.map((x) => (
                             <div key={x.id} className={'st-sound' + (look.sound === x.id ? ' on' : '')}>
                                 <button type="button" className="st-sound-pick" onClick={() => patch({ sound: x.id })} aria-pressed={look.sound === x.id}>
@@ -511,14 +515,13 @@ function Page() {
                                 <button type="button" className="st-btn st-btn-line st-btn-sm" onClick={() => { void hearPace(look.pace, x.id); }}>اسمعها · hear it</button>
                             </div>
                         ))}
-                    </div>
-                </Row>
+                </div>
                 <Row
-                    label="سرعة الخطوات · step pace"
-                    hint={`×${look.pace.toFixed(2)} · خطوة كل ${Math.round(600 / look.pace)} مللي ثانية`}
-                    side={<button type="button" className="st-btn st-btn-line st-btn-sm" onClick={() => { void hearPace(look.pace, look.sound); }}>اسمعها · hear it</button>}
+                    label="سرعة الخطوات"
+                    hint={<span dir="ltr">{Math.round(600 / look.pace)} ms · ×{look.pace.toFixed(2)}</span>}
                 >
                     <input className="st-range" type="range" min={0.35} max={2.5} step={0.05} value={look.pace} onChange={(e) => patch({ pace: +e.target.value })} aria-label="سرعة الخطوات" />
+                    <button type="button" className="st-btn st-btn-line st-btn-sm st-pace-hear" onClick={() => { void hearPace(look.pace, look.sound); }}>اسمعها · hear it</button>
                 </Row>
             </Section>
             )}
