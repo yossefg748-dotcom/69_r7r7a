@@ -3287,7 +3287,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.6 2.6h1.9l1.7 7.3h7.1l1.3-5.2H5" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" /><circle cx="6.3" cy="12.9" r="1.05" fill="currentColor" /><circle cx="11.3" cy="12.9" r="1.05" fill="currentColor" /></svg>
                         {cart.length > 0 && <span className="gl-cart-count">{cart.length}</span>}
                     </button>
-                    <button type="button" className="gl-corner gl-topbtn" onClick={onAbout} aria-label="About us">about us<span className="gl-chev"> ›</span></button>
+                    <button type="button" className="gl-corner gl-topbtn" onClick={onAbout} aria-label="About">about<span className="gl-chev"> ›</span></button>
                 </div>
                 {/* the sound is already playing by the time this is visible: one plain word in the
                     corner, top left, that says whether it is on and turns it off. No box, no icon. */}
