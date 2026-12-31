@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core';
+const w=(t)=>new Promise(r=>setTimeout(r,t));
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const q=await b.newPage(); await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await q.evaluateOnNewDocument(()=>{Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true});Object.defineProperty(navigator,'share',{value:async()=>{},configurable:true});});
+await q.goto('https://69r7r7a.shop/settings/?p=photos',{waitUntil:'load',timeout:60000}); await w(1800);
+await q.screenshot({path:'/downloads/photos-slots.png'});
+const input=await q.$('input[type=file]');
+await q.click('.st-ph'); await input.uploadFile('/tmp/t1.jpg'); await w(800);
+await q.click('.st-slot:nth-child(2) .st-slot-b'); await input.uploadFile('/tmp/t2.jpg'); await w(900);
+await q.evaluate(()=>document.querySelector('.st-slots').scrollIntoView({block:'center'})); await w(500);
+await q.screenshot({path:'/downloads/photos-two.png'});
+const s=await q.evaluate(()=>({filled:[...document.querySelectorAll('.st-slot')].map((el,i)=>el.querySelector('img')?i+1:0).filter(Boolean),note:(document.querySelector('.st-note')||{}).textContent}));
+console.log(JSON.stringify(s));
+await b.close();

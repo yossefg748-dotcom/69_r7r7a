@@ -1297,7 +1297,12 @@ const stepByDistance = (dC: number) => {
     const stridePx = Math.max(200, ROOM.stride * corridorGeom().S * 0.92);
     if (!(stridePx > 1)) return;
     const rig = audioRig;
-    if (!rig || audioMuted || rig.ctx.state !== 'running' || !CFG.sound.steps) { walkSteps.acc = 0; walkSteps.first = false; return; }
+    if (!rig || audioMuted || !CFG.sound.steps) { walkSteps.acc = 0; walkSteps.first = false; return; }
+    // Jo, 31 Dec, on his iPhone: the steps made no sound at all. iOS parks the audio context the
+    // moment a scroll or a drag starts, and this page walks by dragging, so the context was asleep
+    // for the whole walk: every footfall was refused by the state check below and nothing ever
+    // asked for it back. Ask first, and let the next frame carry the step.
+    if (rig.ctx.state !== 'running') { keepAudioAwake(); walkSteps.acc = 0; walkSteps.first = false; return; }
     loadSteps(rig.ctx);
     // the hand goes down and the first pixel of travel is a step: no waiting for momentum to build
     if (walkSteps.first) {
@@ -1342,6 +1347,9 @@ const keepAudioAwake = () => {
     if (now - lastResumeAt < 500) return;
     lastResumeAt = now;
     try { if (rig.ctx.state !== 'running') void rig.ctx.resume().catch(() => {}); } catch { /* the next gesture will */ }
+    // the silent element is what keeps Web Audio audible while the ring/silent switch is on; if iOS
+    // stopped it, the whole page goes quiet even though the context says it is running
+    try { if (silentEl && silentEl.paused) void silentEl.play().catch(() => { /* the next gesture will */ }); } catch { /* optional */ }
 };
 
 let silentEl: HTMLAudioElement | null = null;
@@ -1396,6 +1404,11 @@ if (typeof document !== 'undefined') {
     document.addEventListener('touchstart', kick, true);
     document.addEventListener('touchend', kick, true);
     document.addEventListener('click', kick, true);
+    // iOS starts a scroll or a drag by parking the context, and there is no second touchstart
+    // during a long drag: ask again on the move, throttled inside keepAudioAwake
+    document.addEventListener('touchmove', () => keepAudioAwake(), { capture: true, passive: true });
+    document.addEventListener('pointermove', () => keepAudioAwake(), { capture: true, passive: true });
+    document.addEventListener('scroll', () => keepAudioAwake(), { capture: true, passive: true });
 }
 
 function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => void }) {
@@ -1872,6 +1885,9 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
               const dT = Math.max(4, nowMs - walkSteps.t);
               walkSteps.prev = c; walkSteps.t = nowMs;
               (window as unknown as { __camZ?: number }).__camZ = Math.round(c * 100) / 100;
+              // a phone that parked the audio while nothing was moving gets asked once more here,
+              // so the first step after a pause is heard instead of swallowed
+              keepAudioAwake();
               // the feet, counted off this frame's own camera travel
               stepByDistance(dC);
               // and the same travel in the one number the near work reads, so a fast flick still

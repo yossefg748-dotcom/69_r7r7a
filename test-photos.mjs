@@ -6,7 +6,7 @@ await q.evaluateOnNewDocument(()=>{
   Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true});
   Object.defineProperty(navigator,'share',{value:async(d)=>{window.__shared={text:d.text,files:(d.files||[]).map(f=>f.name)};},configurable:true});
 });
-await q.goto('http://127.0.0.1:8098/settings/?p=photos',{waitUntil:'load',timeout:60000}); await w(1500);
+await q.goto('https://69r7r7a.shop/settings/?p=photos',{waitUntil:'load',timeout:60000}); await w(1500);
 const input = await q.$('input[type=file]');
 const state = async (tag) => {
   const s = await q.evaluate(()=>({
