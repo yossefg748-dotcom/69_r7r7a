@@ -3289,10 +3289,6 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     </button>
                     <button type="button" className="gl-corner gl-topbtn" onClick={onAbout} aria-label="About us">about us<span className="gl-chev"> ›</span></button>
                 </div>
-                {/* one word in the corner, top left, that says whether the sound is on and turns it off:
-                    no box, no icon, nothing that explains itself. Jo: «انت متديش اوبشن» — this is the
-                    single control, and sound is already playing by the time it is visible. */}
-                <button type="button" className="gl-sound" onClick={toggleSound} aria-label={muted ? 'Turn the sound on' : 'Turn the sound off'} aria-pressed={!muted}>{muted ? 'الصوت · off' : 'الصوت · on'}</button>
                 <div className="gl-controls">
                     <button type="button" className="gl-btn" onClick={() => walk(-1)} onPointerDown={() => startHold(-1)} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}>‹ Back</button>
                     <button type="button" className="gl-btn" onClick={() => walk(1)} onPointerDown={() => startHold(1)} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}>Walk in ›</button>
@@ -4105,8 +4101,8 @@ function Hero({ onEnter, onAbout }: { onEnter: () => void; onAbout: () => void }
         <div className="gl-hero">
             <div className="gl-hero-center">
                 <video className="gl-hero-logo" src={heroVideo} poster={heroPoster} autoPlay muted loop playsInline preload="auto" aria-label="The 69 رحرحة logo, spinning in nickel — tap to enter the corridor" onClick={onEnter} style={{ cursor: "pointer" }} />
-                <button type="button" className="gl-shopnow" onClick={onEnter}>shop now</button>
-                <button type="button" className="gl-aboutlink" onClick={onAbout}>about us</button>
+                <button type="button" className="gl-shopnow" onClick={onEnter}>shop</button>
+                <button type="button" className="gl-aboutlink" onClick={onAbout}>about</button>
 
             </div>
         </div>

@@ -12,8 +12,8 @@ await q.evaluateOnNewDocument(()=>{window.__log={starts:0,ctxs:[]};
 await q.goto(base,{waitUntil:'load',timeout:60000}); await w(2500);
 await q.screenshot({path:'/tmp/s-intro.png'});
 // the shop now tap is the gesture: sound must be running right after it
-console.log('tap', await q.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/shop now/i.test(x.textContent)); if(e){e.click();return true;} return false;}));
+console.log('tap', await q.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^shop$/i.test(x.textContent.trim())); if(e){e.click();return true;} return false;}));
 await w(1500);
-console.log('audio', JSON.stringify(await q.evaluate(()=>({state:window.__log.ctxs[0]&&window.__log.ctxs[0].state,starts:window.__log.starts,toggle:(document.querySelector('.gl-sound')||{}).textContent||null,hints:[...document.querySelectorAll('*')].filter(e=>/تسمع|سويتش|سفاري/.test(e.textContent||'')&&e.children.length===0).length}))));
+console.log('audio', JSON.stringify(await q.evaluate(()=>({state:window.__log.ctxs[0]&&window.__log.ctxs[0].state,starts:window.__log.starts,toggle:document.querySelector('.gl-sound')?'present':'none',hints:[...document.querySelectorAll('*')].filter(e=>/تسمع|سويتش|سفاري/.test(e.textContent||'')&&e.children.length===0).length}))));
 await q.screenshot({path:'/tmp/s-corridor.png'});
 await b.close();
