@@ -4377,13 +4377,22 @@ const OF_ICONS: Record<string, JSX.Element> = {
     address: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" /><circle cx="12" cy="10" r="2.6" /></svg>,
     email: <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.6" width="17.6" height="12.8" rx="2.2" /><path d="M4 7l8 6 8-6" /></svg>,
 };
+const INSTINCT_ORDER_NUMBER = '+16503829469';
+const IS_IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
 function OrderSheet() {
     const [piece, setPiece] = useState<Piece | null>(null);
+    // Jo, 31 Dec: ORDER NOW stays the one plain control it was. It opens one quiet choice: the
+    // WhatsApp route that already exists, or confirming here, which hands the same order to the
+    // phone as a message to Instinct's own number, so it reaches him as a message from Instinct
+    // instead of him watching WhatsApp. Two lines of text, nothing boxed, nothing coloured.
+    const [route, setRoute] = useState<'choice' | 'whatsapp' | 'here' | 'sent' | 'failed'>('choice');
     const [f, setF] = useState({ name: '', phone: '', address: '', email: '' });
     const [gov, setGov] = useState(GOV_DEFAULT);
     const [err, setErr] = useState('');
+    const handed = useRef(false);
     useEffect(() => {
-        openOrderForm = (p) => { setPiece(p); setErr(''); };
+        openOrderForm = (p) => { setPiece(p); setRoute('choice'); setErr(''); handed.current = false; };
         return () => { openOrderForm = null; };
     }, []);
     useEffect(() => {
@@ -4394,19 +4403,25 @@ function OrderSheet() {
     }, [piece]);
     if (!piece) return null;
     const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => { setF({ ...f, [k]: e.target.value }); setErr(''); };
-    const send = () => {
+    const meta = splitMeta(piece.meta);
+    const abroad = gov === 'Outside Egypt';
+    const fee = abroad ? 0 : feeFor(gov);
+    const base = feeOfPrice(meta.price);
+    const ok = () => {
         const name = f.name.trim(), phone = f.phone.trim();
-        if (name.length < 2) { setErr('اكتب اسمك · please write your name'); return; }
-        if (!/[0-9]{6,}/.test(phone.replace(/[^0-9]/g, ''))) { setErr('رقم تليفون صحيح · a phone number we can reach'); return; }
-        const m = splitMeta(piece.meta);
-        const abroad = gov === 'Outside Egypt';
-        const fee = abroad ? 0 : feeFor(gov);
-        const base = feeOfPrice(m.price);
-        const lines = ['طلب · Order', `${piece.num} · ${piece.name}`, m.price, '',
+        if (name.length < 2) { setErr('اكتب اسمك · please write your name'); return false; }
+        if (!/[0-9]{6,}/.test(phone.replace(/[^0-9]/g, ''))) { setErr('رقم تليفون صحيح · a phone number we can reach'); return false; }
+        if (!abroad && !priced(gov)) { setErr('المحافظة دي مش متسعّرة · this place has no delivery price yet'); return false; }
+        if (!abroad && !f.address.trim()) { setErr('اكتب عنوانك · please write your address'); return false; }
+        return true;
+    };
+    const sendWhatsApp = () => {
+        if (!ok()) return;
+        const lines = ['طلب · Order', `${piece.num} · ${piece.name}`, meta.price, '',
             abroad ? 'من برة مصر · Ordering from outside Egypt' : `المحافظة · Governorate: ${gov}`,
             abroad ? 'ابعتلي تكلفة الشحن وطريقة الدفع من برة مصر · please send me the shipping cost and how to pay from abroad' : `التوصيل · Delivery: EGP ${fee}`,
-            ...(base ? [`الإجمالي · Total: EGP ${(base + fee).toLocaleString('en-US')}${abroad ? ` (${usdOf(base)}) + shipping` : ''}`] : []),
-            '', `الاسم · Name: ${name}`, `التليفون · Phone: ${phone}`];
+            ...(base && !abroad ? [`الإجمالي · Total: EGP ${(base + fee).toLocaleString('en-US')}`] : []),
+            '', `الاسم · Name: ${f.name.trim()}`, `التليفون · Phone: ${f.phone.trim()}`];
         if (f.address.trim()) lines.push(`العنوان · Address: ${f.address.trim()}`);
         if (f.email.trim()) lines.push(`الإيميل · Email: ${f.email.trim()}`);
         const url = `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(lines.join('\n'))}`;
@@ -4414,41 +4429,162 @@ function OrderSheet() {
         setPiece(null);
         setF({ name: '', phone: '', address: '', email: '' });
     };
-    const field = (k: keyof typeof f, label: string, ph: string, type = 'text') => (
-        <label className="gl-of-f">
-            <span className="gl-of-i">{OF_ICONS[k]}</span>
-            <input type={type} value={f[k]} onChange={set(k)} placeholder={ph} aria-label={label} inputMode={k === 'phone' ? 'tel' : k === 'email' ? 'email' : 'text'} autoComplete={k === 'name' ? 'name' : k === 'phone' ? 'tel' : k === 'email' ? 'email' : 'street-address'} />
+    // the order as it reaches Instinct: the piece, both its names, the price, the delivery from his
+    // own table, and the customer's three details. Arabic first, English under it.
+    const govAr = (GOVS.find((g) => g.en === gov) || { ar: gov }).ar;
+    const orderMessage = () => [
+        'أوردر جديد · New order — 69 رحرحه · 69 R7R7A',
+        `القطعة · Piece: ${piece.num} · ${piece.sub ? `${piece.sub} — ` : ''}${piece.name}`,
+        `السعر · Price: ${meta.price}`,
+        abroad
+            ? 'التوصيل · Delivery: برة مصر — الشحن يتحدد في المحادثة · outside Egypt, shipping quoted in the conversation'
+            : `التوصيل · Delivery: ${govAr} · ${gov} — EGP ${fee}`,
+        ...(base && !abroad ? [`الإجمالي · Total: EGP ${(base + fee).toLocaleString('en-US')}`] : []),
+        '',
+        `الاسم · Name: ${f.name.trim()}`,
+        `الموبايل · Phone: ${f.phone.trim()}`,
+        `العنوان · Address: ${f.address.trim()}${abroad ? '' : ` · ${govAr} · ${gov}`}`,
+        ...(f.email.trim() ? [`الإيميل · Email: ${f.email.trim()}`] : []),
+        '',
+        '1/1 · قطعة واحدة من واحدة · one of one',
+    ].join('\n');
+    const sendHere = () => {
+        if (!ok()) return;
+        const body = orderMessage();
+        // iOS opens Messages with the order; an Android phone cannot read an SMS sent to Instinct,
+        // so there the same text goes to Jo's WhatsApp instead of a dead end.
+        const url = IS_IOS
+            ? `sms:${INSTINCT_ORDER_NUMBER}?&body=${encodeURIComponent(body)}`
+            : `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(body)}`;
+        handed.current = false;
+        const onVis = () => { if (document.visibilityState === 'hidden') handed.current = true; };
+        document.addEventListener('visibilitychange', onVis);
+        // the page only says "confirmed" if the phone actually left for the message app
+        window.setTimeout(() => {
+            document.removeEventListener('visibilitychange', onVis);
+            setRoute(handed.current ? 'sent' : 'failed');
+        }, 2600);
+        // an anchor click, not location.href: iOS opens Messages from the link itself, and the
+        // link stays inspectable, which is how the order text can be checked before it ships
+        try {
+            const a = document.createElement('a');
+            a.href = url; a.rel = 'noopener';
+            document.body.appendChild(a); a.click(); a.remove();
+        } catch { setRoute('failed'); }
+    };
+    const plainField = (k: keyof typeof f, label: string, ph: string, type = 'text') => (
+        <label className="gl-of-plain">
             <b>{label}</b>
+            <input type={type} value={f[k]} onChange={set(k)} placeholder={ph} aria-label={label} dir="auto"
+                inputMode={k === 'phone' ? 'tel' : k === 'email' ? 'email' : 'text'} autoComplete={k === 'phone' ? 'tel' : k === 'email' ? 'email' : 'on'} />
         </label>
     );
+    const govRow = (
+        <label className="gl-of-plain">
+            <b>المحافظة · Governorate</b>
+            <select value={gov} onChange={(e) => { setGov(e.target.value); setErr(''); }} aria-label="Governorate">
+                {GOVS.filter((g) => priced(g.en)).map((g) => <option key={g.en} value={g.en}>{g.ar} · {g.en} · EGP {feeFor(g.en)}</option>)}
+                <option value="Outside Egypt">خارج مصر · Outside Egypt · على واتساب</option>
+            </select>
+        </label>
+    );
+    const sum = (
+        <p className="gl-of-lead" style={{ margin: '10px 0 0' }}>
+            التوصيل · Delivery <b>{abroad ? 'يتحدد في المحادثة · quoted in the conversation' : `EGP ${fee}`}</b>
+            {base && !abroad ? <> · الإجمالي · Total <b>EGP {(base + fee).toLocaleString('en-US')}</b></> : null}
+        </p>
+    );
     return (
-        <div className="gl-of" role="dialog" aria-modal="true" aria-label="Order details" onClick={(e) => { if (e.target === e.currentTarget) setPiece(null); }}>
+        <div className="gl-of" role="dialog" aria-modal="true" aria-label="Order" onClick={(e) => { if (e.target === e.currentTarget) setPiece(null); }}>
+            <style>{`.gl-of-choice{display:block;width:100%;text-align:right;appearance:none;background:none;border:0;padding:14px 0;font:inherit;color:inherit;cursor:pointer;border-top:1px solid rgba(22,19,15,.14)}
+.gl-of-choice:first-of-type{border-top:0}
+.gl-of-choice i{display:block;font-style:normal;font-size:12px;color:#6b6259;margin-top:2px;letter-spacing:.02em}
+.gl-of-plain{display:block;margin:0 0 12px}
+.gl-of-plain b{display:block;font-size:12px;letter-spacing:.06em;color:#6b6259;margin-bottom:4px;font-weight:600}
+.gl-of-plain input,.gl-of-plain select{width:100%;appearance:none;background:none;border:0;border-bottom:1px solid rgba(22,19,15,.22);border-radius:0;padding:8px 0;font:inherit;color:inherit}
+.gl-of-plain input:focus,.gl-of-plain select:focus{outline:none;border-bottom-color:#16130f}`}</style>
             <div className="gl-of-card">
                 <button type="button" className="gl-of-x" onClick={() => setPiece(null)} aria-label="Close">×</button>
-                <h3 dir="auto"><bdi>{piece.num}</bdi> · <bdi>{piece.name}</bdi></h3>
-                {(piece as unknown as { sub?: string }).sub ? <p className="gl-of-sub" lang="ar" dir="rtl">{(piece as unknown as { sub?: string }).sub}</p> : null}
-                <p className="gl-of-price">{splitMeta(piece.meta).price}</p>
-                <p className="gl-of-lead">اكتب بياناتك ويوصلك الطلب على واتساب · your details, then it goes to WhatsApp</p>
-                {field('name', 'الاسم · Name', 'اسمك')}
-                {field('phone', 'التليفون · Phone', '01…', 'tel')}
-                {field('address', 'العنوان · Address', 'العنوان بالتفصيل')}
-                <label className="gl-of-f gl-of-gov">
-                    <span className="gl-of-i">{OF_ICONS.place}</span>
-                    <select value={gov} onChange={(e) => { setGov(e.target.value); setErr(''); }} aria-label="Governorate">
-                        {GOVS.filter((g) => priced(g.en)).map((g) => <option key={g.en} value={g.en}>{g.ar} · {g.en} · EGP {feeFor(g.en)}</option>)}
-                        <option value="Outside Egypt">خارج مصر · Outside Egypt · on WhatsApp</option>
-                    </select>
-                    <b>المحافظة · Governorate</b>
-                </label>
-                {field('email', 'الإيميل · Email', 'you@example.com', 'email')}
-                <div className="gl-of-sum">
-                    <span className="gl-of-deliv">التوصيل · Delivery <i>{gov === 'Outside Egypt' ? 'على واتساب · on WhatsApp' : priced(gov) ? `EGP ${feeFor(gov)}` : '—'}</i></span>
-                    {feeOfPrice(splitMeta(piece.meta).price) > 0 && <span className="gl-of-total">الإجمالي · Total <b>EGP {(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov)).toLocaleString('en-US')}</b> <span className="gl-usd">{usdOf(feeOfPrice(splitMeta(piece.meta).price) + feeFor(gov))}</span></span>}
-                </div>
-                {gov === 'Outside Egypt' && <p className="gl-of-lead">بنشحن لكل العالم. ابعت الطلب وهيوصلك على واتساب تكلفة الشحن وطريقة الدفع من بلدك · We ship worldwide: send the order and the shipping cost and how to pay from your country come to you on WhatsApp.</p>}
-                {gov === 'Outside Egypt' && <BankBox waHref={`https://wa.me/${ORDER_PHONE}`} />}
-                {err && <p className="gl-of-err">{err}</p>}
-                <button type="button" className="gl-of-send" onClick={send}>أرسل على واتساب · Send on WhatsApp</button>
+                {route === 'sent' ? (
+                    <>
+                        <h3>الأوردر اتأكد ✓</h3>
+                        <p className="gl-of-sub" dir="ltr">Your order is confirmed</p>
+                        <p className="gl-of-lead">هنكلمك قريب على الرقم اللي كتبته. شكرًا إنك اخترت قطعة واحدة من واحدة.</p>
+                        <p className="gl-of-lead" dir="ltr">We&apos;ll be in touch soon on the number you gave. Thank you for choosing a one-of-one piece.</p>
+                        <button type="button" className="gl-of-choice" onClick={() => setPiece(null)}>تمام · done</button>
+                    </>
+                ) : route === 'failed' ? (
+                    <>
+                        <h3>الأوردر ماوصلش</h3>
+                        <p className="gl-of-sub" dir="ltr">The order did not go through</p>
+                        <p className="gl-of-lead">الرسالة ماتفتحتش على تليفونك، فالأوردر لسه مااتبعتش. جرّب تاني، أو ابعتها على واتساب.</p>
+                        <p className="gl-of-lead" dir="ltr">The message never opened on your phone, so nothing was sent. Try again, or send it on WhatsApp.</p>
+                        <button type="button" className="gl-of-choice" onClick={sendHere}>جرّب تاني · try again</button>
+                        <button type="button" className="gl-of-choice" onClick={() => { setRoute('whatsapp'); setErr(''); }}>ابعتها على واتساب · send it on WhatsApp</button>
+                    </>
+                ) : (
+                    <>
+                        <h3 dir="auto"><bdi>{piece.num}</bdi> · <bdi>{piece.name}</bdi></h3>
+                        {piece.sub ? <p className="gl-of-sub" dir="ltr">{piece.sub}</p> : null}
+                        <p className="gl-of-price">{meta.price}</p>
+                        {route === 'choice' && (
+                            <>
+                                <p className="gl-of-lead">أكد الأوردر على واتساب، أو هنا من غير ما تسيب الصفحة.</p>
+                                <p className="gl-of-lead" dir="ltr">Confirm on WhatsApp, or right here without leaving the page.</p>
+                                <button type="button" className="gl-of-choice" onClick={() => { setRoute('whatsapp'); setErr(''); }}>
+                                    كمّل على واتساب · continue on WhatsApp
+                                </button>
+                                <button type="button" className="gl-of-choice" onClick={() => { setRoute('here'); setErr(''); }}>
+                                    أكد هنا · confirm here
+                                    <i>الأوردر بيوصل لإينستنكت على طول · it reaches Instinct straight away</i>
+                                </button>
+                            </>
+                        )}
+                        {route === 'whatsapp' && (
+                            <>
+                                <p className="gl-of-lead">اكتب بياناتك ويوصلك الطلب على واتساب · your details, then it goes to WhatsApp</p>
+                                <label className="gl-of-f">
+                                    <span className="gl-of-i">{OF_ICONS.name}</span>
+                                    <input value={f.name} onChange={set('name')} placeholder="اسمك" aria-label="الاسم · Name" autoComplete="name" />
+                                    <b>الاسم · Name</b>
+                                </label>
+                                <label className="gl-of-f">
+                                    <span className="gl-of-i">{OF_ICONS.phone}</span>
+                                    <input type="tel" inputMode="tel" value={f.phone} onChange={set('phone')} placeholder="01…" aria-label="التليفون · Phone" autoComplete="tel" />
+                                    <b>التليفون · Phone</b>
+                                </label>
+                                <label className="gl-of-f">
+                                    <span className="gl-of-i">{OF_ICONS.address}</span>
+                                    <input value={f.address} onChange={set('address')} placeholder="العنوان بالتفصيل" aria-label="العنوان · Address" />
+                                    <b>العنوان · Address</b>
+                                </label>
+                                <label className="gl-of-f gl-of-gov">
+                                    <span className="gl-of-i">{OF_ICONS.place}</span>
+                                    <select value={gov} onChange={(e) => { setGov(e.target.value); setErr(''); }} aria-label="Governorate">
+                                        {GOVS.filter((g) => priced(g.en)).map((g) => <option key={g.en} value={g.en}>{g.ar} · {g.en} · EGP {feeFor(g.en)}</option>)}
+                                        <option value="Outside Egypt">خارج مصر · Outside Egypt · on WhatsApp</option>
+                                    </select>
+                                    <b>المحافظة · Governorate</b>
+                                </label>
+                                {err && <p className="gl-of-err">{err}</p>}
+                                <button type="button" className="gl-of-send" onClick={sendWhatsApp}>أرسل على واتساب · Send on WhatsApp</button>
+                            </>
+                        )}
+                        {route === 'here' && (
+                            <>
+                                <p className="gl-of-lead">اكتب بياناتك، وهنبعت الأوردر لإينستنكت على طول، وهو اللي يكلمك.</p>
+                                <p className="gl-of-lead" dir="ltr">Your details, and the order goes straight to Instinct, who will get back to you.</p>
+                                {plainField('name', 'الاسم · Name', 'اسمك')}
+                                {plainField('phone', 'الموبايل · Phone', '01…', 'tel')}
+                                {govRow}
+                                {plainField('address', 'العنوان · Address', 'المحافظة، الشارع، رقم العمارة')}
+                                {sum}
+                                {err && <p className="gl-of-err">{err}</p>}
+                                <button type="button" className="gl-of-send" onClick={sendHere}>ابعت الأوردر · Send the order</button>
+                            </>
+                        )}
+                    </>
+                )}
             </div>
         </div>
     );
