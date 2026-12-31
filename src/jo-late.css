@@ -193,6 +193,17 @@ html body .gl-scene .gl-frame[data-live="1"] .gl-mat img.gl-front {
     filter: drop-shadow(0 2px 2px rgba(26,22,18,.32)) drop-shadow(0 5px 7px rgba(26,22,18,.13)) !important;
 }
 
+/* Jo, 31 Dec: «لما اسكرول و اتحرك، القطعة اللي بتتحرك لقدام عايز ارمي خلفها ضل خفيف» — the work that
+   comes forward throws one light shadow behind it, so it has depth and moves like a real thing. It is
+   cast from the garment's own silhouette, not from the photo's rectangle: a plate behind a white
+   product shot reads as a grey box, which is the halo he does not want. Only the work he is at and
+   the one he is reaching carry it - the two that already carry the contact shadow - and the filter
+   is the same one that was already being re-rastered for them, with one long soft pass added. */
+html body .gl-scene .gl-frame[data-live="1"] .gl-mat img.gl-front,
+html body .gl-scene .gl-frame[data-near="1"] .gl-mat img.gl-front {
+    filter: drop-shadow(0 2px 2px rgba(26,22,18,.30)) drop-shadow(7px 12px 18px rgba(26,22,18,.20)) !important;
+}
+
 /* The All page is a static page of 37 works: it should scroll like one. Nothing here runs on
    scroll. */
 html body .gl-all-grid { contain: layout style !important; }

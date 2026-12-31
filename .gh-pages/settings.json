@@ -1,5 +1,7 @@
 {
   "v": 1,
-  "savedAt": null,
-  "look": {}
+  "savedAt": "2026-12-31T02:25:00.000Z",
+  "look": {
+    "pace": 1.95
+  }
 }

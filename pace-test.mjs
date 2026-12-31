@@ -8,7 +8,7 @@ await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasT
 await q.evaluateOnNewDocument(()=>{window.__steps=0;
   const S=window.AudioBufferSourceNode.prototype.start;
   window.AudioBufferSourceNode.prototype.start=function(...a){try{const d=this.buffer?this.buffer.duration/(this.playbackRate.value||1):9; if(d<0.4) window.__steps++;}catch{} return S.apply(this,a);};});
-await q.goto('http://127.0.0.1:8099/',{waitUntil:'load',timeout:60000}); await w(2200);
+await q.goto((process.env.BASE||'http://127.0.0.1:8099')+'/',{waitUntil:'load',timeout:60000}); await w(2200);
 await q.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^shop$/i.test(x.textContent.trim())); e&&e.click();});
 await w(2500);
 const t=q.touchscreen;
