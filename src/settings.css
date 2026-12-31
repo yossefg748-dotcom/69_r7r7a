@@ -26,13 +26,13 @@ body {
 .st-prev-tag { position: absolute; inset-inline-start: 16px; bottom: 8px; font-size: 10px; letter-spacing: .18em; opacity: .45; text-transform: uppercase; }
 
 .st-sec { margin: 22px 0 0; padding: 16px; border: 1px solid #e6e1d8; border-radius: 16px; background: #fff; }
-.st-sec-h { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.st-sec-h { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
 .st-n { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; background: #16130f; color: #fff; font-size: 12.5px; display: grid; place-items: center; font-weight: 700; }
 .st-sec-h h2 { margin: 0 0 2px; font-size: 16.5px; }
 .st-sec-h p { margin: 0; font-size: 12.5px; line-height: 18px; color: #6b6259; }
 
-.st-row { padding: 12px 0; border-top: 1px solid #f0ece4; }
-.st-row:first-of-type { border-top: none; }
+.st-row { padding: 14px 0; border-top: 1px solid #f0ece4; }
+.st-row:first-of-type { border-top: none; padding-top: 4px; }
 .st-row-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .st-row-h b { font-size: 14px; font-weight: 600; }
 .st-row-h i { font-size: 12px; color: #6b6259; font-style: normal; }

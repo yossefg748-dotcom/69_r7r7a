@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const w=(t)=>new Promise(r=>setTimeout(r,t));
+const UA='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const q=await b.newPage(); await q.setUserAgent(UA);
+await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await q.goto('http://127.0.0.1:8099/',{waitUntil:'load',timeout:60000}); await w(2400);
+console.log('intro buttons', await q.evaluate(()=>[...document.querySelectorAll('button')].map(b=>b.textContent.trim()).filter(Boolean).slice(0,8)));
+await q.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^shop$/i.test(x.textContent.trim())); e&&e.click();}); await w(2000);
+console.log('corridor', await q.evaluate(()=>({frames:document.querySelectorAll('.gl-frame').length, labels:[...document.querySelectorAll('.gl-frame')].slice(0,3).map(f=>f.textContent.trim().slice(0,20))})));
+await q.evaluate(()=>{const f=document.querySelector('.gl-frame'); f&&f.click();}); await w(1800);
+console.log('piece page', await q.evaluate(()=>({btns:[...document.querySelectorAll('button')].map(b=>b.textContent.trim()).filter(Boolean).slice(0,10), h1:document.querySelector('h1')?.textContent})));
+await b.close();

@@ -294,7 +294,7 @@ function Page() {
                     {page === 'hub' ? (
                         <>
                             <h1>إعدادات الموقع</h1>
-                            <p>كل حاجة في صفحتها. افتح اللي انت عايزه، ظبّطه، وبعدين «حفظ» — التغيير بيظهر لكل الزوار، مفيش كود تنسخه.</p>
+                            <p>افتح اللي انت عايزه، ظبّطه، واضغط «حفظ» — التغيير بيظهر لكل الزوار.</p>
                         </>
                     ) : (
                         <>
@@ -344,7 +344,7 @@ function Page() {
             )}
 
             {page === 'type' && (
-<Section n={1} title="الخطوط" sub="خط الموقع كله، وحجمه، والمسافات بين الحروف والسطور.">
+<Section n={1} title="الخطوط" sub="خط الموقع وحجمه والمسافات.">
                 <Row label="خط الموقع" hint="كل خط هنا مرسوم بحروفه — دوس عليه وهو بيطبق على الموقع كله">
                     <div className="st-fonts">
                         {FONTS.map((f) => (
@@ -407,14 +407,14 @@ function Page() {
 )}
 
             {page === 'place' && (
-<Section n={4} title="المكان" sub="الكلام فين في أول صفحة، والكلام فين في صفحة القطعة.">
+<Section n={4} title="المكان" sub="مكان الكلام في أول صفحة وصفحة القطعة.">
                 <Row label="كلام أول صفحة"><Seg value={look.hero} opts={HERO} on={(v) => patch({ hero: v as Look['hero'] })} /></Row>
                 <Row label="كلام صفحة القطعة"><Seg value={look.pv} opts={PV} on={(v) => patch({ pv: v as Look['pv'] })} /></Row>
             </Section>
 )}
 
             {page === 'layout' && (
-<Section n={5} title="التوزيع" sub="الأعمدة والمسافات في صفحة All، والمسافة بين القطع في الممر.">
+<Section n={5} title="التوزيع" sub="الأعمدة والمسافات في All، والمسافة بين القطع في الممر.">
                 <Row label="عدد الأعمدة في All"><Seg value={look.cols} opts={COLS} on={(v) => patch({ cols: v as Look['cols'] })} /></Row>
                 <Row label="المسافة بين الكروت"><Seg value={look.gap} opts={GAP} on={(v) => patch({ gap: v as Look['gap'] })} /></Row>
                 <Row label="المسافة في الممر" hint="الممر بيرجع لأوله لما تغيّرها"><Seg value={look.wallGap} opts={GAP} on={(v) => patch({ wallGap: v as Look['wallGap'] })} /></Row>
@@ -431,7 +431,7 @@ function Page() {
 )}
 
             {page === 'photos' && (
-<Section n={6} title="صور القطع" sub="كل قطعة بتاخد لحد ٥ صور. دوس على القطعة أو على أي خانة فوق، وهات الصورة من معرضك — الأصل بيتبعت مع «حفظ»، مفيش رفع ولا حاجة بتتخزن في أي سيرفر.">
+<Section n={6} title="صور القطع" sub="لحد ٥ صور للقطعة. دوس على أي خانة وهاتها من معرضك، والأصل بيتبعت مع «حفظ».">
                 <input ref={fileRef} type="file" accept="image/*" onChange={onPicked} className="st-file" aria-label="اختار صورة القطعة" />
 
                 {/* the five slots, always on screen: how many are left is something he sees, not reads */}
@@ -497,7 +497,7 @@ function Page() {
 )}
 
             {page === 'pace' && (
-<Section n={8} title="الصوت" sub="كل صوت هنا تسجيل حقيقي لكعب رجالي على أرض حقيقية، مقصوص خطوة خطوة — مفيش صوت مصنوع. اللي تختاره هو اللي بيمشي بيه الموقع.">
+<Section n={8} title="الصوت" sub="كل صوت تسجيل حقيقي، مقصوص خطوة خطوة. اللي تختاره هو اللي بيمشي بيه الموقع.">
                 <style>{`.st-sounds{display:grid;gap:2px}
 .st-sound{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid rgba(22,19,15,.12)}
 .st-sound:first-child{border-top:0}
@@ -531,7 +531,7 @@ function Page() {
             )}
 
             {page === 'text' && (
-<Section n={7} title="النصوص" sub="كلام صفحة عن البراند — العربي والإنجليزي. سيب خانة فاضية وهياخد النص الأصلي.">
+<Section n={7} title="النصوص" sub="كلام صفحة البراند. سيب خانة فاضية وهياخد النص الأصلي.">
                 <Row label="السطر الصغير تحت العنوان">
                     <input className="st-input" value={texts.sub} onChange={(e) => setTexts({ ...texts, sub: e.target.value })} placeholder="رحرحة — who we are, why we upcycle, where we stand" />
                 </Row>

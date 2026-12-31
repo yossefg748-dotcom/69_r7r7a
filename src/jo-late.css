@@ -421,6 +421,13 @@ html.gl-door-near body .gl-endwall .gl-door-enter { opacity: 1; }
 html body .gl-scene .gl-frame:not([data-live="1"]):not([data-near="1"]) .gl-mat img.gl-front { filter: none !important; }
 html body .gl-frame .gl-halo { will-change: auto !important; animation: none !important; }
 
+/* One rhythm on the order panel and the confirm form: 8px from a heading to its line, 20px from a
+   block to the next, 14px above a field and 12px under it, and every button on the same 14px. */
+html body .gl-of .gl-of-plain { margin: 0 !important; padding: 14px 0 12px !important; }
+html body .gl-of .gl-of-plain b { margin-bottom: 6px !important; }
+html body .gl-of .gl-of-choice { padding: 14px 0 !important; }
+html body .gl-of .gl-of-sum { margin: 16px 0 0 !important; }
+
 /* Dollar guide next to EGP prices, and the shipping & orders block on the archive page */
 .gl-price-usd { font-size: 12.5px; color: #6b665e; margin-top: 2px; letter-spacing: .02em; }
 .gl-usd { font-size: .8em; font-weight: 500; color: #6b665e; margin-left: 6px; letter-spacing: 0; white-space: nowrap; }
@@ -572,11 +579,11 @@ html body .gl-stage img { animation: glFadeIn .35s ease both !important; will-ch
    apart, the delivery line stays quiet, and the total sits directly under it, larger than the
    piece price. */
 html body .gl-of-card { padding: 26px 22px calc(26px + env(safe-area-inset-bottom, 0px)) !important; }
-html body .gl-of-card h3 { margin: 0 34px 2px 0 !important; font-size: 20px !important; line-height: 1.35 !important; }
-html body .gl-of-sub { margin: 0 0 10px !important; font-size: 14px !important; color: #4a453e !important; line-height: 1.5 !important; }
-html body .gl-of-price { margin: 0 0 6px !important; font-size: 14px !important; font-weight: 600 !important; letter-spacing: .04em !important; color: #4a453e !important; }
-html body .gl-of-lead { margin: 0 0 22px !important; font-size: 12.5px !important; line-height: 1.6 !important; }
-html body .gl-of-f { padding: 16px 0 12px !important; margin-bottom: 6px !important; column-gap: 14px !important; }
+html body .gl-of-card h3 { margin: 0 34px 8px 0 !important; font-size: 20px !important; line-height: 1.35 !important; }
+html body .gl-of-sub { margin: 0 0 8px !important; font-size: 14px !important; color: #4a453e !important; line-height: 1.5 !important; }
+html body .gl-of-price { margin: 0 0 8px !important; font-size: 14px !important; font-weight: 600 !important; letter-spacing: .04em !important; color: #4a453e !important; }
+html body .gl-of-lead { margin: 0 0 20px !important; font-size: 12.5px !important; line-height: 1.6 !important; }
+html body .gl-of-f { padding: 14px 0 12px !important; margin-bottom: 0 !important; column-gap: 14px !important; }
 html body .gl-of-f b { font-size: 10px !important; letter-spacing: .16em !important; margin-bottom: 5px !important; }
 html body .gl-of-f input, html body .gl-of-gov select { font-size: 17px !important; line-height: 1.5 !important; }
 html body .gl-of-sum { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 0 !important;
@@ -593,7 +600,7 @@ html body .gl-of-total b { display: block !important; font-size: 30px !important
     text-transform: none !important; color: #16130f !important; line-height: 1.1 !important; }
 html body .gl-of-total .gl-usd { grid-column: 2 !important; justify-self: end !important; margin-top: 3px !important;
     font-size: 12px !important; letter-spacing: .02em !important; color: #8a857c !important; }
-html body .gl-of-send { margin-top: 26px !important; padding: 17px 18px !important; }
+html body .gl-of-send { margin-top: 20px !important; padding: 17px 18px !important; }
 
 /* Jo, 26 Dec: on the piece page the work stays whole and large and the sales text under it scrolls.
    The bar that carries Back and Walk in keeps its own band at the bottom: the panel's scroll area

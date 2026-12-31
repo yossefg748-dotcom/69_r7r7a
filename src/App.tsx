@@ -4526,17 +4526,13 @@ function OrderSheet() {
                 {route === 'sent' ? (
                     <>
                         <h3>الأوردر اتأكد ✓</h3>
-                        <p className="gl-of-sub" dir="ltr">Your order is confirmed</p>
-                        <p className="gl-of-lead">هنكلمك قريب على الرقم اللي كتبته. شكرًا إنك اخترت قطعة واحدة من واحدة.</p>
-                        <p className="gl-of-lead" dir="ltr">We&apos;ll be in touch soon on the number you gave. Thank you for choosing a one-of-one piece.</p>
+                        <p className="gl-of-lead">هنكلمك قريب على الرقم اللي كتبته.</p>
                         <button type="button" className="gl-of-choice" onClick={() => setPiece(null)}>تمام · done</button>
                     </>
                 ) : route === 'failed' ? (
                     <>
                         <h3>الأوردر ماوصلش</h3>
-                        <p className="gl-of-sub" dir="ltr">The order did not go through</p>
-                        <p className="gl-of-lead">الرسالة ماتفتحتش على تليفونك، فالأوردر لسه مااتبعتش. جرّب تاني، أو ابعتها على واتساب.</p>
-                        <p className="gl-of-lead" dir="ltr">The message never opened on your phone, so nothing was sent. Try again, or send it on WhatsApp.</p>
+                        <p className="gl-of-lead">الرسالة ماتفتحتش. جرّب تاني، أو ابعت على واتساب.</p>
                         <button type="button" className="gl-of-choice" onClick={sendHere}>جرّب تاني · try again</button>
                         <button type="button" className="gl-of-choice" onClick={() => { setRoute('whatsapp'); setErr(''); }}>ابعتها على واتساب · send it on WhatsApp</button>
                     </>
@@ -4547,20 +4543,16 @@ function OrderSheet() {
                         <p className="gl-of-price">{meta.price}</p>
                         {route === 'choice' && (
                             <>
-                                <p className="gl-of-lead">أكد الأوردر على واتساب، أو هنا من غير ما تسيب الصفحة.</p>
-                                <p className="gl-of-lead" dir="ltr">Confirm on WhatsApp, or right here without leaving the page.</p>
                                 <button type="button" className="gl-of-choice" onClick={() => { setRoute('whatsapp'); setErr(''); }}>
                                     كمّل على واتساب · continue on WhatsApp
                                 </button>
                                 <button type="button" className="gl-of-choice" onClick={() => { setRoute('here'); setErr(''); }}>
                                     أكد هنا · confirm here
-                                    <i>الأوردر بيوصل لإينستنكت على طول · it reaches Instinct straight away</i>
                                 </button>
                             </>
                         )}
                         {route === 'whatsapp' && (
                             <>
-                                <p className="gl-of-lead">اكتب بياناتك ويوصلك الطلب على واتساب · your details, then it goes to WhatsApp</p>
                                 <label className="gl-of-f">
                                     <span className="gl-of-i">{OF_ICONS.name}</span>
                                     <input value={f.name} onChange={set('name')} placeholder="اسمك" aria-label="الاسم · Name" autoComplete="name" />
@@ -4590,8 +4582,6 @@ function OrderSheet() {
                         )}
                         {route === 'here' && (
                             <>
-                                <p className="gl-of-lead">اكتب بياناتك، وهنبعت الأوردر لإينستنكت على طول، وهو اللي يكلمك.</p>
-                                <p className="gl-of-lead" dir="ltr">Your details, and the order goes straight to Instinct, who will get back to you.</p>
                                 {plainField('name', 'الاسم · Name', 'اسمك')}
                                 {plainField('phone', 'الموبايل · Phone', '01…', 'tel')}
                                 {govRow}

@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const w=(t)=>new Promise(r=>setTimeout(r,t));
+const UA='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const q=await b.newPage(); await q.setUserAgent(UA);
+await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await q.goto('http://127.0.0.1:8099/',{waitUntil:'load',timeout:60000}); await w(2400);
+await q.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^shop$/i.test(x.textContent.trim())); e&&e.click();}); await w(2200);
+await q.evaluate(()=>{const f=document.querySelector('.gl-frame'); f&&f.click();}); await w(2200);
+console.log('after frame', await q.evaluate(()=>[...document.querySelectorAll('button')].map(b=>b.textContent.trim().replace(/\s+/g,' ')).filter(Boolean).slice(0,6)));
+console.log('product btns', await q.evaluate(()=>[...document.querySelectorAll('button,a')].map(b=>b.textContent.trim().replace(/\s+/g,' ')).filter(Boolean).slice(0,14)));
+await q.screenshot({path:'/tmp/of-product.png'});
+await b.close();
