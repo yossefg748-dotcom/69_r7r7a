@@ -616,3 +616,12 @@ html body .gl-of-send { margin-top: 20px !important; padding: 17px 18px !importa
    control, and the last row is reached by scrolling the text the way the page already moves. */
 html .gl-pv { height: calc(100dvh - 56px) !important; max-height: calc(100dvh - 56px) !important; }
 html .gl-pv .gl-piece-img { height: calc(100dvh - 56px) !important; }
+
+
+/* Jo, 1 Jan: the hall is built behind the intro instead of inside the tap. The hall sits in its own
+   layer so the browser still paints it while the intro covers it, and the intro is an opaque sheet
+   above it - so the frame he sees the moment he taps is the finished hall at the entrance, not a
+   build. Nothing is hidden with visibility or opacity, because both of those postpone the paint to
+   the tap, which is the cost this removes. */
+.gl-hall { position: absolute; inset: 0; z-index: 1; will-change: transform; }
+.gl-veil { position: absolute; inset: 0; z-index: 3; background: var(--lk-w1, #fff); }

@@ -4645,6 +4645,25 @@ export function App() {
         return () => { on = false; };
     }, []);
     const [lookOpen, setLookOpen] = useState(SETTINGS_MODE);
+    // Jo, 1 Jan: «في لاج في الموقع». Measured at 4x CPU, the tap into the hall was 0.5 to 0.66 s of
+    // blocked main thread - React building thirty-six works, the wireframe and the first layout, all
+    // of it inside the tap. The hall is now built behind the intro while he is still looking at the
+    // logo, and the tap only takes the intro away. The screen is no longer keyed by the view, because
+    // a new key remounted the whole subtree and threw the built hall away.
+    const [prewarm, setPrewarm] = useState(false);
+    useEffect(() => {
+        if (EDIT_MODE || prewarm) return;
+        // a beat after the logo is up, then in idle time: he sees the mark turn before the hall is
+        // built under it, and the build lands in whatever slack the phone has rather than on top of
+        // the first frames of the intro
+        const idle = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+        let t = 0;
+        const fire = window.setTimeout(() => {
+            if (idle) idle(() => setPrewarm(true), { timeout: 1200 });
+            else setPrewarm(true);
+        }, 1400);
+        return () => { window.clearTimeout(fire); window.clearTimeout(t); };
+    }, [prewarm]);
     buildCorridor(look.wallGap);
     const appCls = appClasses(look);
     const [view, setView] = useState<View>(() => {
@@ -4675,16 +4694,24 @@ export function App() {
         <FileCard lang="en" dir="ltr">
             <OrderSheet />
             <div className={appCls + (EDIT_MODE && view === 'editor' ? ' gl-ed-mode' : '')} style={lookVars(look) as React.CSSProperties}>
-                <div key={view} className={`gl-screen ${leaving ? 'gl-out' : 'gl-in'}`}>
+                <div className={`gl-screen ${leaving ? 'gl-out' : 'gl-in'}`}>
                     {view === 'editor' && <Editor onPreview={() => {
                         stSet({ layout: JSON.stringify(exportLayout()), prev: true });
                         // a flag in the URL, so the gallery opens even if the stored state did not survive
                         try { const u = new URL(window.location.href); u.searchParams.set('edit', '1'); u.searchParams.set('pv', '1'); window.location.replace(u.toString()); }
                         catch { window.location.reload(); }
                     }} />}
-                    {view === 'hero' && <Hero onEnter={() => { ensureAudio(); go('gallery'); }} onAbout={() => { aboutFromRef.current = 'hero'; go('about'); }} />}
+                    {(prewarm || view === 'gallery') && (
+                        <div className="gl-hall" aria-hidden={view !== 'gallery'}>
+                            <Gallery key={'g-' + look.wallGap} onHouse={() => go('house')} onAbout={() => { aboutFromRef.current = 'gallery'; go('about'); }} />
+                        </div>
+                    )}
+                    {view === 'hero' && (
+                        <div className="gl-veil">
+                            <Hero onEnter={() => { ensureAudio(); go('gallery'); }} onAbout={() => { aboutFromRef.current = 'hero'; go('about'); }} />
+                        </div>
+                    )}
                     {view === 'about' && <About onBack={() => go(aboutFromRef.current)} />}
-                    {view === 'gallery' && <Gallery key={'g-' + look.wallGap} onHouse={() => go('house')} onAbout={() => { aboutFromRef.current = 'gallery'; go('about'); }} />}
                     {view === 'house' && <House onBack={() => go('gallery')} />}
                 </div>
                 {SETTINGS_MODE && !lookOpen && <button type="button" className="lk-gear" onClick={() => setLookOpen(true)}>⚙ الإعدادات</button>}
