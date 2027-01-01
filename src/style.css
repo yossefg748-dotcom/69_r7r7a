@@ -246,6 +246,9 @@ html:has(.gl-app), html:has(.gl-app) body { overflow-x: hidden; }
 .gl-doorvoid { transform: translate(-50%, -50%) translateZ(-60px) scale(1.128); }
 
 .gl-hero-logo { width: 104px; max-width: 42%; height: auto; aspect-ratio: 1 / 1; pointer-events: none; position: relative; transform-style: preserve-3d; }
+/* Jo, 1 Jan: «لما ادوس عليه يدخلني علشوب علطول» - on the intro the mark itself is the way in. The
+   rule above keeps it out of the way inside the corridor, where the frame behind it is the target. */
+.gl-veil .gl-hero-logo { pointer-events: auto; cursor: pointer; }
 /* Jo, 1 Jan: the turn is 3D now, not a film. One sharp still of the piece and its back, turned in
    perspective by the compositor: no frames to decode, nothing to autoplay, and the metal stays
    sharp at any size because it is never resampled from a small cell. */
