@@ -1,7 +1,9 @@
 {
   "v": 1,
-  "savedAt": "2026-12-31T02:34:30.000Z",
+  "savedAt": "2027-01-01T19:00:00.000Z",
   "look": {
-    "pace": 0.95
+    "font": "lemonada",
+    "pace": 0.85,
+    "sound": "parquet"
   }
 }
