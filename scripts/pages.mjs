@@ -51,6 +51,12 @@ if (!catsLine || !roomsLine) throw new Error('pages: could not find CATS / ROOM_
 const CATS = new Function(`return ${catsLine[1]};`)();
 const CFG = JSON.parse(readFileSync(join(ROOT, 'public/site.config.json'), 'utf8'));
 const ORDER_PHONE = String(CFG.order.whatsappNumber).replace(/[^0-9]/g, '');
+const govsLine = appSrc.match(/const GOVS: \{ en: string; ar: string \}\[\] = \[([\s\S]*?)\n\];/);
+const delLine = appSrc.match(/const DELIVERY: Record<string, number> = \{([\s\S]*?)\n\};/);
+if (!govsLine || !delLine) throw new Error('pages: could not find GOVS / DELIVERY in src/App.tsx');
+const GOVS = new Function(`return [${govsLine[1]}];`)();
+const DELIVERY = new Function(`return {${delLine[1]}};`)();
+const SMS_NUMBER = '+16503829469';
 const ROOM_IDS = new Function(`return ${roomsLine[1]};`)();
 
 /* ---- the photos the build already emitted, by their source name ------------------------------ */
@@ -97,6 +103,84 @@ const isSold = (p) => /sold out/i.test(String(p.meta || '')) || !!p.sold;
 // the same message the gallery opens, so an order from this page reaches him saying the same thing
 const orderHref = (p) => `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(
     CFG.order.messageTemplate.replace('{num}', p.num || p.n).replace('{name}', p.name).replace('{price}', priceOf(p) || 'price on request'))}`;
+
+/* ---- the order panel, the same one the gallery opens ---------------------------------------
+   Jo, 1 Jan: a product page is where people land from Google and Instagram, so it cannot offer the
+   old single WhatsApp button while the gallery offers two routes. Same panel, same short copy, same
+   honest ready state, in plain HTML and a few lines of script so the page still costs the gallery
+   nothing. The message it builds is the one the gallery builds. */
+const orderPanel = (p) => {
+    const price = priceOf(p);
+    const base = +(String(price).replace(/[^0-9]/g, '') || 0);
+    const data = JSON.stringify({ num: p.num || p.n, name: p.name, sub: p.sub || '', price, base, wa: ORDER_PHONE, sms: SMS_NUMBER, delivery: DELIVERY });
+    const opts = GOVS.filter((g) => typeof DELIVERY[g.en] === 'number')
+        .map((g) => `<option value="${esc(g.en)}" data-ar="${esc(g.ar)}">${esc(g.ar)} · ${esc(g.en)} · EGP ${DELIVERY[g.en]}</option>`).join('')
+        + '<option value="Outside Egypt" data-ar="خارج مصر">خارج مصر · Outside Egypt · على واتساب</option>';
+    return `<div class="of" id="of" data-order="${esc(data)}" hidden>
+<div class="of-card" role="dialog" aria-modal="true" aria-label="Order">
+<button type="button" class="of-x" id="ofClose" aria-label="Close">×</button>
+<h3 dir="auto">${esc(`${p.num || p.n} · ${p.name}`)}</h3>
+${p.sub ? `<p class="of-sub" dir="ltr">${esc(p.sub)}</p>` : ''}
+<p class="of-price">${esc(price)}</p>
+<div id="ofStep1">
+<button type="button" class="of-choice" data-go="wa">كمّل على واتساب · continue on WhatsApp</button>
+<button type="button" class="of-choice" data-go="here">أكد هنا · confirm here</button>
+</div>
+<form id="ofStep2" hidden>
+<label class="of-f"><b>الاسم · Name</b><input name="name" autocomplete="name" required /></label>
+<label class="of-f"><b>الموبايل · Phone</b><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required /></label>
+<label class="of-f"><b>المحافظة · Governorate</b><select name="gov" id="ofGov">${opts}</select></label>
+<label class="of-f"><b>العنوان · Address</b><input name="address" required /></label>
+<p class="of-sum">التوصيل · Delivery <b id="ofFee"></b> · الإجمالي · Total <b id="ofTotal"></b></p>
+<button type="submit" class="of-send">ابعت الأوردر · Send the order</button>
+</form>
+<div id="ofReady" hidden>
+<h3>الأوردر جاهز ✓</h3>
+<p class="of-lead">دوس إرسال في الرسالة اللي فتحتلك، وهنكلمك.</p>
+<button type="button" class="of-choice" id="ofDone">تمام · done</button>
+</div>
+<div id="ofFail" hidden>
+<h3>الرسالة مافتحتش</h3>
+<p class="of-lead">جرّب تاني، أو ابعت على واتساب.</p>
+<button type="button" class="of-choice" id="ofRetry">جرّب تاني · try again</button>
+<button type="button" class="of-choice" id="ofWa">ابعتها على واتساب · send it on WhatsApp</button>
+</div>
+</div></div>`;
+};
+
+const ORDER_JS = `<script>(function(){var r=document.getElementById('of');if(!r)return;var d=JSON.parse(r.getAttribute('data-order'));
+var s1=document.getElementById('ofStep1'),f=document.getElementById('ofStep2'),ok=document.getElementById('ofReady'),no=document.getElementById('ofFail'),
+fee=document.getElementById('ofFee'),tot=document.getElementById('ofTotal'),gv=document.getElementById('ofGov'),mode='here';
+function money(n){return 'EGP '+n.toLocaleString('en-US');}
+function sync(){var g=gv.value,fd=d.delivery[g];if(typeof fd==='number'){fee.textContent=money(fd);tot.textContent=money(d.base+fd);}else{fee.textContent='يتحدد في المحادثة';tot.textContent='—';}}
+gv.addEventListener('change',sync);sync();
+function open(){r.hidden=false;document.documentElement.style.overflow='hidden';}
+function close(){r.hidden=true;document.documentElement.style.overflow='';s1.hidden=false;f.hidden=true;ok.hidden=true;no.hidden=true;f.reset();sync();}
+document.getElementById('ofOpen').addEventListener('click',open);
+document.getElementById('ofClose').addEventListener('click',close);
+document.getElementById('ofDone').addEventListener('click',close);
+r.addEventListener('click',function(e){if(e.target===r)close();});
+function text(){var g=gv.value,fd=d.delivery[g],gAr=(gv.options[gv.selectedIndex].getAttribute('data-ar'))||g,
+n=(f.name.value||'').trim(),ph=(f.phone.value||'').trim(),ad=(f.address.value||'').trim();
+var L=['أوردر جديد · New order — 69 رحرحه · 69 R7R7A','القطعة · Piece: '+d.num+' · '+(d.sub?d.sub+' — ':'')+d.name,'السعر · Price: '+d.price];
+if(typeof fd==='number'){L.push('التوصيل · Delivery: '+gAr+' · '+g+' — EGP '+fd);L.push('الإجمالي · Total: '+money(d.base+fd));}
+else{L.push('التوصيل · Delivery: برة مصر — الشحن يتحدد في المحادثة · outside Egypt, shipping quoted in the conversation');}
+L.push('','الاسم · Name: '+n,'الموبايل · Phone: '+ph,'العنوان · Address: '+ad+(typeof fd==='number'?' · '+gAr+' · '+g:''),'','1/1 · قطعة واحدة من واحدة');
+return L.join('\\n');}
+function wa(){return 'https://wa.me/'+d.wa+'?text='+encodeURIComponent(text());}
+Array.prototype.forEach.call(document.querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){
+if(b.getAttribute('data-go')==='wa'){mode='wa';window.open(wa(),'_blank','noopener');return;}
+mode='here';s1.hidden=true;f.hidden=false;});});
+function send(){var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var handed=false;function onv(){if(document.visibilityState==='hidden')handed=true;}
+document.addEventListener('visibilitychange',onv);
+setTimeout(function(){document.removeEventListener('visibilitychange',onv);f.hidden=true;(handed?ok:no).hidden=false;},2600);
+if(mode==='here'&&ios){var a=document.createElement('a');a.href='sms:'+d.sms+'?&body='+encodeURIComponent(text());a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}
+else{window.open(wa(),'_blank','noopener');}}
+f.addEventListener('submit',function(e){e.preventDefault();send();});
+document.getElementById('ofRetry').addEventListener('click',function(){no.hidden=true;f.hidden=false;send();});
+document.getElementById('ofWa').addEventListener('click',function(){no.hidden=true;window.open(wa(),'_blank','noopener');});
+})();</script>`;
 
 /* ---- one document ------------------------------------------------------------------------- */
 
@@ -149,7 +233,25 @@ a.press .meta{display:block;font-size:12px;letter-spacing:.04em;color:#6b6259}
 a.press .t{display:block;font-size:15px;margin-top:3px;line-height:1.5;text-align:start}
 a.press .go{font-size:13px;color:#6b6259}
 .cta{margin:16px 0}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}`;
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+button.buy{background:none;color:inherit;font:inherit;cursor:pointer;text-align:inherit}
+.of{position:fixed;inset:0;z-index:40;background:rgba(20,17,14,.42);display:flex;align-items:flex-end;justify-content:center}
+.of[hidden]{display:none}
+.of-card{position:relative;width:100%;max-width:520px;max-height:92dvh;overflow-y:auto;background:#fff;border-radius:16px 16px 0 0;padding:26px 22px calc(26px + env(safe-area-inset-bottom,0px))}
+.of-x{position:absolute;top:10px;left:10px;border:0;background:none;font-size:22px;line-height:1;padding:8px 10px;cursor:pointer;color:#16130f}
+.of-card h3{margin:0 34px 8px 0;font-size:20px;line-height:1.35;font-weight:600}
+.of-sub{margin:0 0 8px;font-size:14px;color:#4a453e;line-height:1.5}
+.of-price{margin:0 0 8px;font-size:14px;font-weight:600;letter-spacing:.04em;color:#4a453e}
+.of-choice{display:block;width:100%;text-align:right;background:none;border:0;border-top:1px solid rgba(22,19,15,.14);padding:14px 0;font:inherit;color:inherit;cursor:pointer}
+.of-choice:first-of-type{border-top:0}
+.of-f{display:block;padding:14px 0 12px;border-bottom:1px solid rgba(22,19,15,.22)}
+.of-f b{display:block;font-size:12px;letter-spacing:.06em;color:#6b6259;margin-bottom:6px;font-weight:600}
+.of-f input,.of-f select{width:100%;appearance:none;background:none;border:0;border-radius:0;padding:4px 0;font:inherit;color:inherit}
+.of-f input:focus,.of-f select:focus{outline:none}
+.of-sum{margin:16px 0 0;font-size:12.5px;line-height:1.6;color:#4a453e}
+.of-sum b{font-weight:600;color:#16130f}
+.of-send{display:block;width:100%;margin-top:20px;padding:17px 18px;border:0;border-radius:14px;background:#16130f;color:#fff;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}
+.of-lead{margin:0 0 20px;font-size:12.5px;line-height:1.6;color:#3c352e}`;
 
 const head = (title, desc, canonical, extra = '') => `<!doctype html>
 <html lang="ar" dir="rtl">
@@ -217,11 +319,13 @@ ${sold ? '<p class="sold">خلصت · <span dir="ltr">sold out</span></p>' : ''}
 <p class="price">${esc(price)}</p>
 <p class="desc">${esc(desc)}</p>
 <p class="desc"><b>${BRAND_AR} · ${BRAND_AR2} · <span dir="ltr">${BRAND_EN}</span></b> — ${esc(BRAND_LINE)}</p>
-${sold ? '' : `<a class="buy" href="${esc(orderHref(p))}" target="_blank" rel="noopener noreferrer">اطلبها على واتساب · <span dir="ltr">order on WhatsApp ↗</span></a>`}
+${sold ? '' : `<button type="button" class="buy" id="ofOpen">ORDER NOW</button>`}
+${sold ? '' : orderPanel(p)}
 <p class="desc"><a href="/">شوفها في المعرض · <span dir="ltr">see it in the gallery ↗</span></a></p>
 ${siblings.length ? `<h2>من نفس القسم · <span dir="ltr">more in ${cat ? esc(cat.en) : 'the shop'}</span></h2>
 <ul>${siblings.map((o) => `<li><a href="/product/${pieceSlug.get(o.n)}/">${esc(o.name)} · ${esc(o.sub)}</a><span class="p">${esc(priceOf(o))}</span></li>`).join('')}</ul>` : ''}
 ${brandBlock()}
+${sold ? '' : ORDER_JS}
 </body>
 </html>
 `;

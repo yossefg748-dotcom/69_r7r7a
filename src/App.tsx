@@ -4471,9 +4471,8 @@ function OrderSheet() {
         const body = orderMessage();
         // iOS opens Messages with the order; an Android phone cannot read an SMS sent to Instinct,
         // so there the same text goes to Jo's WhatsApp instead of a dead end.
-        const url = IS_IOS
-            ? `sms:${INSTINCT_ORDER_NUMBER}?&body=${encodeURIComponent(body)}`
-            : `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(body)}`;
+        const smsUrl = `sms:${INSTINCT_ORDER_NUMBER}?&body=${encodeURIComponent(body)}`;
+        const waUrl = `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(body)}`;
         handed.current = false;
         const onVis = () => { if (document.visibilityState === 'hidden') handed.current = true; };
         document.addEventListener('visibilitychange', onVis);
@@ -4482,12 +4481,18 @@ function OrderSheet() {
             document.removeEventListener('visibilitychange', onVis);
             setRoute(handed.current ? 'sent' : 'failed');
         }, 2600);
-        // an anchor click, not location.href: iOS opens Messages from the link itself, and the
-        // link stays inspectable, which is how the order text can be checked before it ships
+        // iOS opens Messages from an anchor click, not location.href: the link stays inspectable,
+        // which is how the order text can be checked before it ships. On Android the WhatsApp link
+        // opens in its own context instead of navigating this page away, so the customer comes back
+        // to the screen that tells them the order is ready rather than a reloaded gallery.
         try {
-            const a = document.createElement('a');
-            a.href = url; a.rel = 'noopener';
-            document.body.appendChild(a); a.click(); a.remove();
+            if (IS_IOS) {
+                const a = document.createElement('a');
+                a.href = smsUrl; a.rel = 'noopener';
+                document.body.appendChild(a); a.click(); a.remove();
+            } else {
+                window.open(waUrl, '_blank', 'noopener');
+            }
         } catch { setRoute('failed'); }
     };
     const plainField = (k: keyof typeof f, label: string, ph: string, type = 'text') => (
