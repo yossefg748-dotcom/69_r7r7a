@@ -637,3 +637,10 @@ html:has(.gl-pv) .gl-controls { bottom: 0 !important; padding: 10px 10px 14px !i
    spin and the logo lost frames. It keeps its layout, so every measurement is still true, and it
    stops painting until the corridor is actually shown. */
 html body .gl-hall[aria-hidden="true"] { content-visibility: hidden !important; }
+
+/* Jo, 1 Jan: «مش عايزه ضل ولا تجسيم فيها» ... «عايزها حقيقيه» - his own photos show flat and real
+   wherever they appear: no shadow under them, no filter over them, no depth treatment. The walk's
+   own light on the far wall is not a photo effect and stays. */
+.gl-pv .gl-stage img, .gl-all-img img, .gl-piece-img img:not(.gl-piece-logo), .gl-frame .gl-mat img {
+    box-shadow: none !important; text-shadow: none !important; filter: none !important;
+}
