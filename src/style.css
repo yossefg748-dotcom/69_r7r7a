@@ -245,7 +245,11 @@ html:has(.gl-app), html:has(.gl-app) body { overflow-x: hidden; }
 .gl-door-sign { bottom: 9px; }
 .gl-doorvoid { transform: translate(-50%, -50%) translateZ(-60px) scale(1.128); }
 
-.gl-hero-logo { width: 150px; max-width: 42%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; background: var(--lk-w1, #fff); pointer-events: none; mix-blend-mode: multiply; }
+.gl-hero-logo { width: 140px; max-width: 42%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; background: var(--lk-w1, #fff); pointer-events: none; }
+/* Jo, 1 Jan: the logo was a 90-cell sheet of 200 px frames drawn up to 450 device px, so it was
+   soft, and 90 frames over nine seconds is 10 fps, so it stepped. It is now the film itself, 270
+   frames at 30 fps, 420 px a cell, drawn at 140 CSS px so a cell is never stretched past its own
+   pixels even on a 3x screen. No autoplay anywhere, so Low Power Mode cannot freeze it. */
 /* The intro logo spins without a video: the film's own 90 frames sit in one sheet and a stepped CSS
    animation walks them one cell at a time, nine seconds a turn. Nothing to autoplay, so nothing iOS
    can refuse - Low Power Mode froze the video on a single frame and left him a thin vertical line. */
@@ -253,10 +257,10 @@ html:has(.gl-app), html:has(.gl-app) body { overflow-x: hidden; }
     background-color: var(--lk-w1, #fff);
     background-image: url('./photos/logo-spin.webp');
     background-repeat: no-repeat;
-    background-size: 1000% 900%;
-    background-position: 0% 0%;
-    animation: gl-hero-spin 9s steps(1, end) infinite;
-    mix-blend-mode: multiply;
+    background-size: contain;
+    background-position: 50% 50%;
+    /* the turn is in the file now: 270 frames, 30 fps, sharp at 3x */
+    animation: none;
     pointer-events: auto;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
