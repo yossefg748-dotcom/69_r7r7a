@@ -1551,28 +1551,23 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
         id = requestAnimationFrame(() => setAllImgs(true));
         return () => cancelAnimationFrame(id);
     }, [catalog]);
-    // Jo, 23 Dec 1:44 PM: the All grid is where the page holds the most photos at once - 41 of
-    // them, 13 MB decoded, on top of the corridor he has just walked. Each card's photo is let go
-    // once the card is more than a screen and a half away and fetched again on the way back, so
-    // what the page holds follows what he is looking at. The card's box is its own aspect ratio,
-    // so nothing moves or resizes when a photo is released. No scroll listener, no per-frame work:
-    // the observer only speaks when a card crosses the edge.
+    // Jo, 1 Jan: «بيقطع و بيختفي كدا ودا غلط» - the All grid used to let each card's photo go as
+    // soon as the card was a screen and a half away and fetch it again on the way back. Measured on
+    // the live page: of 37 cards only 6 to 8 held a photo at any moment, so most of the grid was
+    // blank boxes while he scrolled, and the photos coming back in bursts are what made it stutter.
+    // The photos stay now. Nothing is released, nothing is re-fetched, and the only work left here
+    // is to give each card its own shape once its photo arrives, so the grid never moves.
     useEffect(() => {
         if (!allImgs) return;
         const grid = document.querySelector('.gl-all-grid');
         if (!grid) return;
         const imgs = Array.from(grid.querySelectorAll<HTMLImageElement>('.gl-all-img img'));
-        if (!imgs.length || typeof IntersectionObserver === 'undefined') return;
-        for (const im of imgs) if (im.naturalWidth && im.naturalHeight) im.style.aspectRatio = `${im.naturalWidth} / ${im.naturalHeight}`;
-        const io = new IntersectionObserver((entries) => {
-            for (const e of entries) {
-                const im = e.target as HTMLImageElement;
-                if (e.isIntersecting) { if (!im.getAttribute('src') && im.dataset.off) { im.src = im.dataset.off; delete im.dataset.off; } }
-                else if (im.getAttribute('src')) { im.dataset.off = im.getAttribute('src') || ''; im.removeAttribute('src'); }
-            }
-        }, { rootMargin: '150% 0px 150% 0px' });
-        imgs.forEach((im) => io.observe(im));
-        return () => io.disconnect();
+        const shape = (im: HTMLImageElement) => {
+            if (im.naturalWidth && im.naturalHeight) im.style.aspectRatio = `${im.naturalWidth} / ${im.naturalHeight}`;
+        };
+        for (const im of imgs) {
+            if (im.complete) shape(im); else im.addEventListener('load', () => shape(im), { once: true });
+        }
     }, [allImgs]);
     const [roomSide, setRoomSide] = useState(1);   // which wall the doorway he tapped is on
     const [searchOpen, setSearchOpen] = useState(false);
