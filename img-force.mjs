@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+const w=(t)=>new Promise(r=>setTimeout(r,t));
+const IOS='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const base=process.env.BASE||'http://127.0.0.1:8099';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const q=await b.newPage(); await q.setUserAgent(IOS);
+await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await q.goto(base+'/',{waitUntil:'load',timeout:60000}); await w(3200);
+const before=await q.evaluate(()=>{const im=document.querySelectorAll('.gl-frame img.gl-front')[1]; return {srcAttr:im.getAttribute('src'), cur:im.currentSrc, w:im.naturalWidth, complete:im.complete, q:im.dataset.q, key:im.dataset.key};});
+const forced=await q.evaluate(()=>{const im=document.querySelectorAll('.gl-frame img.gl-front')[1]; im.src='img/p-bag69-256.webp'; return true;});
+await w(600);
+const after=await q.evaluate(()=>{const im=document.querySelectorAll('.gl-frame img.gl-front')[1]; return {srcAttr:im.getAttribute('src'), cur:im.currentSrc, w:im.naturalWidth, complete:im.complete};});
+console.log(JSON.stringify({before,forced,after},null,1));
+await b.close();

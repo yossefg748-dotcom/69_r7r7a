@@ -1,0 +1,17 @@
+import puppeteer from 'puppeteer-core';
+const w=(t)=>new Promise(r=>setTimeout(r,t));
+const IOS='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const base=process.env.BASE||'http://127.0.0.1:8099';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const q=await b.newPage(); await q.setUserAgent(IOS);
+await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await q.goto(base+'/',{waitUntil:'load',timeout:60000}); await w(3300);
+const pre=await q.evaluate(()=>{const f=document.querySelector('.gl-frame[data-near="1"]'); const im=f&&f.querySelector('img.gl-front'); return {near:f?f.getAttribute('aria-label'):null, html:im?im.outerHTML.slice(0,180):null, cur:im?im.currentSrc:null, w:im?im.naturalWidth:null, nearCount:document.querySelectorAll('.gl-frame[data-near="1"]').length};});
+console.log('PRE', JSON.stringify(pre));
+const box=await q.evaluate(()=>{const e=document.querySelector('.gl-shopnow'); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2};});
+await q.mouse.click(box.x,box.y); await w(250);
+const a=await q.evaluate(()=>{const f=document.querySelector('.gl-frame[data-near="1"]'); const im=f&&f.querySelector('img.gl-front'); return {html:im?im.outerHTML.slice(0,180):null, cur:im?im.currentSrc:null, w:im?im.naturalWidth:null};});
+await w(900);
+const b2=await q.evaluate(()=>{const f=document.querySelector('.gl-frame[data-near="1"]'); const im=f&&f.querySelector('img.gl-front'); return {html:im?im.outerHTML.slice(0,180):null, cur:im?im.currentSrc:null, w:im?im.naturalWidth:null};});
+console.log('AT250', JSON.stringify(a)); console.log('AT1150', JSON.stringify(b2));
+await b.close();

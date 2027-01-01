@@ -1687,6 +1687,44 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const autoPause = () => { const a = autoRef.current; a.seg = null; a.pausedUntil = performance.now() + AUTO.resumeAfterMs; };
     const lastWalkAtRef = useRef(performance.now());
     const framesRef = useRef<HTMLElement[] | null>(null);
+    // Jo, 1 Jan: the hall is built behind the intro, and that build must not land on the logo's spin
+    // as one block. It goes up in two slices - the works he will see at the entrance first, the rest
+    // of the hall on the next idle - so the intro never takes more than half of it at once.
+    const [shown, setShown] = useState(18);
+    useEffect(() => {
+        const idle = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+        const fire = () => setShown(PIECES.length);
+        const t = window.setTimeout(() => { if (idle) idle(fire, { timeout: 900 }); else fire(); }, 140);
+        return () => window.clearTimeout(t);
+    }, []);
+    useEffect(() => {
+        // Jo, 1 Jan: the works he will be standing in front of when the intro goes get their photo put
+        // on them during the prewarm, not after the tap. Without this the entrance work was still an
+        // empty wall while its name was already under it - the one thing he must never see.
+        const t = window.setTimeout(() => {
+            const first = Array.from(document.querySelectorAll<HTMLElement>('.gl-hall .gl-frame')).slice(0, 10);
+            first.forEach((f) => {
+                const im = f.querySelector<HTMLImageElement>('img.gl-front');
+                if (!im || (im.complete && im.naturalWidth > 0)) return;
+                const key = im.dataset.key;
+                const url = key ? variantUrl(key, 256) : (im.dataset.full || '');
+                if (!url) return;
+                const pre = new Image();
+                pre.decoding = 'async';
+                pre.src = url;
+                const put = () => { if (!im.complete || im.naturalWidth === 0) { im.dataset.q = '256'; im.src = url; } };
+                if (typeof pre.decode === 'function') pre.decode().then(put, put); else pre.onload = put;
+            });
+        }, 80);
+        return () => window.clearTimeout(t);
+    }, []);
+    useEffect(() => {
+        if (shown < PIECES.length) return;
+        // the loop caches the frame list and the wall positions; a longer hall means both are stale
+        framesRef.current = null;
+        staticsRef.current.length = 0;
+        try { startLoop(); } catch { /* not wired yet */ }
+    }, [shown]);
     // where each work hangs, worked out once per viewport instead of once per work per frame
     const staticsRef = useRef<{ side: number; rot: number; fw: number; fh: number; x: number; hang: number; rel: number; tf: string }[]>([]);
     const syncRef = useRef(0);
@@ -1887,14 +1925,19 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             { const sa: any = scene;
               if (!sa.__pc) sa.__pc = Array.from(scene.querySelectorAll<HTMLImageElement>('.gl-pieces img.gl-front')).map((im) => {
                   if (im.naturalWidth && im.naturalHeight) im.style.aspectRatio = `${im.naturalWidth} / ${im.naturalHeight}`;
-                  return { im, z: +(im.closest<HTMLElement>('.gl-frame')?.dataset.z || 0) };
+                  return { im, z: +(im.closest<HTMLElement>('.gl-frame')?.dataset.z || 0), el: im.closest<HTMLElement>('.gl-frame') };
               });
-              const pis = sa.__pc as { im: HTMLImageElement; z: number }[];
+              const pis = sa.__pc as { im: HTMLImageElement; z: number; el: HTMLElement | null }[];
               if (pis.length && Math.abs(c - (sa.__pcc || -99999)) > 120) {
                   sa.__pcc = c;
-                  for (const { im, z } of pis) {
+                  for (const { im, z, el } of pis) {
                       const rel = z - c;
-                      const near = rel > -1200 && rel < 3600;
+                      // Jo, 1 Jan: the work whose name is on screen keeps its photo, wherever it hangs.
+                      // The window below is about the camera, and at the entrance every work sits past
+                      // it - so the one he is looking at was unloaded and its name stood over an empty
+                      // wall until he walked 120 px and the window caught up.
+                      const live = !!el && (el.dataset.near === '1' || el.dataset.live === '1');
+                      const near = live || (rel > -1200 && rel < 3600);
                       if (!near && im.getAttribute('src')) { im.dataset.off = im.getAttribute('src') || ''; im.removeAttribute('src'); }
                       else if (near && !im.getAttribute('src') && im.dataset.off) { im.src = im.dataset.off; }
                   }
@@ -2166,7 +2209,26 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                             capHoldUntil = performance.now() + 780;
                             cap.dataset.on = '0'; cap.style.opacity = '0';
                             window.clearTimeout((cap as any).__hold);
-                            (cap as any).__hold = window.setTimeout(() => { cap.dataset.on = '1'; cap.style.opacity = '1'; }, 800);
+                            // Jo, 1 Jan: the name of a work must never stand over an empty wall. It used
+                            // to be driven by the frame, which exists before its photo does, so on the
+                            // first frame after the tap the hall read «02 · 69 رحرحة Bag» with no bag
+                            // above it. The name now waits for that work's photo to be painted, and the
+                            // photo's own load brings it in.
+                            const revealCap = () => {
+                                const imN = nearEl && nearEl.querySelector<HTMLImageElement>('img.gl-front');
+                                if (!imN || !imN.complete || imN.naturalWidth === 0) return false;
+                                cap.dataset.on = '1'; cap.style.opacity = '1';
+                                return true;
+                            };
+                            (cap as any).__hold = window.setTimeout(() => {
+                                if (revealCap()) return;
+                                const imN = nearEl && nearEl.querySelector<HTMLImageElement>('img.gl-front');
+                                if (imN && !(imN as unknown as { __capw?: boolean }).__capw) {
+                                    (imN as unknown as { __capw?: boolean }).__capw = true;
+                                    const once = () => { (imN as unknown as { __capw?: boolean }).__capw = false; capDirtyRef.current = true; try { startLoop(); } catch { /* gone */ } };
+                                    imN.addEventListener('load', once, { once: true });
+                                }
+                            }, 800);
                             (cap as any).__boxC = -1e9;
                         }
                         // Jo: this used to read the layout every frame, which is the one thing in
@@ -3247,7 +3309,7 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         the same driver that fades the name - one property write per step, nothing per frame. */}
                     <div className="gl-cap" aria-hidden="true" />
                     <div className="gl-pieces" style={{ transform: `translateZ(${cam}px)` }}>
-                    {PIECES.map((p, i) => (
+                    {PIECES.slice(0, shown).map((p, i) => (
                         <button key={p.n} type="button" data-i={i} data-z={Math.round(DEPTHS[i])} className={`gl-frame gl-${p.side}${PED.has(p.n) ? " gl-hasped" : ""}`} style={frameStyleFor(p, i, 0)} onClick={() => { if (!suppressClick.current) { openPiece(p, i); try { easeRef.current(0.22, 64); } catch { /* loop finishes it */ } } }} onPointerEnter={() => hoverPiece(i)} onPointerLeave={() => hoverPiece(null)} aria-label={`${p.name} — open the piece`}>
                             <span className="gl-shade" aria-hidden="true" />
                             <span className="gl-halo" aria-hidden="true" />
@@ -4708,7 +4770,19 @@ export function App() {
                     )}
                     {view === 'hero' && (
                         <div className="gl-veil">
-                            <Hero onEnter={() => { ensureAudio(); go('gallery'); }} onAbout={() => { aboutFromRef.current = 'hero'; go('about'); }} />
+                            <Hero onEnter={() => {
+                                ensureAudio();
+                                // Jo, 1 Jan: he must never be shown a name over an empty wall. If the nearest
+                                // work's photo is not painted yet, the intro stays for the moment it takes -
+                                // never more than 260 ms - and then the hall opens on the work.
+                                const im = document.querySelector<HTMLImageElement>('.gl-hall .gl-frame[data-near="1"] img.gl-front');
+                                const open = () => go('gallery');
+                                if (!im || (im.complete && im.naturalWidth > 0)) { open(); return; }
+                                let done = false;
+                                const once = () => { if (done) return; done = true; open(); };
+                                im.addEventListener('load', once, { once: true });
+                                window.setTimeout(once, 260);
+                            }} onAbout={() => { aboutFromRef.current = 'hero'; go('about'); }} />
                         </div>
                     )}
                     {view === 'about' && <About onBack={() => go(aboutFromRef.current)} />}

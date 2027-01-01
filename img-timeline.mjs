@@ -1,0 +1,24 @@
+import puppeteer from 'puppeteer-core';
+const w=(t)=>new Promise(r=>setTimeout(r,t));
+const IOS='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const base=process.env.BASE||'http://127.0.0.1:8099';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const q=await b.newPage(); await q.setUserAgent(IOS);
+await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await q.evaluateOnNewDocument(()=>{
+  window.__log=[]; const t0=performance.now();
+  const rec=(tag,el)=>{window.__log.push({t:Math.round(performance.now()-t0),tag,src:el.getAttribute('src'),q:el.dataset.q,pending:el.dataset.pending||''});};
+  const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
+  Object.defineProperty(HTMLImageElement.prototype,'src',{get(){return d.get.call(this);},set(v){ if(this.classList&&this.classList.contains('gl-front')) rec('set',this); d.set.call(this,v); }});
+  const sa=Element.prototype.setAttribute;
+  Element.prototype.setAttribute=function(n,v){ if(n==='src'&&this.classList&&this.classList.contains('gl-front')) rec('attr',this); return sa.call(this,n,v); };
+});
+await q.goto(base+'/',{waitUntil:'load',timeout:60000});
+await w(3400);
+await q.evaluate(()=>{window.__mark=Math.round(performance.now());});
+const box=await q.evaluate(()=>{const e=document.querySelector('.gl-shopnow'); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2};});
+await q.mouse.click(box.x,box.y); await w(1800);
+const out=await q.evaluate(()=>{const f=document.querySelector('.gl-frame[data-near="1"]'); const im=f?f.querySelector('img.gl-front'):null;
+  return {mark:window.__mark, log:window.__log.filter(l=>l.t>window.__mark-1200).slice(0,40), near:im?{src:im.getAttribute('src'),cur:im.currentSrc,q:im.dataset.q}:null};});
+console.log(JSON.stringify(out,null,1).slice(0,3000));
+await b.close();
