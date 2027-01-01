@@ -625,3 +625,9 @@ html .gl-pv .gl-piece-img { height: calc(100dvh - 56px) !important; }
    the tap, which is the cost this removes. */
 .gl-hall { position: absolute; inset: 0; z-index: 1; will-change: transform; }
 .gl-veil { position: absolute; inset: 0; z-index: 3; background: var(--lk-w1, #fff); }
+
+/* Jo, 1 Jan: «لسا اول صفحه بتعلق لما اللوجوج بيلف». The hall is mounted behind the intro so the tap
+   only reveals it, but while it is behind the intro the browser was repainting it under the logo's
+   spin and the logo lost frames. It keeps its layout, so every measurement is still true, and it
+   stops painting until the corridor is actually shown. */
+html body .gl-hall[aria-hidden="true"] { content-visibility: hidden !important; }

@@ -1691,8 +1691,8 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     // spin and fly. Two slices still put a fifth of a second on the logo at 4x CPU. It now goes up
     // in small slices, two works at a time, one slice every other frame: the entrance first, the
     // rest of the hall behind it, so no single slice is long enough to cost the logo a frame.
-    const FIRST_SLICE = 8;
-    const SLICE = 2;
+    const FIRST_SLICE = 2;
+    const SLICE = 4;
     const [shown, setShown] = useState(FIRST_SLICE);
     useEffect(() => {
         let alive = true, raf = 0, n = FIRST_SLICE;
@@ -2687,8 +2687,11 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
         // 9 s sprite, so the logo lost frames the whole time the hall was warming. Measured at 4x
         // CPU: about 700 ms of dropped frames on the intro with the loop running, none with it held.
         // Until the corridor is actually shown the loop keeps its turn and touches nothing.
-        const hallEl = scene.closest('.gl-hall') as HTMLElement | null;
-        const introUp = () => !!(hallEl && hallEl.getAttribute('aria-hidden') === 'true');
+        let hallEl: HTMLElement | null = null;
+        const introUp = () => {
+            if (!hallEl || !hallEl.isConnected) hallEl = document.querySelector('.gl-hall');
+            return !!hallEl && hallEl.getAttribute('aria-hidden') === 'true';
+        };
         const tick = () => {
             try {
                 if (introUp()) { requestAnimationFrame(tick); return; }
