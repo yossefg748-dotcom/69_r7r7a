@@ -93,8 +93,8 @@ button.buy{background:none;color:inherit;font:inherit;cursor:pointer;text-align:
 <div class="of" id="of" data-order="{&quot;num&quot;:&quot;13&quot;,&quot;name&quot;:&quot;White Guard Sleeved T-shirt&quot;,&quot;sub&quot;:&quot;تيشيرت جارد أبيض&quot;,&quot;price&quot;:&quot;EGP 750&quot;,&quot;base&quot;:750,&quot;wa&quot;:&quot;201144263092&quot;,&quot;sms&quot;:&quot;+16503829469&quot;,&quot;delivery&quot;:{&quot;Cairo&quot;:100,&quot;Giza&quot;:100,&quot;Qalyubia&quot;:100,&quot;Alexandria&quot;:120,&quot;Dakahlia&quot;:120,&quot;Sharqia&quot;:120,&quot;Gharbia&quot;:120,&quot;Menofia&quot;:120,&quot;Beheira&quot;:120,&quot;Kafr El Sheikh&quot;:120,&quot;Damietta&quot;:120,&quot;Port Said&quot;:120,&quot;Ismailia&quot;:120,&quot;Suez&quot;:120,&quot;Fayoum&quot;:130,&quot;Beni Suef&quot;:130,&quot;Minya&quot;:130,&quot;Assiut&quot;:150,&quot;Sohag&quot;:150,&quot;Qena&quot;:150,&quot;Luxor&quot;:150,&quot;Aswan&quot;:150,&quot;Red Sea&quot;:170,&quot;South Sinai&quot;:170,&quot;North Sinai&quot;:170,&quot;Matrouh&quot;:170,&quot;New Valley&quot;:170}}" hidden>
 <div class="of-card" role="dialog" aria-modal="true" aria-label="Order">
 <button type="button" class="of-x" id="ofClose" aria-label="Close">×</button>
-<h3 dir="auto">13 · White Guard Sleeved T-shirt</h3>
-<p class="of-sub" dir="ltr">تيشيرت جارد أبيض</p>
+<h3 dir="auto">13 · تيشيرت جارد أبيض</h3>
+<p class="of-sub" dir="ltr">White Guard Sleeved T-shirt</p>
 <p class="of-price">EGP 750</p>
 <div id="ofStep1">
 <button type="button" class="of-choice" data-go="wa">كمّل على واتساب · continue on WhatsApp</button>
@@ -138,7 +138,7 @@ document.getElementById('ofDone').addEventListener('click',close);
 r.addEventListener('click',function(e){if(e.target===r)close();});
 function text(){var g=gv.value,fd=d.delivery[g],gAr=(gv.options[gv.selectedIndex].getAttribute('data-ar'))||g,
 n=(f.name.value||'').trim(),ph=(f.phone.value||'').trim(),ad=(f.address.value||'').trim();
-var L=['أوردر جديد · New order — 69 رحرحه · 69 R7R7A','القطعة · Piece: '+d.num+' · '+(d.sub?d.sub+' — ':'')+d.name,'السعر · Price: '+d.price];
+var L=['أوردر جديد · New order — 69 رحرحه · 69 R7R7A','القطعة · Piece: '+d.num+' · '+(d.name?d.name+' — ':'')+d.sub,'السعر · Price: '+d.price];
 if(typeof fd==='number'){L.push('التوصيل · Delivery: '+gAr+' · '+g+' — EGP '+fd);L.push('الإجمالي · Total: '+money(d.base+fd));}
 else{L.push('التوصيل · Delivery: برة مصر — الشحن يتحدد في المحادثة · outside Egypt, shipping quoted in the conversation');}
 L.push('','الاسم · Name: '+n,'الموبايل · Phone: '+ph,'العنوان · Address: '+ad+(typeof fd==='number'?' · '+gAr+' · '+g:''),'','1/1 · قطعة واحدة من واحدة');

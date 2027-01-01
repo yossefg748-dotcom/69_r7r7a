@@ -204,6 +204,14 @@ html body .gl-scene .gl-frame[data-near="1"] .gl-mat img.gl-front {
     filter: drop-shadow(0 2px 2px rgba(26,22,18,.30)) drop-shadow(7px 12px 18px rgba(26,22,18,.20)) !important;
 }
 
+/* Inside Instagram and the other in-app browsers: the same walk, one filter lighter. The long soft
+   shadow is the only thing here that is re-rastered every frame the walk moves, so it goes, and the
+   work keeps the short contact shadow that makes it sit on the wall. */
+html.gl-inapp body .gl-scene .gl-frame[data-live="1"] .gl-mat img.gl-front,
+html.gl-inapp body .gl-scene .gl-frame[data-near="1"] .gl-mat img.gl-front {
+    filter: drop-shadow(0 2px 2px rgba(26,22,18,.30)) !important;
+}
+
 /* The All page is a static page of 37 works: it should scroll like one. Nothing here runs on
    scroll. */
 html body .gl-all-grid { contain: layout style !important; }

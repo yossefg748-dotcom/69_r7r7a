@@ -1159,6 +1159,7 @@ const STEP_S = 0.46;
 // the camera position of the last frame and the ground covered since the last footfall.
 // Nothing else paces the walk: no clock, no smoothing, no separate timer.
 const walkSteps = { prev: NaN, acc: 0, dir: 0, first: false, t: 0 };
+let walkTick = 0;
 // ---- the walk: one real step per footfall, never a loop ----
 // Six takes of one man walking in leather-soled shoes, cut from a single recording, so the
 // weight of the shoe, the room round it and the difference between one footfall and the next
@@ -1982,8 +1983,18 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                     }
                 }
             }
+            // Jo, 1 Jan: «في لاج في الموقع». Measured at 4x CPU on the live page, the walk spends
+            // its frame in style recalculation because every work in the hall has its shade written
+            // as he moves - thirty-six of them, a few dozen pixels tall at the far end. A work more
+            // than eighteen hundred pixels down the hall cannot show the difference between one
+            // frame and the next, so its shade and its light now move on one frame in four. Nothing
+            // that reads as a picture is affected: the near works, the one he stands at and the ones
+            // he is reaching are all updated every frame, exactly as before.
+            walkTick++;
+            const farStride = walkTick & (INAPP ? 5 : 3);
             framesRef.current.forEach((el, i) => {
                 const rel = DEPTHS[i] - c;
+                if (rel > (INAPP ? 1200 : 1800) && farStride !== 0 && el.dataset.live !== '1' && el.dataset.near !== '1') return;
                 const st0 = statics[i] || (statics[i] = frameStatic(PIECES[i], i));
                 // Jo: a work squeezed to a hairline, or behind the camera, is not a picture on a wall.
                 // Hide it instantly below 15 projected px or behind the camera plane. The nearest
@@ -4396,6 +4407,12 @@ const OF_ICONS: Record<string, JSX.Element> = {
     email: <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.6" width="17.6" height="12.8" rx="2.2" /><path d="M4 7l8 6 8-6" /></svg>,
 };
 const INSTINCT_ORDER_NUMBER = '+16503829469';
+// Jo, 1 Jan: he opens the shop inside Instagram's browser. That WebView runs the same page with
+// less to spend, so it gets a lighter walk rather than a stuttering one: the long soft shadow on the
+// work he stands at is dropped (it is the one filter re-rastered while he walks) and the far works
+// update on one frame in six instead of one in four. One string test, no capability probing.
+const INAPP = typeof navigator !== 'undefined' && /(Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|Pinterest|musical_ly|TikTok)/i.test(navigator.userAgent || '');
+if (INAPP && typeof document !== 'undefined') document.documentElement.classList.add('gl-inapp');
 const IS_IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
 function OrderSheet() {
