@@ -4198,11 +4198,13 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                         <div className="gl-piece-text">
                             <div className="gl-piece-main">
                             <div className="gl-piece-no">Piece {piece.num || piece.n}</div>
-                            <h3>{piece.name.replace(/-/g, '\u2011')}</h3>
-                            {/* A piece whose name is already the Arabic phrase repeated it as its own
-                                Arabic sub-line, so the same words stood twice, side by side. Show the
-                                sub-line only when it says something the name does not. */}
-                            {piece.sub && piece.sub !== piece.name && <div className="gl-piece-sub">{piece.sub}</div>}
+                            {/* Jo, 1 Jan: the Arabic name in front of the English, on the same line -
+                                Arabic on the right and the English beside it, not one under the other.
+                                Read right to left, the Arabic comes first, so it sits rightmost. */}
+                            <h3 className="gl-piece-names">
+                                <span className="gl-piece-name-en">{piece.name.replace(/-/g, '\u2011')}</span>
+                                {piece.sub && piece.sub !== piece.name && <span className="gl-piece-name-ar" lang="ar" dir="rtl">{piece.sub}</span>}
+                            </h3>
                             <p className="gl-piece-desc">Handmade in Cairo. One of one.</p>
                             <p className="gl-piece-desc-ar" lang="ar" dir="rtl">معمول في القاهرة. قطعة واحدة بس.</p>
                             {(sizeRows(piece).length > 0 || piece.size?.note || piece.size?.noteAr) && (
