@@ -29,12 +29,12 @@ varying vec3 vLoc;
    no colour of its own, so what moves across its face is the room turning past it. */
 vec3 room(vec3 R) {
   float az = atan(R.x, R.z);
-  float strip = pow(max(0.0, cos(3.0 * az + 0.55)), 4.0);
-  float strip2 = pow(max(0.0, cos(2.0 * az - 1.9)), 8.0);
+  float strip = pow(max(0.0, cos(3.0 * az + 0.55)), 10.0);
+  float strip2 = pow(max(0.0, cos(2.0 * az - 1.9)), 22.0);
   float shade = pow(max(0.0, cos(1.5 * az - 0.4)), 3.0);
-  vec3 horizon = vec3(0.42) + vec3(3.20) * strip + vec3(1.40) * strip2 - vec3(0.34) * shade;
+  vec3 horizon = vec3(0.16) + vec3(6.40) * strip + vec3(2.60) * strip2 - vec3(0.12) * shade;
   horizon = max(horizon, vec3(0.10));
-  vec3 c = mix(vec3(0.075), horizon, smoothstep(-0.46, -0.03, R.y));
+  vec3 c = mix(vec3(0.05), horizon, smoothstep(-0.46, -0.03, R.y));
   return mix(c, vec3(1.14), smoothstep(0.03, 0.62, R.y));
 }
 
@@ -50,20 +50,20 @@ void main() {
   vec3 env = room(R);
 
   /* black chrome: a dark body with a strong, colourless reflection and a hard fresnel at the rim */
-  float f0 = mix(0.18, 0.34, uEdge);
+  float f0 = mix(0.095, 0.30, uEdge);
   float fres = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
   vec3 col = env * fres;
 
   /* one key light, for the tight glint that travels with the turn */
   vec3 L = normalize(vec3(-0.30, 0.86, 0.62));
   vec3 H = normalize(L + V);
-  float sp = pow(max(dot(N, H), 0.0), mix(150.0, 60.0, uEdge));
-  float broad = pow(max(dot(N, H), 0.0), mix(9.0, 5.0, uEdge));
-  col += vec3(1.0) * sp * mix(0.95, 1.25, uEdge) + vec3(1.0) * broad * mix(0.16, 0.26, uEdge);
+  float sp = pow(max(dot(N, H), 0.0), mix(320.0, 90.0, uEdge));
+  float broad = pow(max(dot(N, H), 0.0), mix(14.0, 7.0, uEdge));
+  col += vec3(1.0) * sp * mix(1.30, 1.55, uEdge) + vec3(1.0) * broad * mix(0.07, 0.12, uEdge);
 
   /* the room is open on every side, so even the part turned away from the light keeps some of it:
      nothing on the piece goes to black, the way nothing in the film does */
-  col += vec3(0.085) * (0.45 + 0.55 * ndv);
+  col += vec3(0.052) * (0.45 + 0.55 * ndv);
   /* roll the highlights off softly so the bright strip reads as light on metal, not white paint */
   col = vec3(1.0) - exp(-col * 1.30);
   col *= mix(1.0, 0.92, uEdge);
