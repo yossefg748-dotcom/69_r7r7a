@@ -617,6 +617,12 @@ html body .gl-of-send { margin-top: 20px !important; padding: 17px 18px !importa
 html .gl-pv { height: calc(100dvh - 56px) !important; max-height: calc(100dvh - 56px) !important; }
 html .gl-pv .gl-piece-img { height: calc(100dvh - 56px) !important; }
 
+/* Jo, 1 Jan, from his phone inside Instagram's browser: under a piece page the next products were
+   showing. The piece page stops 56px above the bottom so the Back / Walk in bar keeps its band,
+   and that band had the hall behind it. The band is white now, so a piece page is the piece alone
+   at any scroll position. */
+html:has(.gl-pv) .gl-controls { bottom: 0 !important; padding: 10px 10px 14px !important; background: #fff !important; }
+
 
 /* Jo, 1 Jan: the hall is built behind the intro instead of inside the tap. The hall sits in its own
    layer so the browser still paints it while the intro covers it, and the intro is an opaque sheet

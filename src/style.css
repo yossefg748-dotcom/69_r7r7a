@@ -2648,3 +2648,21 @@ html body .gl-app .gl-pv .gl-piece-img .gl-stage, html body .gl-pv .gl-piece-img
     color: #16130f; opacity: var(--entryop, 0); transition: opacity .18s ease; pointer-events: none; }
 .gl-archentry-t { text-decoration: underline; text-underline-offset: 3px; }
 .gl-archentry-a { font-size: 15px; line-height: 1; }
+
+/* Jo, 1 Jan, from his own screenshot: the mark on a product page was the turning film caught
+   mid-turn, and at forty-two pixels that reads as a smudge. Inner pages carry the clean face-on
+   mark instead, still, in the box the turning one had: top centre, 42 px, clear of Back on the
+   left and the close control on the right. Darkened just enough to hold on a white page. */
+.gl-pv .gl-piece-img img.gl-piece-logo.gl-piece-mark {
+    position: absolute !important; top: 8px !important; left: 50% !important;
+    width: 42px !important; height: 42px !important; margin: 0 0 0 -21px !important;
+    padding: 0 !important; border: none !important; background: none !important;
+    object-fit: contain; z-index: 6; pointer-events: auto; cursor: pointer;
+    filter: contrast(1.12) brightness(.9) !important; animation: none !important;
+    -webkit-tap-highlight-color: transparent;
+}
+/* the product page is one opaque page: it covers the whole screen whatever the browser's toolbar
+   does to the viewport, so nothing of the gallery shows behind or beneath it at any scroll.
+   There was a 56px strip left under it, and on a white page that strip was the gallery showing
+   through - which is exactly what he caught on his phone. */
+.gl-pv { top: 0 !important; height: max(var(--vh, 100dvh), 100dvh) !important; max-height: none !important; background: #fff !important; }

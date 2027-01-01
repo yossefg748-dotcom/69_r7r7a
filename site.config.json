@@ -107,7 +107,7 @@
     "order": {
         "channel": "whatsapp",
         "whatsappNumber": "+201144263092",
-        "messageTemplate": "Hello 69 رحرحة — I'd like to order piece {num} · {name}, {price}. (Prices are in EGP, and every order is confirmed by hand.)",
+        "messageTemplate": "طلب · Order — 69 رحرحة\n{num} · {name}\n{price}\nالتوصيل · Delivery: يتحدد في المحادثة",
         "note": "Prices in EGP. Ordering opens a WhatsApp message to the shop; every order is confirmed by hand.",
         "bankAbroad": {
           "_comment": "Bank account for buyers outside Egypt (international transfer). Leave iban empty to hide the box.",
