@@ -3019,6 +3019,48 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             }, 260);
             try { easeRef.current(0.14, 1); } catch { /* timers */ }
         }, { passive: true });
+        // Jo, 1 Jan, on a laptop: «و لسا مش بيمشي بالسهم». Up walks forward, down walks back, and
+        // holding either one keeps him walking at the pace the wheel walks at, so it reads as one
+        // continuous stride rather than a step per press. Release and the walk settles the way a
+        // scroll settles. Nothing else on the page changes.
+        const KEY_UNITS_PER_SECOND = 1000;
+        let keyDir = 0, keyRaf = 0, keyLast = 0;
+        const elsewhere = () => !sceneRef.current || !document.body.contains(sceneRef.current) || !!document.querySelector('.gl-all, .gl-search-bar, [aria-modal="true"]');
+        const keyFrame = (t: number) => {
+            if (!keyDir) { keyRaf = 0; return; }
+            const dt = Math.min(64, Math.max(1, t - keyLast)); keyLast = t;
+            targetRef.current = Math.max(0, Math.min(MAXCAM, targetRef.current + keyDir * KEY_UNITS_PER_SECOND * dt / 1000));
+            try { easeRef.current(0.14, 1); } catch { /* timers */ }
+            keyRaf = requestAnimationFrame(keyFrame);
+        };
+        const keyWalk = (dir: number) => {
+            autoPause(); startLoop();
+            walkSteps.first = true; freeMoveRef.current = true;
+            try { startAudio(); } catch { /* optional */ }
+            keyDir = dir;
+            if (!keyRaf) { keyLast = performance.now(); keyRaf = requestAnimationFrame(keyFrame); }
+        };
+        const keyHalt = () => {
+            if (!keyDir) return;
+            keyDir = 0;
+            if (keyRaf) { cancelAnimationFrame(keyRaf); keyRaf = 0; }
+            try { easeRef.current(0.22, 48); } catch { /* timers */ }
+        };
+        window.addEventListener('keydown', (e: KeyboardEvent) => {
+            if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+            if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+            if (elsewhere()) return;
+            const t = e.target as HTMLElement | null;
+            if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+            e.preventDefault();
+            const dir = e.key === 'ArrowUp' ? 1 : -1;
+            if (dir === keyDir) return;
+            keyWalk(dir);
+        });
+        window.addEventListener('keyup', (e: KeyboardEvent) => {
+            if ((e.key === 'ArrowUp' && keyDir > 0) || (e.key === 'ArrowDown' && keyDir < 0)) keyHalt();
+        });
+        window.addEventListener('blur', keyHalt);
     };
 
     const snapToStop = () => {

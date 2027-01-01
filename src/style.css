@@ -1,4 +1,8 @@
 html, body, #root { margin: 0; min-height: 100%; }
+/* Jo, 1 Jan: «لما اكلك علي اللوجو ميظهرش خلفيه وراه» - nothing may paint behind the mark when he
+   taps it. What he saw was the browser's own tap flash, a blue wash the size of the mark: the
+   property is inherited, so it is killed once here and no control on the site flashes again. */
+html { -webkit-tap-highlight-color: transparent; }
 body { background: var(--ds-page); }
 .file-nav { display: flex; flex-wrap: wrap; gap: 20px; border-bottom: 1px solid var(--ds-hairline); }
 .file-nav a { padding: 10px 0; color: var(--ds-ink-2); text-decoration: none; }
@@ -256,6 +260,11 @@ html:has(.gl-app), html:has(.gl-app) body { overflow-x: hidden; }
 /* Jo, 1 Jan: «لما ادوس عليه يدخلني علشوب علطول» - on the intro the mark itself is the way in. The
    rule above keeps it out of the way inside the corridor, where the frame behind it is the target. */
 .gl-veil .gl-hero-logo { pointer-events: auto; cursor: pointer; }
+/* the mark and everything inside it: no flash, no long-press callout, no text selection, and no
+   focus box on touch. A keyboard still gets a hairline so it can be seen. */
+.gl-hero-logo, .gl-hero-logo * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; background: none; }
+.gl-hero-logo:focus { outline: none; }
+.gl-hero-logo:focus-visible { outline: 1px solid rgba(22, 19, 15, .35); outline-offset: 6px; }
 /* Jo, 1 Jan: the turn is 3D now, not a film. One sharp still of the piece and its back, turned in
    perspective by the compositor: no frames to decode, nothing to autoplay, and the metal stays
    sharp at any size because it is never resampled from a small cell. */
