@@ -60,7 +60,25 @@ a.press .meta{display:block;font-size:12px;letter-spacing:.04em;color:#6b6259}
 a.press .t{display:block;font-size:15px;margin-top:3px;line-height:1.5;text-align:start}
 a.press .go{font-size:13px;color:#6b6259}
 .cta{margin:16px 0}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}</style>
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+button.buy{background:none;color:inherit;font:inherit;cursor:pointer;text-align:inherit}
+.of{position:fixed;inset:0;z-index:40;background:rgba(20,17,14,.42);display:flex;align-items:flex-end;justify-content:center}
+.of[hidden]{display:none}
+.of-card{position:relative;width:100%;max-width:520px;max-height:92dvh;overflow-y:auto;background:#fff;border-radius:16px 16px 0 0;padding:26px 22px calc(26px + env(safe-area-inset-bottom,0px))}
+.of-x{position:absolute;top:10px;left:10px;border:0;background:none;font-size:22px;line-height:1;padding:8px 10px;cursor:pointer;color:#16130f}
+.of-card h3{margin:0 34px 8px 0;font-size:20px;line-height:1.35;font-weight:600}
+.of-sub{margin:0 0 8px;font-size:14px;color:#4a453e;line-height:1.5}
+.of-price{margin:0 0 8px;font-size:14px;font-weight:600;letter-spacing:.04em;color:#4a453e}
+.of-choice{display:block;width:100%;text-align:right;background:none;border:0;border-top:1px solid rgba(22,19,15,.14);padding:14px 0;font:inherit;color:inherit;cursor:pointer}
+.of-choice:first-of-type{border-top:0}
+.of-f{display:block;padding:14px 0 12px;border-bottom:1px solid rgba(22,19,15,.22)}
+.of-f b{display:block;font-size:12px;letter-spacing:.06em;color:#6b6259;margin-bottom:6px;font-weight:600}
+.of-f input,.of-f select{width:100%;appearance:none;background:none;border:0;border-radius:0;padding:4px 0;font:inherit;color:inherit}
+.of-f input:focus,.of-f select:focus{outline:none}
+.of-sum{margin:16px 0 0;font-size:12.5px;line-height:1.6;color:#4a453e}
+.of-sum b{font-weight:600;color:#16130f}
+.of-send{display:block;width:100%;margin-top:20px;padding:17px 18px;border:0;border-radius:14px;background:#16130f;color:#fff;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}
+.of-lead{margin:0 0 20px;font-size:12.5px;line-height:1.6;color:#3c352e}</style>
 </head>
 <body>
 <p class="crumb"><a href="/" class="home" aria-label="رحرحه · رحرحة · 69 R7R7A"><img src="/img/logo-69-sm.webp" class="logo" width="51" height="34" alt="رحرحه · رحرحة · 69 R7R7A" /><span class="sr">رحرحه · رحرحة · <span dir="ltr">69 R7R7A</span></span></a> · <a href="/products/tees/">التيشيرتات · Tees</a></p>
@@ -71,10 +89,73 @@ a.press .go{font-size:13px;color:#6b6259}
 <p class="price">EGP 750</p>
 <p class="desc">Upcycled · handmade</p>
 <p class="desc"><b>رحرحه · رحرحة · <span dir="ltr">69 R7R7A</span></b> — استوديو مصري يصنع قطعًا فنية فريدة يدويًا من خامات معاد تدويرها في القاهرة.</p>
-<a class="buy" href="https://wa.me/201144263092?text=Hello%2069%20%D8%B1%D8%AD%D8%B1%D8%AD%D8%A9%20%E2%80%94%20I'd%20like%20to%20order%20piece%2013%20%C2%B7%20White%20Guard%20Sleeved%20T-shirt%2C%20EGP%20750.%20(Prices%20are%20in%20EGP%2C%20and%20every%20order%20is%20confirmed%20by%20hand.)" target="_blank" rel="noopener noreferrer">اطلبها على واتساب · <span dir="ltr">order on WhatsApp ↗</span></a>
+<button type="button" class="buy" id="ofOpen">ORDER NOW</button>
+<div class="of" id="of" data-order="{&quot;num&quot;:&quot;13&quot;,&quot;name&quot;:&quot;White Guard Sleeved T-shirt&quot;,&quot;sub&quot;:&quot;تيشيرت جارد أبيض&quot;,&quot;price&quot;:&quot;EGP 750&quot;,&quot;base&quot;:750,&quot;wa&quot;:&quot;201144263092&quot;,&quot;sms&quot;:&quot;+16503829469&quot;,&quot;delivery&quot;:{&quot;Cairo&quot;:100,&quot;Giza&quot;:100,&quot;Qalyubia&quot;:100,&quot;Alexandria&quot;:120,&quot;Dakahlia&quot;:120,&quot;Sharqia&quot;:120,&quot;Gharbia&quot;:120,&quot;Menofia&quot;:120,&quot;Beheira&quot;:120,&quot;Kafr El Sheikh&quot;:120,&quot;Damietta&quot;:120,&quot;Port Said&quot;:120,&quot;Ismailia&quot;:120,&quot;Suez&quot;:120,&quot;Fayoum&quot;:130,&quot;Beni Suef&quot;:130,&quot;Minya&quot;:130,&quot;Assiut&quot;:150,&quot;Sohag&quot;:150,&quot;Qena&quot;:150,&quot;Luxor&quot;:150,&quot;Aswan&quot;:150,&quot;Red Sea&quot;:170,&quot;South Sinai&quot;:170,&quot;North Sinai&quot;:170,&quot;Matrouh&quot;:170,&quot;New Valley&quot;:170}}" hidden>
+<div class="of-card" role="dialog" aria-modal="true" aria-label="Order">
+<button type="button" class="of-x" id="ofClose" aria-label="Close">×</button>
+<h3 dir="auto">13 · White Guard Sleeved T-shirt</h3>
+<p class="of-sub" dir="ltr">تيشيرت جارد أبيض</p>
+<p class="of-price">EGP 750</p>
+<div id="ofStep1">
+<button type="button" class="of-choice" data-go="wa">كمّل على واتساب · continue on WhatsApp</button>
+<button type="button" class="of-choice" data-go="here">أكد هنا · confirm here</button>
+</div>
+<form id="ofStep2" hidden>
+<label class="of-f"><b>الاسم · Name</b><input name="name" autocomplete="name" required /></label>
+<label class="of-f"><b>الموبايل · Phone</b><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required /></label>
+<label class="of-f"><b>المحافظة · Governorate</b><select name="gov" id="ofGov"><option value="Cairo" data-ar="القاهرة">القاهرة · Cairo · EGP 100</option><option value="Giza" data-ar="الجيزة">الجيزة · Giza · EGP 100</option><option value="Alexandria" data-ar="الإسكندرية">الإسكندرية · Alexandria · EGP 120</option><option value="Qalyubia" data-ar="القليوبية">القليوبية · Qalyubia · EGP 100</option><option value="Dakahlia" data-ar="الدقهلية">الدقهلية · Dakahlia · EGP 120</option><option value="Sharqia" data-ar="الشرقية">الشرقية · Sharqia · EGP 120</option><option value="Gharbia" data-ar="الغربية">الغربية · Gharbia · EGP 120</option><option value="Menofia" data-ar="المنوفية">المنوفية · Menofia · EGP 120</option><option value="Beheira" data-ar="البحيرة">البحيرة · Beheira · EGP 120</option><option value="Kafr El Sheikh" data-ar="كفر الشيخ">كفر الشيخ · Kafr El Sheikh · EGP 120</option><option value="Damietta" data-ar="دمياط">دمياط · Damietta · EGP 120</option><option value="Port Said" data-ar="بورسعيد">بورسعيد · Port Said · EGP 120</option><option value="Ismailia" data-ar="الإسماعيلية">الإسماعيلية · Ismailia · EGP 120</option><option value="Suez" data-ar="السويس">السويس · Suez · EGP 120</option><option value="North Sinai" data-ar="شمال سيناء">شمال سيناء · North Sinai · EGP 170</option><option value="South Sinai" data-ar="جنوب سيناء">جنوب سيناء · South Sinai · EGP 170</option><option value="Red Sea" data-ar="البحر الأحمر">البحر الأحمر · Red Sea · EGP 170</option><option value="Fayoum" data-ar="الفيوم">الفيوم · Fayoum · EGP 130</option><option value="Beni Suef" data-ar="بني سويف">بني سويف · Beni Suef · EGP 130</option><option value="Minya" data-ar="المنيا">المنيا · Minya · EGP 130</option><option value="Assiut" data-ar="أسيوط">أسيوط · Assiut · EGP 150</option><option value="Sohag" data-ar="سوهاج">سوهاج · Sohag · EGP 150</option><option value="Qena" data-ar="قنا">قنا · Qena · EGP 150</option><option value="Luxor" data-ar="الأقصر">الأقصر · Luxor · EGP 150</option><option value="Aswan" data-ar="أسوان">أسوان · Aswan · EGP 150</option><option value="New Valley" data-ar="الوادي الجديد">الوادي الجديد · New Valley · EGP 170</option><option value="Matrouh" data-ar="مطروح">مطروح · Matrouh · EGP 170</option><option value="Outside Egypt" data-ar="خارج مصر">خارج مصر · Outside Egypt · على واتساب</option></select></label>
+<label class="of-f"><b>العنوان · Address</b><input name="address" required /></label>
+<p class="of-sum">التوصيل · Delivery <b id="ofFee"></b> · الإجمالي · Total <b id="ofTotal"></b></p>
+<button type="submit" class="of-send">ابعت الأوردر · Send the order</button>
+</form>
+<div id="ofReady" hidden>
+<h3>الأوردر جاهز ✓</h3>
+<p class="of-lead">دوس إرسال في الرسالة اللي فتحتلك، وهنكلمك.</p>
+<button type="button" class="of-choice" id="ofDone">تمام · done</button>
+</div>
+<div id="ofFail" hidden>
+<h3>الرسالة مافتحتش</h3>
+<p class="of-lead">جرّب تاني، أو ابعت على واتساب.</p>
+<button type="button" class="of-choice" id="ofRetry">جرّب تاني · try again</button>
+<button type="button" class="of-choice" id="ofWa">ابعتها على واتساب · send it on WhatsApp</button>
+</div>
+</div></div>
 <p class="desc"><a href="/">شوفها في المعرض · <span dir="ltr">see it in the gallery ↗</span></a></p>
 <h2>من نفس القسم · <span dir="ltr">more in Tees</span></h2>
 <ul><li><a href="/product/69-x-chetah-sleeve/">69 X Chetah Sleeve · كم الشيتا</a><span class="p">EGP 1,500</span></li><li><a href="/product/69-x-chetah-sleeve-2/">69 X Chetah Sleeve 2 · كم الشيتا ٢</a><span class="p">EGP 1,500</span></li><li><a href="/product/69-jeans-skirt/">69 Jeans Skirt · جيبة جينز ٦٩</a><span class="p">EGP 2,800</span></li><li><a href="/product/long-sleeve-black-mahroussa/">Long Sleeve Black Mahroussa · لونج سليف محروسة</a><span class="p">EGP 690</span></li><li><a href="/product/black-long-sleeve-guard/">Black Long Sleeve Guard · لونج سليف جارد أسود</a><span class="p">EGP 750</span></li><li><a href="/product/green-guard-t-shirt/">Green Guard T-shirt · تيشيرت جارد أخضر</a><span class="p">EGP 1,500</span></li><li><a href="/product/mr-tshirt/">Mr. Tshirt · مستر تيشيرت</a><span class="p">EGP 1,500</span></li><li><a href="/product/back-to-school-t-shirt/">Back To School T-shirt · باك تو سكول</a><span class="p">EGP 1,500</span></li></ul>
 <div class="brand"><b><img src="/img/logo-69-lg.webp" class="logo logo-foot" width="120" height="80" alt="رحرحه · رحرحة · 69 R7R7A" /><span class="sr">رحرحه · رحرحة · <span dir="ltr">69 R7R7A</span></span></b>استوديو مصري يصنع قطعًا فنية فريدة يدويًا من خامات معاد تدويرها في القاهرة.<br /><a href="/">المعرض · the gallery ↗</a> · <a href="/about/">عنّا · about</a></div>
+<script>(function(){var r=document.getElementById('of');if(!r)return;var d=JSON.parse(r.getAttribute('data-order'));
+var s1=document.getElementById('ofStep1'),f=document.getElementById('ofStep2'),ok=document.getElementById('ofReady'),no=document.getElementById('ofFail'),
+fee=document.getElementById('ofFee'),tot=document.getElementById('ofTotal'),gv=document.getElementById('ofGov'),mode='here';
+function money(n){return 'EGP '+n.toLocaleString('en-US');}
+function sync(){var g=gv.value,fd=d.delivery[g];if(typeof fd==='number'){fee.textContent=money(fd);tot.textContent=money(d.base+fd);}else{fee.textContent='يتحدد في المحادثة';tot.textContent='—';}}
+gv.addEventListener('change',sync);sync();
+function open(){r.hidden=false;document.documentElement.style.overflow='hidden';}
+function close(){r.hidden=true;document.documentElement.style.overflow='';s1.hidden=false;f.hidden=true;ok.hidden=true;no.hidden=true;f.reset();sync();}
+document.getElementById('ofOpen').addEventListener('click',open);
+document.getElementById('ofClose').addEventListener('click',close);
+document.getElementById('ofDone').addEventListener('click',close);
+r.addEventListener('click',function(e){if(e.target===r)close();});
+function text(){var g=gv.value,fd=d.delivery[g],gAr=(gv.options[gv.selectedIndex].getAttribute('data-ar'))||g,
+n=(f.name.value||'').trim(),ph=(f.phone.value||'').trim(),ad=(f.address.value||'').trim();
+var L=['أوردر جديد · New order — 69 رحرحه · 69 R7R7A','القطعة · Piece: '+d.num+' · '+(d.sub?d.sub+' — ':'')+d.name,'السعر · Price: '+d.price];
+if(typeof fd==='number'){L.push('التوصيل · Delivery: '+gAr+' · '+g+' — EGP '+fd);L.push('الإجمالي · Total: '+money(d.base+fd));}
+else{L.push('التوصيل · Delivery: برة مصر — الشحن يتحدد في المحادثة · outside Egypt, shipping quoted in the conversation');}
+L.push('','الاسم · Name: '+n,'الموبايل · Phone: '+ph,'العنوان · Address: '+ad+(typeof fd==='number'?' · '+gAr+' · '+g:''),'','1/1 · قطعة واحدة من واحدة');
+return L.join('\n');}
+function wa(){return 'https://wa.me/'+d.wa+'?text='+encodeURIComponent(text());}
+Array.prototype.forEach.call(document.querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){
+if(b.getAttribute('data-go')==='wa'){mode='wa';window.open(wa(),'_blank','noopener');return;}
+mode='here';s1.hidden=true;f.hidden=false;});});
+function send(){var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var handed=false;function onv(){if(document.visibilityState==='hidden')handed=true;}
+document.addEventListener('visibilitychange',onv);
+setTimeout(function(){document.removeEventListener('visibilitychange',onv);f.hidden=true;(handed?ok:no).hidden=false;},2600);
+if(mode==='here'&&ios){var a=document.createElement('a');a.href='sms:'+d.sms+'?&body='+encodeURIComponent(text());a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}
+else{window.open(wa(),'_blank','noopener');}}
+f.addEventListener('submit',function(e){e.preventDefault();send();});
+document.getElementById('ofRetry').addEventListener('click',function(){no.hidden=true;f.hidden=false;send();});
+document.getElementById('ofWa').addEventListener('click',function(){no.hidden=true;window.open(wa(),'_blank','noopener');});
+})();</script>
 </body>
 </html>

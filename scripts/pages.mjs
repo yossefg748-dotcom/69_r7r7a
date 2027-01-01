@@ -119,8 +119,8 @@ const orderPanel = (p) => {
     return `<div class="of" id="of" data-order="${esc(data)}" hidden>
 <div class="of-card" role="dialog" aria-modal="true" aria-label="Order">
 <button type="button" class="of-x" id="ofClose" aria-label="Close">×</button>
-<h3 dir="auto">${esc(`${p.num || p.n} · ${p.name}`)}</h3>
-${p.sub ? `<p class="of-sub" dir="ltr">${esc(p.sub)}</p>` : ''}
+<h3 dir="auto">${esc(`${p.num || p.n} · ${p.sub || p.name}`)}</h3>
+<p class="of-sub" dir="ltr">${esc(p.name)}</p>
 <p class="of-price">${esc(price)}</p>
 <div id="ofStep1">
 <button type="button" class="of-choice" data-go="wa">كمّل على واتساب · continue on WhatsApp</button>
@@ -162,7 +162,7 @@ document.getElementById('ofDone').addEventListener('click',close);
 r.addEventListener('click',function(e){if(e.target===r)close();});
 function text(){var g=gv.value,fd=d.delivery[g],gAr=(gv.options[gv.selectedIndex].getAttribute('data-ar'))||g,
 n=(f.name.value||'').trim(),ph=(f.phone.value||'').trim(),ad=(f.address.value||'').trim();
-var L=['أوردر جديد · New order — 69 رحرحه · 69 R7R7A','القطعة · Piece: '+d.num+' · '+(d.sub?d.sub+' — ':'')+d.name,'السعر · Price: '+d.price];
+var L=['أوردر جديد · New order — 69 رحرحه · 69 R7R7A','القطعة · Piece: '+d.num+' · '+(d.name?d.name+' — ':'')+d.sub,'السعر · Price: '+d.price];
 if(typeof fd==='number'){L.push('التوصيل · Delivery: '+gAr+' · '+g+' — EGP '+fd);L.push('الإجمالي · Total: '+money(d.base+fd));}
 else{L.push('التوصيل · Delivery: برة مصر — الشحن يتحدد في المحادثة · outside Egypt, shipping quoted in the conversation');}
 L.push('','الاسم · Name: '+n,'الموبايل · Phone: '+ph,'العنوان · Address: '+ad+(typeof fd==='number'?' · '+gAr+' · '+g:''),'','1/1 · قطعة واحدة من واحدة');
