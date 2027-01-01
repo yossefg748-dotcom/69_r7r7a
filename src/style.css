@@ -252,11 +252,7 @@ html:has(.gl-app), html:has(.gl-app) body { overflow-x: hidden; }
 .gl-hero-logo .gl-logo-face { position: absolute; inset: 0; background-repeat: no-repeat; background-position: 50% 50%; background-size: contain; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .gl-hero-logo .gl-logo-face-f { background-image: url('./photos/logo-front.webp'); }
 .gl-hero-logo .gl-logo-face-b { background-image: url('./photos/logo-front.webp'); transform: rotateY(180deg); }
-/* the piece has an edge: two darker copies a few pixels behind the face, so the turn shows thickness
-   instead of a sheet of paper. At rest they sit exactly behind the face and cannot be seen. */
-.gl-hero-logo .gl-logo-edge { position: absolute; inset: 0; background: url('./photos/logo-front-dark.webp') 50% 50% / contain no-repeat; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.gl-hero-logo .gl-logo-edge-1 { transform: translateZ(-1px); }
-.gl-hero-logo .gl-logo-edge-2 { transform: translateZ(-2px); }
+
 /* Jo, 1 Jan: the logo was a 90-cell sheet of 200 px frames drawn up to 450 device px, so it was
    soft, and 90 frames over nine seconds is 10 fps, so it stepped. It is now the film itself, 270
    frames at 30 fps, 420 px a cell, drawn at 140 CSS px so a cell is never stretched past its own

@@ -4258,7 +4258,7 @@ function Hero({ onEnter, onAbout }: { onEnter: () => void; onAbout: () => void }
                     vertical line. The spin is now the logo's own frames played by a CSS animation, so it
                     turns on any phone, on any battery setting, with no playback to be blocked. Same nine
                     seconds a turn, same frames as the film. */}
-                <div className="gl-hero-logo gl-hero-spin" role="button" tabIndex={0} aria-label="The 69 رحرحة logo, turning in nickel — tap to enter the corridor" onClick={onEnter} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEnter(); } }} style={{ cursor: "pointer" }}><i className="gl-logo-edge gl-logo-edge-1" aria-hidden="true" /><i className="gl-logo-face gl-logo-face-f" aria-hidden="true" /><i className="gl-logo-face gl-logo-face-b" aria-hidden="true" /></div>
+                <div className="gl-hero-logo gl-hero-spin" role="button" tabIndex={0} aria-label="The 69 رحرحة logo, turning in nickel — tap to enter the corridor" onClick={onEnter} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEnter(); } }} style={{ cursor: "pointer" }}><i className="gl-logo-face gl-logo-face-f" aria-hidden="true" /><i className="gl-logo-face gl-logo-face-b" aria-hidden="true" /></div>
                 <button type="button" className="gl-shopnow" onClick={onEnter}>shop</button>
                 <button type="button" className="gl-aboutlink" onClick={onAbout}>about</button>
 
