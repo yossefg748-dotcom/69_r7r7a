@@ -4525,14 +4525,17 @@ function OrderSheet() {
                 <button type="button" className="gl-of-x" onClick={() => setPiece(null)} aria-label="Close">×</button>
                 {route === 'sent' ? (
                     <>
-                        <h3>الأوردر اتأكد ✓</h3>
-                        <p className="gl-of-lead">هنكلمك قريب على الرقم اللي كتبته.</p>
+                        {/* The page can only know that the message app opened, never that the customer pressed
+                            send - so this screen says the order is ready and asks for the one press that
+                            finishes it. It never claims the order arrived. */}
+                        <h3>الأوردر جاهز ✓</h3>
+                        <p className="gl-of-lead">دوس إرسال في الرسالة اللي فتحتلك، وهنكلمك.</p>
                         <button type="button" className="gl-of-choice" onClick={() => setPiece(null)}>تمام · done</button>
                     </>
                 ) : route === 'failed' ? (
                     <>
-                        <h3>الأوردر ماوصلش</h3>
-                        <p className="gl-of-lead">الرسالة ماتفتحتش. جرّب تاني، أو ابعت على واتساب.</p>
+                        <h3>الرسالة مافتحتش</h3>
+                        <p className="gl-of-lead">جرّب تاني، أو ابعت على واتساب.</p>
                         <button type="button" className="gl-of-choice" onClick={sendHere}>جرّب تاني · try again</button>
                         <button type="button" className="gl-of-choice" onClick={() => { setRoute('whatsapp'); setErr(''); }}>ابعتها على واتساب · send it on WhatsApp</button>
                     </>

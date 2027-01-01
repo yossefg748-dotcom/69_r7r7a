@@ -1,12 +1,14 @@
 import puppeteer from 'puppeteer-core';
 const w=(t)=>new Promise(r=>setTimeout(r,t));
-const UA='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const IOS='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const ANDROID='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125 Mobile Safari/537.36';
+const UA=process.argv[3]==='android'?ANDROID:IOS;
 const base=process.env.BASE||'http://127.0.0.1:8099';
 const tag=process.argv[2]||'local';
 const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
 const q=await b.newPage(); await q.setUserAgent(UA);
 await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
-await q.evaluateOnNewDocument(()=>{window.__urls=[];const c=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.href&&/^sms:/.test(this.href))window.__urls.push(this.href);return c.call(this);};Object.defineProperty(document,'visibilityState',{get:()=>window.__h?'hidden':'visible',configurable:true});window.__hide=()=>{window.__h=true;document.dispatchEvent(new Event('visibilitychange'));};});
+await q.evaluateOnNewDocument(()=>{window.__urls=[];const c=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.href&&/^(sms:|https:\/\/wa\.me\/)/.test(this.href))window.__urls.push(this.href);return c.call(this);};Object.defineProperty(document,'visibilityState',{get:()=>window.__h?'hidden':'visible',configurable:true});window.__hide=()=>{window.__h=true;document.dispatchEvent(new Event('visibilitychange'));};});
 const clickText=(re)=>q.evaluate((src)=>{const rx=new RegExp(src,'i'); const els=[...document.querySelectorAll('button,a')].filter(e=>{const t=(e.textContent||'').replace(/\u00a0/g,' ').trim(); return rx.test(t)&&e.getBoundingClientRect().width>0;}); const e=els[els.length-1]; if(!e) return false; const r=e.getBoundingClientRect(); window.__c={x:r.x+r.width/2,y:r.y+r.height/2}; return true;}, re.source);
 await q.goto(base+'/',{waitUntil:'load',timeout:60000}); await w(2200);
 const shopBox=await q.evaluate(()=>{const e=document.querySelector('.gl-shopnow'); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2};});
@@ -21,6 +23,6 @@ const form=await q.evaluate(()=>({leads:[...document.querySelectorAll('.gl-of-le
 await q.evaluate(()=>{const ins=document.querySelectorAll('.gl-of-plain input'); const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'); ['منى','01000000000','المعادي شارع ٩'].forEach((v,i)=>{if(ins[i]){d.set.call(ins[i],v); ins[i].dispatchEvent(new Event('input',{bubbles:true}));}});});
 await w(500); await clickText(/ابعت الأوردر/); const c3=await q.evaluate(()=>window.__c); if(c3) await q.mouse.click(c3.x,c3.y); await w(800); await q.evaluate(()=>window.__hide()); await w(2900);
 await q.screenshot({path:`/tmp/of-sent-${tag}.png`});
-const sent=await q.evaluate(()=>({h3:document.querySelector('.gl-of-card h3')?.textContent, lines:[...document.querySelectorAll('.gl-of-card p')].map(p=>p.textContent.trim()), btns:[...document.querySelectorAll('.gl-of-choice')].map(b=>b.textContent.trim()), sms:(window.__urls[0]||'').slice(0,26)}));
+const sent=await q.evaluate(()=>({h3:document.querySelector('.gl-of-card h3')?.textContent, lines:[...document.querySelectorAll('.gl-of-card p')].map(p=>p.textContent.trim()), btns:[...document.querySelectorAll('.gl-of-choice')].map(b=>b.textContent.trim()), url:(window.__urls[0]||'').slice(0,34)}));
 console.log(JSON.stringify({choice,form,sent},null,1));
 await b.close();
