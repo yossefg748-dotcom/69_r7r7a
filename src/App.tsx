@@ -4562,28 +4562,26 @@ const OF_ICONS: Record<string, JSX.Element> = {
     address: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" /><circle cx="12" cy="10" r="2.6" /></svg>,
     email: <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.6" width="17.6" height="12.8" rx="2.2" /><path d="M4 7l8 6 8-6" /></svg>,
 };
-const INSTINCT_ORDER_NUMBER = '+16503829469';
 // Jo, 1 Jan: he opens the shop inside Instagram's browser. That WebView runs the same page with
 // less to spend, so it gets a lighter walk rather than a stuttering one: the long soft shadow on the
 // work he stands at is dropped (it is the one filter re-rastered while he walks) and the far works
 // update on one frame in six instead of one in four. One string test, no capability probing.
 const INAPP = typeof navigator !== 'undefined' && /(Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|Pinterest|musical_ly|TikTok)/i.test(navigator.userAgent || '');
 if (INAPP && typeof document !== 'undefined') document.documentElement.classList.add('gl-inapp');
-const IS_IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
 function OrderSheet() {
     const [piece, setPiece] = useState<Piece | null>(null);
-    // Jo, 31 Dec: ORDER NOW stays the one plain control it was. It opens one quiet choice: the
-    // WhatsApp route that already exists, or confirming here, which hands the same order to the
-    // phone as a message to Instinct's own number, so it reaches him as a message from Instinct
-    // instead of him watching WhatsApp. Two lines of text, nothing boxed, nothing coloured.
-    const [route, setRoute] = useState<'choice' | 'whatsapp' | 'here' | 'sent' | 'failed'>('choice');
+    // Jo, 1 Jan: «و خليه وتساب بس» - one route, WhatsApp, straight to him. The second route that
+    // handed the same order to the phone as a message is gone: it asked him to pick between two
+    // things he never wanted offered, and on a non-Apple phone it could be withheld before it
+    // reached anyone. The panel now opens on the form itself, one press sends it, and the screen
+    // after it says the order is ready and asks for the press that finishes it.
+    const [route, setRoute] = useState<'whatsapp' | 'sent' | 'failed'>('whatsapp');
     const [f, setF] = useState({ name: '', phone: '', address: '', email: '' });
     const [gov, setGov] = useState(GOV_DEFAULT);
     const [err, setErr] = useState('');
-    const handed = useRef(false);
     useEffect(() => {
-        openOrderForm = (p) => { setPiece(p); setRoute('choice'); setErr(''); handed.current = false; };
+        openOrderForm = (p) => { setPiece(p); setRoute('whatsapp'); setErr(''); };
         return () => { openOrderForm = null; };
     }, []);
     useEffect(() => {
@@ -4617,73 +4615,15 @@ function OrderSheet() {
         if (f.email.trim()) lines.push(`الإيميل · Email: ${f.email.trim()}`);
         const url = `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(lines.join('\n'))}`;
         window.open(url, '_blank', 'noopener');
-        setPiece(null);
+        // the order is on its way to his WhatsApp; the screen says it is ready and asks for the one
+        // press that finishes it. It never claims the order arrived.
+        setRoute('sent');
         setF({ name: '', phone: '', address: '', email: '' });
     };
-    // the order as it reaches Instinct: the piece, both its names, the price, the delivery from his
-    // own table, and the customer's three details. Arabic first, English under it.
-    const govAr = (GOVS.find((g) => g.en === gov) || { ar: gov }).ar;
-    const orderMessage = () => [
-        'أوردر جديد · New order — 69 رحرحه · 69 R7R7A',
-        `القطعة · Piece: ${piece.num} · ${piece.sub ? `${piece.sub} — ` : ''}${piece.name}`,
-        `السعر · Price: ${meta.price}`,
-        abroad
-            ? 'التوصيل · Delivery: برة مصر — الشحن يتحدد في المحادثة · outside Egypt, shipping quoted in the conversation'
-            : `التوصيل · Delivery: ${govAr} · ${gov} — EGP ${fee}`,
-        ...(base && !abroad ? [`الإجمالي · Total: EGP ${(base + fee).toLocaleString('en-US')}`] : []),
-        '',
-        `الاسم · Name: ${f.name.trim()}`,
-        `الموبايل · Phone: ${f.phone.trim()}`,
-        `العنوان · Address: ${f.address.trim()}${abroad ? '' : ` · ${govAr} · ${gov}`}`,
-        ...(f.email.trim() ? [`الإيميل · Email: ${f.email.trim()}`] : []),
-        '',
-        '1/1 · قطعة واحدة من واحدة · one of one',
-    ].join('\n');
-    const sendHere = () => {
-        if (!ok()) return;
-        const body = orderMessage();
-        // iOS opens Messages with the order; an Android phone cannot read an SMS sent to Instinct,
-        // so there the same text goes to Jo's WhatsApp instead of a dead end.
-        const smsUrl = `sms:${INSTINCT_ORDER_NUMBER}?&body=${encodeURIComponent(body)}`;
-        const waUrl = `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(body)}`;
-        handed.current = false;
-        const onVis = () => { if (document.visibilityState === 'hidden') handed.current = true; };
-        document.addEventListener('visibilitychange', onVis);
-        // the page only says "confirmed" if the phone actually left for the message app
-        window.setTimeout(() => {
-            document.removeEventListener('visibilitychange', onVis);
-            setRoute(handed.current ? 'sent' : 'failed');
-        }, 2600);
-        // iOS opens Messages from an anchor click, not location.href: the link stays inspectable,
-        // which is how the order text can be checked before it ships. On Android the WhatsApp link
-        // opens in its own context instead of navigating this page away, so the customer comes back
-        // to the screen that tells them the order is ready rather than a reloaded gallery.
-        try {
-            if (IS_IOS) {
-                const a = document.createElement('a');
-                a.href = smsUrl; a.rel = 'noopener';
-                document.body.appendChild(a); a.click(); a.remove();
-            } else {
-                window.open(waUrl, '_blank', 'noopener');
-            }
-        } catch { setRoute('failed'); }
-    };
-    const plainField = (k: keyof typeof f, label: string, ph: string, type = 'text') => (
-        <label className="gl-of-plain">
-            <b>{label}</b>
-            <input type={type} value={f[k]} onChange={set(k)} placeholder={ph} aria-label={label} dir="auto"
-                inputMode={k === 'phone' ? 'tel' : k === 'email' ? 'email' : 'text'} autoComplete={k === 'phone' ? 'tel' : k === 'email' ? 'email' : 'on'} />
-        </label>
-    );
-    const govRow = (
-        <label className="gl-of-plain">
-            <b>المحافظة · Governorate</b>
-            <select value={gov} onChange={(e) => { setGov(e.target.value); setErr(''); }} aria-label="Governorate">
-                {GOVS.filter((g) => priced(g.en)).map((g) => <option key={g.en} value={g.en}>{g.ar} · {g.en} · EGP {feeFor(g.en)}</option>)}
-                <option value="Outside Egypt">خارج مصر · Outside Egypt · على واتساب</option>
-            </select>
-        </label>
-    );
+    // Jo, 1 Jan: «تأكيد الأوردر» is the one action, and it does not fire until the details are in.
+    // The button dims while the two required fields are empty, and a press with something missing
+    // still says exactly what is missing instead of opening WhatsApp with half an order.
+    const ready = f.name.trim().length >= 2 && /[0-9]{6,}/.test(f.phone.replace(/[^0-9]/g, '')) && (abroad || (priced(gov) && !!f.address.trim()));
     const sum = (
         <p className="gl-of-lead" style={{ margin: '10px 0 0' }}>
             التوصيل · Delivery <b>{abroad ? 'يتحدد في المحادثة · quoted in the conversation' : `EGP ${fee}`}</b>
@@ -4698,7 +4638,8 @@ function OrderSheet() {
 .gl-of-plain{display:block;margin:0 0 12px}
 .gl-of-plain b{display:block;font-size:12px;letter-spacing:.06em;color:#6b6259;margin-bottom:4px;font-weight:600}
 .gl-of-plain input,.gl-of-plain select{width:100%;appearance:none;background:none;border:0;border-bottom:1px solid rgba(22,19,15,.22);border-radius:0;padding:8px 0;font:inherit;color:inherit}
-.gl-of-plain input:focus,.gl-of-plain select:focus{outline:none;border-bottom-color:#16130f}`}</style>
+.gl-of-plain input:focus,.gl-of-plain select:focus{outline:none;border-bottom-color:#16130f}
+.gl-of-send.is-idle{opacity:.42}`}</style>
             <div className="gl-of-card">
                 <button type="button" className="gl-of-x" onClick={() => setPiece(null)} aria-label="Close">×</button>
                 {route === 'sent' ? (
@@ -4713,25 +4654,14 @@ function OrderSheet() {
                 ) : route === 'failed' ? (
                     <>
                         <h3>الرسالة مافتحتش</h3>
-                        <p className="gl-of-lead">جرّب تاني، أو ابعت على واتساب.</p>
-                        <button type="button" className="gl-of-choice" onClick={sendHere}>جرّب تاني · try again</button>
-                        <button type="button" className="gl-of-choice" onClick={() => { setRoute('whatsapp'); setErr(''); }}>ابعتها على واتساب · send it on WhatsApp</button>
+                        <p className="gl-of-lead">جرّب تاني.</p>
+                        <button type="button" className="gl-of-choice" onClick={() => { setRoute('whatsapp'); setErr(''); }}>جرّب تاني · try again</button>
                     </>
                 ) : (
                     <>
                         <h3 dir="auto"><bdi>{piece.num}</bdi> · <bdi>{piece.name}</bdi></h3>
                         {piece.sub ? <p className="gl-of-sub" dir="ltr">{piece.sub}</p> : null}
                         <p className="gl-of-price">{meta.price}</p>
-                        {route === 'choice' && (
-                            <>
-                                <button type="button" className="gl-of-choice" onClick={() => { setRoute('whatsapp'); setErr(''); }}>
-                                    كمّل على واتساب · continue on WhatsApp
-                                </button>
-                                <button type="button" className="gl-of-choice" onClick={() => { setRoute('here'); setErr(''); }}>
-                                    أكد هنا · confirm here
-                                </button>
-                            </>
-                        )}
                         {route === 'whatsapp' && (
                             <>
                                 <label className="gl-of-f">
@@ -4757,19 +4687,9 @@ function OrderSheet() {
                                     </select>
                                     <b>المحافظة · Governorate</b>
                                 </label>
-                                {err && <p className="gl-of-err">{err}</p>}
-                                <button type="button" className="gl-of-send" onClick={sendWhatsApp}>أرسل على واتساب · Send on WhatsApp</button>
-                            </>
-                        )}
-                        {route === 'here' && (
-                            <>
-                                {plainField('name', 'الاسم · Name', 'اسمك')}
-                                {plainField('phone', 'الموبايل · Phone', '01…', 'tel')}
-                                {govRow}
-                                {plainField('address', 'العنوان · Address', 'المحافظة، الشارع، رقم العمارة')}
                                 {sum}
                                 {err && <p className="gl-of-err">{err}</p>}
-                                <button type="button" className="gl-of-send" onClick={sendHere}>ابعت الأوردر · Send the order</button>
+                                <button type="button" className={'gl-of-send' + (ready ? '' : ' is-idle')} onClick={sendWhatsApp}>تأكيد الأوردر</button>
                             </>
                         )}
                     </>
