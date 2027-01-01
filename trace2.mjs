@@ -1,0 +1,16 @@
+import puppeteer from 'puppeteer-core';
+const w=(t)=>new Promise(r=>setTimeout(r,t));
+const IOS='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const base=process.env.BASE||'http://127.0.0.1:8099';
+const mode=process.argv[2]||'normal';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const q=await b.newPage(); await q.setUserAgent(IOS);
+await q.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+const cdp=await q.createCDPSession(); await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+await q.evaluateOnNewDocument(()=>{window.__f=[];const l=(t)=>{window.__f.push(t);requestAnimationFrame(l);};requestAnimationFrame(l);});
+if(mode==='nospin') await q.evaluateOnNewDocument(()=>{const s=document.createElement('style');s.textContent='.gl-hero-logo.gl-hero-spin{animation:none !important}';document.addEventListener('DOMContentLoaded',()=>document.head.appendChild(s));});
+await q.goto(base+(process.argv[3]||'/'),{waitUntil:'load',timeout:60000});
+await w(3000);
+const r=await q.evaluate(()=>{const f=window.__f;const out=[];for(let i=1;i<f.length;i++){const d=f[i]-f[i-1];if(d>20)out.push([Math.round(f[i]-f[0]),Math.round(d)]);}return {frames:f.length,gaps:out};});
+console.log(mode, JSON.stringify(r));
+await b.close();

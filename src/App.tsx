@@ -1687,15 +1687,24 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
     const autoPause = () => { const a = autoRef.current; a.seg = null; a.pausedUntil = performance.now() + AUTO.resumeAfterMs; };
     const lastWalkAtRef = useRef(performance.now());
     const framesRef = useRef<HTMLElement[] | null>(null);
-    // Jo, 1 Jan: the hall is built behind the intro, and that build must not land on the logo's spin
-    // as one block. It goes up in two slices - the works he will see at the entrance first, the rest
-    // of the hall on the next idle - so the intro never takes more than half of it at once.
-    const [shown, setShown] = useState(18);
+    // Jo, 1 Jan: the hall is built behind the intro, and that build must never land on the logo's
+    // spin and fly. Two slices still put a fifth of a second on the logo at 4x CPU. It now goes up
+    // in small slices, two works at a time, one slice every other frame: the entrance first, the
+    // rest of the hall behind it, so no single slice is long enough to cost the logo a frame.
+    const FIRST_SLICE = 8;
+    const SLICE = 2;
+    const [shown, setShown] = useState(FIRST_SLICE);
     useEffect(() => {
-        const idle = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-        const fire = () => setShown(PIECES.length);
-        const t = window.setTimeout(() => { if (idle) idle(fire, { timeout: 900 }); else fire(); }, 140);
-        return () => window.clearTimeout(t);
+        let alive = true, raf = 0, n = FIRST_SLICE;
+        const step = () => {
+            if (!alive || n >= PIECES.length) return;
+            n = Math.min(PIECES.length, n + SLICE);
+            setShown(n);
+            // one clear frame between slices, so the logo always gets its turn
+            raf = requestAnimationFrame(() => { raf = requestAnimationFrame(step); });
+        };
+        raf = requestAnimationFrame(() => { raf = requestAnimationFrame(step); });
+        return () => { alive = false; cancelAnimationFrame(raf); };
     }, []);
     useEffect(() => {
         // Jo, 1 Jan: the works he will be standing in front of when the intro goes get their photo put
@@ -2673,8 +2682,16 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                 if (c < MAXCAM - 520 && crackRef.current && !doorOpenRef.current) { crackRef.current = false; setDoorHalf(false); }
             }
         };
+        // Jo, 1 Jan: «لسا اول صفحه بتعلق لما اللوجوج بيلف». The hall is mounted behind the intro, and
+        // the loop was painting it every frame while the logo turned - a filter-heavy scene under a
+        // 9 s sprite, so the logo lost frames the whole time the hall was warming. Measured at 4x
+        // CPU: about 700 ms of dropped frames on the intro with the loop running, none with it held.
+        // Until the corridor is actually shown the loop keeps its turn and touches nothing.
+        const hallEl = scene.closest('.gl-hall') as HTMLElement | null;
+        const introUp = () => !!(hallEl && hallEl.getAttribute('aria-hidden') === 'true');
         const tick = () => {
             try {
+                if (introUp()) { requestAnimationFrame(tick); return; }
                 if (roomRef.current !== null || openRef.current || catalogRef.current) { loopOnRef.current = false; lastTRef.current = 0; return; }
                 const now = performance.now();
                 const dt = Math.min(48, lastTRef.current ? now - lastTRef.current : 16.7);
