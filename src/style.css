@@ -245,7 +245,18 @@ html:has(.gl-app), html:has(.gl-app) body { overflow-x: hidden; }
 .gl-door-sign { bottom: 9px; }
 .gl-doorvoid { transform: translate(-50%, -50%) translateZ(-60px) scale(1.128); }
 
-.gl-hero-logo { width: 140px; max-width: 42%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; background: var(--lk-w1, #fff); pointer-events: none; }
+.gl-hero-logo { width: 140px; max-width: 42%; height: auto; aspect-ratio: 1 / 1; pointer-events: none; position: relative; transform-style: preserve-3d; }
+/* Jo, 1 Jan: the turn is 3D now, not a film. One sharp still of the piece and its back, turned in
+   perspective by the compositor: no frames to decode, nothing to autoplay, and the metal stays
+   sharp at any size because it is never resampled from a small cell. */
+.gl-hero-logo .gl-logo-face { position: absolute; inset: 0; background-repeat: no-repeat; background-position: 50% 50%; background-size: contain; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.gl-hero-logo .gl-logo-face-f { background-image: url('./photos/logo-front.webp'); }
+.gl-hero-logo .gl-logo-face-b { background-image: url('./photos/logo-front.webp'); transform: rotateY(180deg); }
+/* the piece has an edge: two darker copies a few pixels behind the face, so the turn shows thickness
+   instead of a sheet of paper. At rest they sit exactly behind the face and cannot be seen. */
+.gl-hero-logo .gl-logo-edge { position: absolute; inset: 0; background: url('./photos/logo-front-dark.webp') 50% 50% / contain no-repeat; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.gl-hero-logo .gl-logo-edge-1 { transform: translateZ(-1px); }
+.gl-hero-logo .gl-logo-edge-2 { transform: translateZ(-2px); }
 /* Jo, 1 Jan: the logo was a 90-cell sheet of 200 px frames drawn up to 450 device px, so it was
    soft, and 90 frames over nine seconds is 10 fps, so it stepped. It is now the film itself, 270
    frames at 30 fps, 420 px a cell, drawn at 140 CSS px so a cell is never stretched past its own
@@ -254,16 +265,17 @@ html:has(.gl-app), html:has(.gl-app) body { overflow-x: hidden; }
    animation walks them one cell at a time, nine seconds a turn. Nothing to autoplay, so nothing iOS
    can refuse - Low Power Mode froze the video on a single frame and left him a thin vertical line. */
 .gl-hero-logo.gl-hero-spin {
-    background-color: var(--lk-w1, #fff);
-    background-image: url('./photos/logo-spin.webp');
-    background-repeat: no-repeat;
-    background-size: contain;
-    background-position: 50% 50%;
-    /* the turn is in the file now: 270 frames, 30 fps, sharp at 3x */
-    animation: none;
+    background: none;
+    /* one full turn every nine seconds, linear, on the compositor only */
+    animation: gl-logo-turn 9s linear infinite;
+    will-change: transform;
     pointer-events: auto;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+}
+@keyframes gl-logo-turn {
+    from { transform: perspective(760px) rotateY(0deg); }
+    to   { transform: perspective(760px) rotateY(360deg); }
 }
 @keyframes gl-hero-spin {
     0.0000% { background-position: 0.0000% 0.0000%; }
