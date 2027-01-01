@@ -14,7 +14,7 @@ import './settings.css';
 const KEY = 'gallery-settings-draft.v1';
 
 type Draft = { look: Look };
-type Shot = { file: File; url: string; w: number; h: number };
+type Shot = { file: File; url: string; w: number; h: number; data?: string };
 const loadDraft = (): Look | null => {
     try { const raw = window.localStorage.getItem(KEY); if (!raw) return null; return sanitizeLook(JSON.parse(raw)); } catch { return null; }
 };
@@ -194,13 +194,33 @@ function Page() {
         // Jo, 31 Dec: the five slots sit under the preview, and on his phone that row was a scroll
         // away, so a piece looked like it took one photo. Bring the row up as soon as a file lands.
         const showSlots = () => requestAnimationFrame(() => slotsRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
-        const store = (w: number, h: number) => { setPhotos((cur) => {
-            const list = [...(cur[n] || [])];
-            const was = list[slot];
-            if (was) URL.revokeObjectURL(was.url);
-            list[slot] = { file: f, url, w, h };
-            return { ...cur, [n]: list };
-        }); showSlots(); };
+        // Jo, 1 Jan: the photos he picks have to reach us inside the save, not as a list of numbers.
+        // A phone photo is 3-5 MB and often HEIC, which many share targets drop without saying so -
+        // that is how a save arrived with six piece numbers and no pictures. So each photo is drawn
+        // down to a sane size here and re-encoded as JPEG: a few hundred KB, readable by everything,
+        // and carried inside the save file itself.
+        const shrink = (w: number, h: number): string => {
+            const MAX = 1400;
+            const k = Math.min(1, MAX / Math.max(w || MAX, h || MAX));
+            const cw = Math.max(1, Math.round((w || MAX) * k));
+            const ch = Math.max(1, Math.round((h || MAX) * k));
+            const cv = document.createElement('canvas');
+            cv.width = cw; cv.height = ch;
+            const ctx = cv.getContext('2d');
+            if (!ctx) return '';
+            ctx.drawImage(probe, 0, 0, cw, ch);
+            try { return cv.toDataURL('image/jpeg', 0.82); } catch { return ''; }
+        };
+        const store = (w: number, h: number) => {
+            const data = shrink(w, h);
+            setPhotos((cur) => {
+                const list = [...(cur[n] || [])];
+                const was = list[slot];
+                if (was) URL.revokeObjectURL(was.url);
+                list[slot] = { file: f, url, w, h, data };
+                return { ...cur, [n]: list };
+            }); showSlots();
+        };
         probe.onload = () => store(probe.naturalWidth, probe.naturalHeight);
         probe.onerror = () => store(0, 0);
         probe.src = url;
@@ -253,18 +273,24 @@ function Page() {
         // each file is named for its piece and its slot, so the other side can put every one in its
         // place without asking: q-13 is the piece's first photo, q-13-2 … q-13-5 the ones after it
         const nums = Object.keys(photos).filter((n) => countOf(n) > 0).sort();
-        const files: File[] = [];
         const slots: Record<string, number[]> = {};
+        const picked: Record<string, string[]> = {};
         nums.forEach((n) => {
             const list = photos[n] || [];
             slots[n] = list.map((v, i) => (v ? i + 1 : 0)).filter((x) => x > 0);
-            list.forEach((v, i) => {
-                if (!v) return;
-                const m = /\.([a-z0-9]+)$/i.exec(v.file.name || '');
-                const ext = (m ? m[1] : (v.file.type.split('/')[1] || 'jpg')).toLowerCase();
-                files.push(new File([v.file], i === 0 ? `q-${n}.${ext}` : `q-${n}-${i + 1}.${ext}`, { type: v.file.type || 'image/jpeg' }));
-            });
+            const shots = list.map((v) => (v && v.data) || '').filter(Boolean);
+            if (shots.length) picked[n] = shots;
         });
+        // The save is one file and it is the settings file itself: the look, the words, and the
+        // pictures inside it. One attachment survives a share sheet where eight loose HEICs did not,
+        // and what arrives is already in the shape the site reads.
+        const payload: Record<string, unknown> = { v: 1, savedAt: new Date().toISOString() };
+        if (Object.keys(diff).length) payload.look = diff;
+        if (Object.keys(arch).length) payload.archive = arch;
+        if (Object.keys(picked).length) { payload.photos = picked; payload.photoSlots = slots; }
+        const files: File[] = Object.keys(picked).length
+            ? [new File([JSON.stringify(payload)], 'settings-save.json', { type: 'application/json' })]
+            : [];
         setBusy(true);
         const how = await shareSettings(settingsText({ look: diff, archive: arch, photos: nums, slots }), files);
         setBusy(false);
