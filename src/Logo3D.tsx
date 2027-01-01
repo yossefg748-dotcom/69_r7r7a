@@ -1,14 +1,13 @@
 import { useEffect, useRef } from "react";
 import { LOGO_SHAPE } from "./logo-shape";
-import stillUrl from "./photos/logo-front.webp";
 
 /* The mark as a solid, not a picture being rotated.
 
-   The outline is the same silhouette the still was cut from (src/logo-shape.ts), extruded to the
-   piece's own thickness and drawn in WebGL with real normals and one light. Nothing here decodes a
-   frame: the geometry is about 1,400 points of text and the only image is the still that is already
-   on the page as the fallback, used as the metal's own colour. So the turn costs no frames, no
-   video, and nothing extra from the network.
+   The outline is the same silhouette the still was cut from (src/logo-shape.ts), traced at four
+   times the still's resolution, extruded to the piece's own thickness and drawn in WebGL with real
+   normals. The metal is a shader - a black body reflecting a white room with a row of soft boxes -
+   so nothing here decodes a frame or samples an image. The turn costs no frames, no video, and
+   nothing extra from the network.
 
    If a device has no WebGL, the still and its CSS turn underneath stay visible and nothing breaks. */
 
@@ -77,43 +76,68 @@ attribute vec3 aPos;
 attribute vec3 aNrm;
 uniform mat4 uMVP;
 uniform mat4 uModel;
-uniform float uScale;
-uniform vec2 uOrigin;
 varying vec3 vNrm;
 varying vec3 vWPos;
-varying vec2 vUV;
+varying vec3 vLoc;
 void main() {
   vec4 wp = uModel * vec4(aPos, 1.0);
   vWPos = wp.xyz;
   vNrm = mat3(uModel) * aNrm;
-  vUV = uOrigin + vec2(aPos.x * uScale, -aPos.y * uScale);
+  vLoc = aPos;
   gl_Position = uMVP * vec4(aPos, 1.0);
 }`;
 
 const FS = `
 precision mediump float;
-uniform sampler2D uTex;
 uniform float uEdge;
 uniform vec3 uCam;
 varying vec3 vNrm;
 varying vec3 vWPos;
-varying vec2 vUV;
+varying vec3 vLoc;
+
+/* The room the piece stands in, sampled along the reflected ray: a white ceiling, a row of
+   bright soft boxes round the horizon, a dark floor. Black metal is mostly this - it has almost
+   no colour of its own, so what moves across its face is the room turning past it. */
+vec3 room(vec3 R) {
+  float az = atan(R.x, R.z);
+  float strip = pow(max(0.0, cos(3.0 * az + 0.55)), 4.0);
+  float strip2 = pow(max(0.0, cos(2.0 * az - 1.9)), 8.0);
+  float shade = pow(max(0.0, cos(1.5 * az - 0.4)), 3.0);
+  vec3 horizon = vec3(0.42) + vec3(3.20) * strip + vec3(1.40) * strip2 - vec3(0.34) * shade;
+  horizon = max(horizon, vec3(0.10));
+  vec3 c = mix(vec3(0.075), horizon, smoothstep(-0.46, -0.03, R.y));
+  return mix(c, vec3(1.14), smoothstep(0.03, 0.62, R.y));
+}
+
 void main() {
   vec3 N = normalize(vNrm);
+  /* the face is not a mirror: a very shallow curvature lets the room's light travel across it
+     instead of flipping the whole face from dark to bright in one step */
+  if (uEdge < 0.5) N = normalize(N + vec3(-vLoc.x, -vLoc.y, 0.0) * 0.85);
   vec3 V = normalize(uCam - vWPos);
-  /* the cut edge is a polished band a pixel wide: give it one clean tone instead of sampling the
-     still's own soft rim, which is what made it read as a rough cut */
-  vec3 albedo = mix(texture2D(uTex, vUV).rgb, vec3(0.80, 0.81, 0.83), uEdge);
-  /* the room is white, so most of a polished metal's light is the room itself */
-  vec3 env = mix(vec3(0.66, 0.68, 0.72), vec3(1.04, 1.04, 1.05), smoothstep(-0.9, 0.9, N.y));
-  vec3 col = albedo * env;
-  vec3 key = normalize(vec3(-0.45, 0.78, 0.86));
-  col += albedo * max(dot(N, key), 0.0) * 0.5 + vec3(0.02);
-  vec3 H = normalize(key + V);
-  float sp = pow(max(dot(N, H), 0.0), mix(96.0, 26.0, uEdge));
-  col += vec3(1.0, 0.995, 0.97) * sp * mix(0.55, 1.05, uEdge);
-  float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-  col += vec3(0.90, 0.92, 0.95) * fres * mix(0.18, 0.30, uEdge);
+  if (dot(N, V) < 0.0) N = -N;
+  float ndv = max(dot(N, V), 0.0);
+  vec3 R = reflect(-V, N);
+  vec3 env = room(R);
+
+  /* black chrome: a dark body with a strong, colourless reflection and a hard fresnel at the rim */
+  float f0 = mix(0.18, 0.34, uEdge);
+  float fres = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
+  vec3 col = env * fres;
+
+  /* one key light, for the tight glint that travels with the turn */
+  vec3 L = normalize(vec3(-0.30, 0.86, 0.62));
+  vec3 H = normalize(L + V);
+  float sp = pow(max(dot(N, H), 0.0), mix(150.0, 60.0, uEdge));
+  float broad = pow(max(dot(N, H), 0.0), mix(9.0, 5.0, uEdge));
+  col += vec3(1.0) * sp * mix(0.95, 1.25, uEdge) + vec3(1.0) * broad * mix(0.16, 0.26, uEdge);
+
+  /* the room is open on every side, so even the part turned away from the light keeps some of it:
+     nothing on the piece goes to black, the way nothing in the film does */
+  col += vec3(0.085) * (0.45 + 0.55 * ndv);
+  /* roll the highlights off softly so the bright strip reads as light on metal, not white paint */
+  col = vec3(1.0) - exp(-col * 1.30);
+  col *= mix(1.0, 0.92, uEdge);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -159,8 +183,7 @@ export default function Logo3D() {
     const uni = (n: string) => gl.getUniformLocation(prog, n);
     const aPos = gl.getAttribLocation(prog, "aPos");
     const aNrm = gl.getAttribLocation(prog, "aNrm");
-    const uMVP = uni("uMVP"), uModel = uni("uModel"), uScale = uni("uScale");
-    const uOrigin = uni("uOrigin"), uTex = uni("uTex"), uEdge = uni("uEdge"), uCam = uni("uCam");
+    const uMVP = uni("uMVP"), uModel = uni("uModel"), uEdge = uni("uEdge"), uCam = uni("uCam");
 
     /* caps: each loop as a triangle fan, stencil-inverted, so the holes fall out of the fill without
        triangulating anything. Baked at the piece's two faces. */
@@ -232,17 +255,6 @@ export default function Logo3D() {
     }
     const wallPosBuf = buf(wallPos), wallNrmBuf = buf(wallNrm);
 
-    const tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-
-    gl.uniform1f(uScale, 0.8);
-    gl.uniform2f(uOrigin, LOGO_SHAPE.cx, LOGO_SHAPE.cy);
-    gl.uniform1i(uTex, 0);
     gl.uniform3f(uCam, 0, 0, CAM_Z);
 
     const proj = mat4(), view = mat4(), model = mat4(), mvp = mat4(), tmp = mat4();
@@ -252,8 +264,10 @@ export default function Logo3D() {
     const resize = () => {
       const r = canvas.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 3);
-      const w = Math.max(1, Math.round(r.width * dpr));
-      const h = Math.max(1, Math.round(r.height * dpr));
+      /* draw at twice the pixels the screen will show and let the browser scale down: the
+         silhouette is a curve, and at this size a hard sample of it reads as steps */
+      const w = Math.max(1, Math.round(r.width * dpr * 2));
+      const h = Math.max(1, Math.round(r.height * dpr * 2));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     };
 
@@ -279,8 +293,6 @@ export default function Logo3D() {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
       gl.disable(gl.CULL_FACE);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.uniform1f(uEdge, 0);
 
       for (const side of [1, -1]) {
@@ -337,15 +349,9 @@ export default function Logo3D() {
 
     if (fallbackRef.current) fallbackRef.current.style.display = "none";
 
-    /* the metal colour is the still, so the first paint waits for it; the fallback covers the gap */
-    const img = new Image();
-    img.decoding = "async";
-    img.onload = () => {
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      draw(performance.now());
-    };
-    img.src = stillUrl;
+    /* nothing to decode: the metal is the shader, so it can paint on the first frame */
+    draw(performance.now());
+    start();
 
     return () => {
       alive = false; stop(); io.disconnect();
