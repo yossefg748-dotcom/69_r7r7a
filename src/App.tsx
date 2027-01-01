@@ -1991,7 +1991,19 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
             let liveI = -1, liveRel = Infinity;
             {
                 const persp0 = G0.persp;
-                for (let i = 0; i < DEPTHS.length; i++) {
+                // Jo, 1 Jan: the work he is standing at stays the one while it is still in front of
+                // him, measured where it is drawn. The presentation carries it to its reading
+                // distance, so measured on the wall it fell out of reach the moment the walk began
+                // and the hall went empty around it - no light, no name, and the work back on its
+                // wall. Only a work that is already the one is measured this way; every other pick
+                // is unchanged.
+                const liveEl = framesRef.current && framesRef.current.find((x) => x.dataset.live === '1');
+                if (liveEl) {
+                    const li = +(liveEl.dataset.i ?? '-1');
+                    const relL = li >= 0 ? DEPTHS[li] - c - +(liveEl.dataset.pzv || 0) : Infinity;
+                    if (li >= 0 && relL >= 24 && relL <= PRESENT_AT + 900) { liveI = li; liveRel = relL; }
+                }
+                for (let i = 0; liveI < 0 && i < DEPTHS.length; i++) {
                     const st0 = statics[i];
                     if (!st0) continue;
                     const rel = DEPTHS[i] - c;
@@ -2144,7 +2156,15 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         // after the work is picked, and measuring from there drove the work through
                         // the camera: a fragment of a bag filling the screen, cropped top and bottom.
                         const relGoal = DEPTHS[i] - (autoRef.current.seg ? autoRef.current.seg.to : targetRef.current);
-                        el.style.setProperty('--closer', `${Math.max(0, relGoal - PRESENT_AT).toFixed(1)}px`);
+                        // Jo, 1 Jan: the hall walks itself up to the work it has presented. The
+                        // presentation is a push toward the camera, so a work presented from the
+                        // mouth of the corridor and then walked up to went through the camera: a bag
+                        // filling the screen, cropped, then gone. The push is now capped against the
+                        // camera every frame below, so the work keeps its reading distance while the
+                        // walls slide and never crosses the eye.
+                        const cMax = Math.max(0, relGoal - PRESENT_AT);
+                        el.dataset.cmax = cMax.toFixed(1);
+                        el.style.setProperty('--closer', `${cMax.toFixed(1)}px`);
                         // Jo: the work he stands at is drawn at its reading size, about 970 device px,
                         // but its file was chosen from where it hangs on the wall - 312 px there - so
                         // the one work he is actually looking at stayed on the 256 file and read soft.
@@ -2165,6 +2185,20 @@ function Gallery({ onHouse, onAbout }: { onHouse: () => void; onAbout: () => voi
                         capDirtyRef.current = true;
                         try { startLoop(); } catch { /* not wired yet */ }
                         window.setTimeout(() => { capDirtyRef.current = true; try { startLoop(); } catch { /* gone */ } }, 1000);
+                    }
+                }
+                // Jo, 1 Jan: the work he stands at never comes closer than its reading distance,
+                // however far the walk carries the camera under it. This is what keeps a work
+                // presented from the mouth of the corridor on the wall: the push shortens as he
+                // walks in, so the piece holds its size and the room moves instead, and it is
+                // never drawn through the eye. Capped at the push it was given, so backing away
+                // leaves it on its wall instead of dragging it along.
+                if (liveNow) {
+                    const cMax = +(el.dataset.cmax || 0);
+                    const want = Math.min(cMax, Math.max(30, rel - PRESENT_AT));
+                    if (Math.abs(want - +(el.dataset.pzv || -1e9)) >= 1) {
+                        el.dataset.pzv = want.toFixed(1);
+                        el.style.setProperty('--closer', `${want.toFixed(1)}px`);
                     }
                 }
                 // the piece comes up to light as he gets to it: the shade the wall carries around

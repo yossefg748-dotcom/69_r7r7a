@@ -173,7 +173,7 @@ html body .gl-frame .gl-mat { transition: transform 620ms cubic-bezier(.2,.7,.2,
 @property --px { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --pz { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --pr { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-html body .gl-scene .gl-frame { transition: --px 720ms cubic-bezier(.22,.72,.2,1), --pz 720ms cubic-bezier(.22,.72,.2,1), --pr 720ms cubic-bezier(.22,.72,.2,1) !important; }
+html body .gl-scene .gl-frame { transition: --px 720ms cubic-bezier(.22,.72,.2,1), --pr 720ms cubic-bezier(.22,.72,.2,1) !important; }
 html body .gl-scene .gl-frame[data-live="1"] { --px: var(--toward, 0px); --pz: var(--closer, 0px); --pr: var(--face, 0deg); }
 @media (prefers-reduced-motion: reduce) { html body .gl-scene .gl-frame { transition: none !important; } }
 @media (prefers-reduced-motion: reduce) { html body .gl-frame .gl-mat { transition: none !important; } }
