@@ -842,6 +842,10 @@ const orderText = (p: Piece) => CFG.order.messageTemplate
     .replace('{name}', p.name)
     .replace('{price}', priceOf(p) || 'price on request');
 const orderHref = (p: Piece) => `https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(orderText(p))}`;
+// Jo, 1 Jan: «عايزو يسجل بيناته قبل ميدخل يبعتها وتساب» - the buyer writes their details here
+// first, and the WhatsApp message opens with them already in it. The sheet is opened from two places
+// far apart in the tree, so it hangs off this one handle.
+let openOrderForm: ((p: Piece) => void) | null = null;
 const HALFH = 270;                                  // legacy room height, kept for the settings maths
 const bendRings = (cam: number): { d: string; o: number }[] => {
     const { persp, wallX, halfH, k, inset } = corridorGeom();
@@ -4005,6 +4009,89 @@ function Room({ k, from, onBack, onPiece }: { k: number; from: number; onBack: (
     );
 }
 
+
+// ---- the order sheet ----
+// Jo, 1 Jan: «عايزو يسجل بيناته قبل ميدخل يبعتها وتساب». Three things only - name, phone, and where
+// it goes - because every field he does not need is a buyer who gives up. Nothing boxed: the same
+// hairline-and-type the rest of the site uses, one plain action at the bottom, and the message that
+// opens in his WhatsApp already carries what the buyer typed.
+function OrderSheet() {
+    const [piece, setPiece] = useState<Piece | null>(null);
+    const [f, setF] = useState({ name: '', phone: '', country: '' });
+    const [gov, setGov] = useState(GOV_DEFAULT);
+    const [err, setErr] = useState('');
+    useEffect(() => {
+        openOrderForm = (p) => { setPiece(p); setErr(''); };
+        return () => { openOrderForm = null; };
+    }, []);
+    useEffect(() => {
+        if (!piece) return;
+        const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setPiece(null); };
+        document.addEventListener('keydown', esc);
+        return () => document.removeEventListener('keydown', esc);
+    }, [piece]);
+    if (!piece) return null;
+    const abroad = gov === 'Outside Egypt';
+    const meta = splitMeta(piece.meta);
+    const govAr = (GOVS.find((g) => g.en === gov) || { ar: gov }).ar;
+    const field = (k: 'name' | 'phone' | 'country', label: string, ph: string, type = 'text') => (
+        <label className="gl-of-field">
+            <b>{label}</b>
+            <input type={type} value={f[k]} placeholder={ph} dir="auto" aria-label={label}
+                inputMode={k === 'phone' ? 'tel' : 'text'}
+                autoComplete={k === 'phone' ? 'tel' : k === 'name' ? 'name' : 'country-name'}
+                onChange={(e) => { setF({ ...f, [k]: e.target.value }); setErr(''); }} />
+        </label>
+    );
+    const send = () => {
+        const name = f.name.trim(), phone = f.phone.trim();
+        if (name.length < 2) { setErr('اكتب اسمك · please write your name'); return; }
+        if (!/[0-9]{6,}/.test(phone.replace(/[^0-9]/g, ''))) { setErr('رقم تليفون صحيح · a phone number we can reach'); return; }
+        if (abroad && f.country.trim().length < 2) { setErr('اكتب البلد · please write your country'); return; }
+        const lines = [
+            'طلب · Order — 69 رحرحة',
+            `${piece.num} · ${piece.name}`,
+            meta.price,
+            'التوصيل · Delivery: يتحدد في المحادثة',
+            '',
+            `الاسم · Name: ${name}`,
+            `الموبايل · Phone: ${phone}`,
+            abroad ? `البلد · Country: ${f.country.trim()}` : `المحافظة · Governorate: ${govAr} · ${gov}`,
+        ];
+        window.open(`https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+        setPiece(null);
+        setF({ name: '', phone: '', country: '' });
+    };
+    return (
+        <div className="gl-of" role="dialog" aria-modal="true" aria-label="Order" onClick={(e) => { if (e.target === e.currentTarget) setPiece(null); }}>
+            <style>{`.gl-of-field{display:block;padding:12px 0 10px;border-bottom:1px solid rgba(22,19,15,.16)}
+.gl-of-field b{display:block;font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#8a857c;margin:0 0 4px}
+.gl-of-field input,.gl-of-field select{display:block;width:100%;appearance:none;background:none;border:0;border-radius:0;padding:4px 0;font:inherit;font-size:17px;line-height:1.5;color:#16130f;outline:none}
+.gl-of-field input::placeholder{color:#b9b4aa}
+.gl-of-note{margin:14px 0 0;font-size:12.5px;line-height:1.6;color:#6b665e}`}</style>
+            <div className="gl-of-card">
+                <button type="button" className="gl-of-x" onClick={() => setPiece(null)} aria-label="Close">×</button>
+                <h3 dir="ltr"><bdi>{piece.num}</bdi> · <bdi dir="ltr">{piece.name}</bdi></h3>
+                {piece.sub ? <p className="gl-of-sub" dir="rtl" lang="ar">{piece.sub}</p> : null}
+                <p className="gl-of-price">{meta.price}</p>
+                {field('name', 'الاسم · Name', 'اسمك')}
+                {field('phone', 'الموبايل · Phone', '01…', 'tel')}
+                <label className="gl-of-field">
+                    <b>المحافظة · Governorate</b>
+                    <select value={gov} aria-label="Governorate" onChange={(e) => { setGov(e.target.value); setErr(''); }}>
+                        {GOVS.filter((g) => priced(g.en)).map((g) => <option key={g.en} value={g.en}>{g.ar} · {g.en}</option>)}
+                        <option value="Outside Egypt">خارج مصر · Outside Egypt</option>
+                    </select>
+                </label>
+                {abroad && field('country', 'البلد · Country', 'اسم البلد')}
+                {err && <p className="gl-of-err">{err}</p>}
+                <button type="button" className="gl-of-send" onClick={send}>كمّل على واتساب</button>
+                <p className="gl-of-note" dir="rtl" lang="ar">التوصيل بيتحدد في المحادثة مع يوسف.</p>
+            </div>
+        </div>
+    );
+}
+
 function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose: () => void; onAdd?: (p: Piece) => void; inCart?: boolean }) {
     // Escape closes it, like the close control: a page with a way out should answer the keyboard too
     useEffect(() => {
@@ -4255,7 +4342,7 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                             {(() => {
                                 const full = `${piece.meta}${piece.note ? ` · ${piece.note}` : ''}`;
                                 const m = full.match(/^(EGP\s*[\d,]+)\s*(?:·\s*)?(.*)$/);
-                                if (!m) return (<><Paragraph>{full}</Paragraph><div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : (<><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer">Order now</TextLink>{onAdd && <button type="button" className="gl-addcart" onClick={() => onAdd(piece)}>{inCart ? 'In your cart ✓' : 'Add to cart'}</button>}</>)}</div></>);
+                                if (!m) return (<><Paragraph>{full}</Paragraph><div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : (<><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer" onClick={(e: React.MouseEvent) => { if (openOrderForm) { e.preventDefault(); openOrderForm(piece); } }}>Order now</TextLink>{onAdd && <button type="button" className="gl-addcart" onClick={() => onAdd(piece)}>{inCart ? 'In your cart ✓' : 'Add to cart'}</button>}</>)}</div></>);
                                 // Jo: the price and ORDER NOW face each other on one line, and both
                                 // read larger than they did. Written inline so the stylesheet - and
                                 // with it the published CSS hash - is untouched.
@@ -4265,7 +4352,7 @@ function ProductView({ piece, onClose, onAdd, inCart }: { piece: Piece; onClose:
                                             <div className="gl-price">{m[1]}</div>
                                             {usdOf(egpIn(m[1])) && <div className="gl-price-usd">{usdOf(egpIn(m[1]))}</div>}
                                         </div>
-                                        <div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : (<><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer">{/* Jo: the mark says where the tap goes - a proper small icon, never an emoji in the type */}Order now<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style={{ width: '1.05em', height: '1.05em', marginLeft: '8px', marginRight: '0', verticalAlign: '-0.12em', fill: 'currentColor' }}><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg></TextLink>{onAdd && <button type="button" className="gl-addcart" onClick={() => onAdd(piece)}>{inCart ? 'In your cart ✓' : 'Add to cart'}</button>}</>)}</div>
+                                        <div className="gl-order-wrap">{piece.sold ? <span className="gl-sold-out">Sold out</span> : (<><TextLink href={orderHref(piece)} target="_blank" rel="noopener noreferrer" onClick={(e: React.MouseEvent) => { if (openOrderForm) { e.preventDefault(); openOrderForm(piece); } }}>{/* Jo: the mark says where the tap goes - a proper small icon, never an emoji in the type */}Order now<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style={{ width: '1.05em', height: '1.05em', marginLeft: '8px', marginRight: '0', verticalAlign: '-0.12em', fill: 'currentColor' }}><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg></TextLink>{onAdd && <button type="button" className="gl-addcart" onClick={() => onAdd(piece)}>{inCart ? 'In your cart ✓' : 'Add to cart'}</button>}</>)}</div>
                                     </div>
                                 );
                             })()}
@@ -4630,6 +4717,7 @@ export function App() {
 
     return (
         <FileCard lang="en" dir="ltr">
+            <OrderSheet />
             <div className={appCls + (EDIT_MODE && view === 'editor' ? ' gl-ed-mode' : '')} style={lookVars(look) as React.CSSProperties}>
                 <div className={`gl-screen ${leaving ? 'gl-out' : 'gl-in'}`}>
                     {view === 'editor' && <Editor onPreview={() => {
