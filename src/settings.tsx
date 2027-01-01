@@ -216,10 +216,14 @@ function Page() {
             setPhotos((cur) => {
                 const list = [...(cur[n] || [])];
                 const was = list[slot];
-                if (was) URL.revokeObjectURL(was.url);
-                list[slot] = { file: f, url, w, h, data };
+                if (was && was.url.startsWith('blob:')) URL.revokeObjectURL(was.url);
+                // the slot shows the re-encoded picture, not the file he picked: an iPhone hands
+                // over HEIC, and a slot that cannot decode it shows a broken box with no size.
+                list[slot] = { file: f, url: data || url, w, h, data };
                 return { ...cur, [n]: list };
-            }); showSlots();
+            });
+            if (data) URL.revokeObjectURL(url);
+            showSlots();
         };
         probe.onload = () => store(probe.naturalWidth, probe.naturalHeight);
         probe.onerror = () => store(0, 0);
@@ -229,7 +233,7 @@ function Page() {
         const list = [...(cur[n] || [])];
         const v = list[slot];
         if (!v) return cur;
-        URL.revokeObjectURL(v.url);
+        if (v.url.startsWith('blob:')) URL.revokeObjectURL(v.url);
         delete list[slot];
         return { ...cur, [n]: list };
     });
@@ -360,10 +364,17 @@ function Page() {
                         slider moves something he recognises instead of a grey box. One image, lazy. */}
                     <img className="st-prev-photo" src={prevPhoto} alt="" loading="lazy" decoding="async" style={{ width: `${look.boxW}%` }} />
                     <span className="st-prev-no">01 · 1/1</span>
-                    <b style={{ fontSize: `${18 * preview.scale}px` }}>Egyptian Car Banner Bag</b>
-                    <span className="st-prev-sub">شنطة بنر العربية المصرية</span>
+                    {/* Jo, 1 Jan: the preview has to be the piece page as it now is - the Arabic name
+                        first on the same row with the English beside it, the price, and the one ORDER
+                        NOW control that opens his WhatsApp - so what he edits against is what a
+                        customer gets. */}
+                    <span className="st-prev-names">
+                        <span className="st-prev-sub" style={{ fontSize: `${12 * preview.scale}px` }}>شنطة بنر العربية المصرية</span>
+                        <b style={{ fontSize: `${10 * preview.scale}px` }}>Egyptian Car Banner Bag</b>
+                    </span>
                     <span className="st-prev-price" style={{ color: preview.accent, fontSize: `${16 * preview.scale}px` }}>EGP 1,200</span>
-                    <span className="st-prev-desc">Upcycled car banner · handmade</span>
+                    <span className="st-prev-order">ORDER NOW</span>
+                    <span className="st-prev-desc" dir="ltr" style={{ textAlign: 'right' }}>Handmade in Cairo. One of one.</span>
                 </div>
                 <span className="st-prev-tag">معاينة · Preview</span>
             </div>

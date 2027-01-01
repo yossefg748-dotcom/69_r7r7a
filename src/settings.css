@@ -141,9 +141,17 @@ body {
 .st-slot-b { width: 100%; aspect-ratio: 1 / 1; display: grid; place-items: center; padding: 0; overflow: hidden;
     border: 1px solid #e6e1d8; border-radius: 10px; background: #fff; cursor: pointer; }
 .st-slot.on .st-slot-b { border-color: #16130f; }
-.st-slot-b img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Jo, 1 Jan: the slot showed a cropped square of the photo, which reads as a broken size. The
+   whole picture shows now, in its own proportions, never stretched and never cut. */
+.st-slot-b img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
 .st-slot.empty .st-slot-b { border-style: dashed; }
 .st-slot-add { font-size: 18px; line-height: 1; color: #6b6259; }
 .st-slot-n { font-size: 10.5px; color: #6b6259; letter-spacing: .06em; }
 .st-slot-x { position: absolute; top: -6px; inset-inline-start: -6px; width: 22px; height: 22px; display: grid; place-items: center;
     padding: 0; border: 1px solid #e6e1d8; border-radius: 50%; background: #fff; color: #16130f; font-size: 14px; line-height: 1; cursor: pointer; }
+
+/* Jo, 1 Jan: the preview mirrors the piece page as it is now - Arabic name first on the same row,
+   the English beside it, and the one ORDER NOW control. */
+.st-prev-names { display: flex; align-items: baseline; gap: .45em; flex-wrap: nowrap; min-width: 0; }
+.st-prev-names b { margin: 0; }
+.st-prev-order { align-self: flex-start; font-size: 11px; font-weight: 600; letter-spacing: .1em; border-bottom: 1px solid currentColor; padding-bottom: 3px; opacity: .9; }
