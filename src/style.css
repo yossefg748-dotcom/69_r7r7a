@@ -245,13 +245,20 @@ html:has(.gl-app), html:has(.gl-app) body { overflow-x: hidden; }
 .gl-door-sign { bottom: 9px; }
 .gl-doorvoid { transform: translate(-50%, -50%) translateZ(-60px) scale(1.128); }
 
-.gl-hero-logo { width: 140px; max-width: 42%; height: auto; aspect-ratio: 1 / 1; pointer-events: none; position: relative; transform-style: preserve-3d; }
+.gl-hero-logo { width: 104px; max-width: 42%; height: auto; aspect-ratio: 1 / 1; pointer-events: none; position: relative; transform-style: preserve-3d; }
 /* Jo, 1 Jan: the turn is 3D now, not a film. One sharp still of the piece and its back, turned in
    perspective by the compositor: no frames to decode, nothing to autoplay, and the metal stays
    sharp at any size because it is never resampled from a small cell. */
 .gl-hero-logo .gl-logo-face { position: absolute; inset: 0; background-repeat: no-repeat; background-position: 50% 50%; background-size: contain; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .gl-hero-logo .gl-logo-face-f { background-image: url('./photos/logo-front.webp'); }
 .gl-hero-logo .gl-logo-face-b { background-image: url('./photos/logo-front.webp'); transform: rotateY(180deg); }
+
+/* Jo, 1 Jan: "عايزو مجسم 3d" - a real solid, not a picture pivoting. The mark is now extruded
+   geometry drawn in WebGL: one light, real normals, a cut edge you can see at an angle, and no
+   frames to decode. The still underneath is the fallback for a device without WebGL. */
+.gl-logo-solid-wrap { position: absolute; inset: 0; display: block; }
+.gl-logo-solid { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gl-logo-fallback { position: absolute; inset: 0; display: block; transform-style: preserve-3d; animation: gl-logo-turn 9s linear infinite; will-change: transform; }
 
 /* Jo, 1 Jan: the logo was a 90-cell sheet of 200 px frames drawn up to 450 device px, so it was
    soft, and 90 frames over nine seconds is 10 fps, so it stepped. It is now the film itself, 270
@@ -365,7 +372,7 @@ html:has(.gl-app), html:has(.gl-app) body { overflow-x: hidden; }
     97.7778% { background-position: 88.8889% 100.0000%; }
     98.8889% { background-position: 100.0000% 100.0000%; }
 }
-@media (min-width: 768px) { .gl-hero-logo { width: 180px; } }
+@media (min-width: 768px) { .gl-hero-logo { width: 148px; } }
 
 .gl-soldimg { opacity: 1; filter: none; }
 
