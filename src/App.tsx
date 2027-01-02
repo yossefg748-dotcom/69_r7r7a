@@ -4020,8 +4020,9 @@ function OrderSheet() {
     const [f, setF] = useState({ name: '', phone: '', country: '' });
     const [gov, setGov] = useState(GOV_DEFAULT);
     const [err, setErr] = useState('');
+    const [sent, setSent] = useState(false);
     useEffect(() => {
-        openOrderForm = (p) => { setPiece(p); setErr(''); };
+        openOrderForm = (p) => { setPiece(p); setErr(''); setSent(false); };
         return () => { openOrderForm = null; };
     }, []);
     useEffect(() => {
@@ -4059,7 +4060,10 @@ function OrderSheet() {
             abroad ? `البلد · Country: ${f.country.trim()}` : `المحافظة · Governorate: ${govAr} · ${gov}`,
         ];
         window.open(`https://wa.me/${ORDER_PHONE}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
-        setPiece(null);
+        // Jo, 31 Dec: «يظهرلو علامه انه تم تاكيد الاوردو و هنتواصل معاك قريب». The dialog says the order
+        // is ready and asks for the one press that finishes it. It never says the order is confirmed,
+        // because WhatsApp has only been opened - he confirms it by hand in the chat.
+        setSent(true);
         setF({ name: '', phone: '', country: '' });
     };
     return (
@@ -4071,6 +4075,14 @@ function OrderSheet() {
 .gl-of-note{margin:14px 0 0;font-size:12.5px;line-height:1.6;color:#6b665e}`}</style>
             <div className="gl-of-card">
                 <button type="button" className="gl-of-x" onClick={() => setPiece(null)} aria-label="Close">×</button>
+                {sent ? (
+                    <>
+                        <h3>الأوردر جاهز ✓</h3>
+                        <p className="gl-of-lead">دوس إرسال في الرسالة اللي فتحتلك، وهنكلمك.</p>
+                        <button type="button" className="gl-of-send" onClick={() => setPiece(null)}>تمام · done</button>
+                    </>
+                ) : (
+                <>
                 <h3 dir="ltr"><bdi>{piece.num}</bdi> · <bdi dir="ltr">{piece.name}</bdi></h3>
                 {piece.sub ? <p className="gl-of-sub" dir="rtl" lang="ar">{piece.sub}</p> : null}
                 <p className="gl-of-price">{meta.price}</p>
@@ -4087,6 +4099,8 @@ function OrderSheet() {
                 {err && <p className="gl-of-err">{err}</p>}
                 <button type="button" className="gl-of-send" onClick={send}>كمّل على واتساب</button>
                 <p className="gl-of-note" dir="rtl" lang="ar">التوصيل بيتحدد في المحادثة مع يوسف.</p>
+                </>
+                )}
             </div>
         </div>
     );
